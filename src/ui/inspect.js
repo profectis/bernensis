@@ -33,7 +33,15 @@ export class Inspector {
     const box = el();
     const close = node('button', 'btn x', '×');
     close.addEventListener('click', () => this.onClose());
-    const parts = [close, node('div', 'head', content.title)];
+    const head = node('div', 'head', content.title);
+    if (content.arms) {
+      const img = document.createElement('img');
+      img.className = 'arms';
+      img.src = content.arms;
+      img.alt = '';
+      head.prepend(img);
+    }
+    const parts = [close, head];
     if (content.subtitle) parts.push(node('div', 'sub', content.subtitle));
     for (const line of content.lines) {
       if (line.button) {
@@ -42,7 +50,15 @@ export class Inspector {
         b.addEventListener('click', line.button.onClick);
         parts.push(b);
       } else {
-        parts.push(node('div', line.cls ?? null, line.text));
+        const div = node('div', line.cls ?? null, line.text);
+        if (line.arms) {
+          const img = document.createElement('img');
+          img.className = 'arms';
+          img.src = line.arms;
+          img.alt = '';
+          div.prepend(img);
+        }
+        parts.push(div);
       }
     }
     if (content.choice) {

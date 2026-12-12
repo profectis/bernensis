@@ -217,6 +217,10 @@ html, body {
   z-index: 5;
 }
 #inspect .head { font-weight: bold; color: var(--gold); font-size: 15px; margin-right: 24px; }
+/* Wappen (src/render/sprites/arms.js), ganzzahlig vergrössert */
+#inspect img.arms { width: 22px; height: 26px; image-rendering: pixelated; vertical-align: middle; margin-right: 6px; }
+#inspect .head img.arms { width: 33px; height: 39px; margin: -4px 8px -4px 0; }
+#hud-view img.arms { width: 11px; height: 13px; image-rendering: pixelated; vertical-align: -2px; margin-right: 5px; }
 #inspect .sub { color: var(--straw); margin-bottom: 4px; }
 #inspect .good { color: var(--green); }
 #inspect .bad { color: var(--red); }

@@ -14,6 +14,7 @@ import { People } from './people.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
 import { drawText } from './font.js';
+import { armsCanvas } from './sprites/arms.js';
 import { hash2, valueNoise } from '../map/noise.js';
 import { PLACES_BY_ID } from '../data/places.js';
 
@@ -779,7 +780,13 @@ export class Renderer {
       const ally = this.view.alliedPlaces?.has(p.id);
       const rivalColor = this.view.rivalPlaces?.get(p.id);
       const color = own ? 'O' : ally ? 'M' : rivalColor ? (rivalColor === 'r' ? 't' : rivalColor) : place?.playable ? 'p' : 'u';
-      drawText(ctx, place?.name ?? p.id, sx, sy, { scale: s, align: 'center', color, outline: '0' });
+      const w = drawText(ctx, place?.name ?? p.id, sx, sy, { scale: s, align: 'center', color, outline: '0' });
+      // Wappen links neben dem Namen (src/render/sprites/arms.js)
+      const arms = armsCanvas(p.id);
+      if (arms) {
+        const as = Math.max(1, s - 1);
+        ctx.drawImage(arms, Math.round(sx - w / 2 - arms.width * as - 2 * s), Math.round(sy - 2 * as), arms.width * as, arms.height * as);
+      }
     }
   }
 }

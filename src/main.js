@@ -21,6 +21,7 @@ import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './
 import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressOf, forceOffer, QUESTS_BY_ID } from './story/quests.js';
 import { GIVERS, QUEST_RULES } from './data/quests.js';
 import { QuestPanel } from './ui/quests.js';
+import { armsUrl } from './render/sprites/arms.js';
 import { initRivals, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
@@ -589,7 +590,7 @@ function placePanel(id) {
   const rv = status === 'eigen' ? null : rivalAt(state, id);
   if (rv) {
     const share = rv.kind === 'courting' ? Math.round(rv.share * 100) : 0;
-    lines.push({ text: TEXT.rivalStatus[rv.kind](cap(rv.rival.name), share), cls: 'bad' });
+    lines.push({ arms: armsUrl(rv.rival.id), text: TEXT.rivalStatus[rv.kind](cap(rv.rival.name), share), cls: 'bad' });
     lines.push({ text: rv.rival.info, cls: 'hint' });
   }
   const mark = (ok) => (ok ? '✓' : '✗');
@@ -635,7 +636,7 @@ function placePanel(id) {
     lines.push({ text: TEXT.takeoverHint, cls: 'hint' });
   }
   if (manifest.local[id]) lines.push({ button: { text: TEXT.openMap, onClick: () => openPlace(id) } });
-  inspector.show({ id: `place:${id}`, title: p.name, subtitle: TEXT.kinds[p.kind] ?? p.kind, lines });
+  inspector.show({ id: `place:${id}`, title: p.name, arms: armsUrl(id), subtitle: TEXT.kinds[p.kind] ?? p.kind, lines });
 }
 
 let selectedPlace = null; // angeklickter Ort auf der Übersicht

@@ -1,5 +1,6 @@
 // HUD und Oberflächen-Elemente (DOM). Texte stammen aus src/data/texts.js.
 
+import { armsUrl } from '../render/sprites/arms.js';
 import { TEXT } from '../data/texts.js';
 import { VERSION } from '../data/version.js';
 import { TUTORIAL_TEXT } from '../data/tutorial.js';
@@ -153,6 +154,15 @@ export class Hud {
   setView(map) {
     const label = map.level === 'overview' ? TEXT.viewOverview : TEXT.viewLocal(map.name);
     $('hud-view').textContent = label;
+    // Wappen des Ortes neben dem Namen der Ortskarte
+    const arms = map.level === 'local' && map.placeId ? armsUrl(map.placeId) : null;
+    if (arms) {
+      const img = document.createElement('img');
+      img.className = 'arms';
+      img.src = arms;
+      img.alt = '';
+      $('hud-view').prepend(img);
+    }
     $('hud-scale').textContent = TEXT.scale(map.metersPerTile);
     $('btn-back').hidden = map.level === 'overview';
     $('attribution').textContent = map.attribution;
