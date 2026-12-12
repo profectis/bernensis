@@ -80,7 +80,7 @@ Zwei Ebenen, beide im **selben Datenformat**:
 }
 ```
 
-Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`). Landstrassen zwischen den Orten stehen als Daten in `src/data/roads.js` (Orte in Reihenfolge); der Generator legt sie auf der Übersicht durchs Gelände und führt sie auf den Ortskarten fein nach. Im Spiel zählen sie als Wege (Anschluss für Gebäude, Leute laufen darauf).
+Seit 0.6.0 entstehen die Karten aus echten swisstopo-Daten (swissALTIRegio, swissTLMRegio, swissBOUNDARIES3D): `tools/swisstopo/convert.py` (Python ohne Zusatzbibliotheken) wandelt die Rohdaten aus `tools/raw/download/` in Raster unter `tools/raw/model/`, `tools/mapgen/swisstopo-model.js` liefert daraus das Quellmodell für den Generator; die Platzhalterkarte bleibt mit `?quelle=platzhalter` bzw. `platzhalter` als Rückfall. Moderne Eingriffe werden für 1300 zurückgenommen (Kander vor dem Durchstich 1714 durchs Glütschbachtal zur Aare, keine Stauseen und Kanäle, Geröll erst ab 1000 m als Fels). Gemeinden ohne eigenen Ort fallen an den nächsten Ort. Ändert sich die Karte grundlegend, `edition` im Manifest erhöhen – ältere Spielstände stellen ihre Orte dann neu auf (`rebuildTown`). Beides erzeugt exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`). Landstrassen zwischen den Orten stehen als Daten in `src/data/roads.js` (Orte in Reihenfolge); der Generator legt sie auf der Übersicht durchs Gelände und führt sie auf den Ortskarten fein nach. Im Spiel zählen sie als Wege (Anschluss für Gebäude, Leute laufen darauf).
 
 Wege: Standard ist automatisch (neue Gebäude erhalten einen Weg zum Netz). In den Einstellungen (Menü, `src/core/settings.js`, pro Browser) lassen sie sich auf „Selbst bauen" stellen: Werkzeug Weg (Taste 0, Route per `routePath` in `town.js`), Brücken kosten `PATHS.bridgeCost`; Betriebe ohne Anschluss ans Wegnetz (`b.linked`) arbeiten mit `PATHS.unlinkedFactor`. Dort auch die Grösse der Oberfläche (100–200 %, automatisch nach Fensterbreite).
 
@@ -154,7 +154,8 @@ Umsetzung (seit M3):
 | **M3** ✓ | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
 | **M4** ✓ | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
 | **M5** ✓ | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
-| später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
+| **M6** ✓ | Echte Daten | Konverter swissALTIRegio/swissTLMRegio/swissBOUNDARIES3D → `src/data/maps/`, Landschaft um 1300, Ortslagen nach swissTLMRegio |
+| später | Mehr Land | feinere Daten (swissALTI3D, swissTLM3D), weitere Gemeinden mit Ortskarte, Eidgenossenschaft, historische Wege (IVS) |
 
 ## Arbeitsweise
 

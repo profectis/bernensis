@@ -320,6 +320,8 @@ export const TEXT = {
   settingsPaths: 'Wege',
   settingsMinimap: 'Minikarte (Taste M)',
   minimapSizes: { normal: 'Normal', klein: 'Klein', aus: 'Aus' },
+  mapRebuilt: 'Die Karte ist neu (echte Landschaft von swisstopo): Dein Ort wurde darauf neu aufgestellt.',
+  mapRebuiltLost: (n) => `Die Karte ist neu (echte Landschaft von swisstopo): Dein Ort wurde neu aufgestellt, ${n} ${n === 1 ? 'Gebäude fand' : 'Gebäude fanden'} keinen Platz mehr.`,
   settingsMusic: 'Musik (Taste L)',
   musicLevels: { aus: 'Aus', leise: 'Leise', mittel: 'Mittel', laut: 'Laut' },
   musicInfo: 'Ruhige Stücke mit Blockflöte, Laute, Bordun und Trommel – je nach Tageszeit und Jahreszeit.',

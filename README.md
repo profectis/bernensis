@@ -45,7 +45,7 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 
 ## Stand
 
-- Meilenstein 1: Regionskarte (Regionskarte) und Ortskarten (Platzhalter-Geografie im endgültigen
+- Meilenstein 1: Regionskarte und Ortskarten (anfangs Platzhalter-Geografie im endgültigen
   Kartenformat), Pixelart-Darstellung, Kamera, Tooltips.
 - Meilenstein 2: Bauleiste mit Vorschau und Platzierungsregeln, Bauholz, Brennholz, Stein, Nahrung
   und Einwohner, Lagerhäuser, Fischerhütten, Jahreszeiten mit Ernte im Spätsommer und Heizen im
@@ -70,6 +70,10 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Zollrecht, Burg, Kirchensatz, Fischenz, Holzrecht) oder nimmst sie als Pfand. Gehören dir alle
   Rechte, ist der Ort deiner: Sein Gebiet färbt sich golden, Bern, Thun und Reutigen werden bebaubar.
   Gehört dir der ganze Kanton, hast du gewonnen – und spielst weiter, so lange du willst.
+- Meilenstein 6 (0.6.0): echte Landschaft aus swisstopo-Daten (Höhen, Seen, Flüsse, Wald, Fels,
+  Gemeindegrenzen), für 1300 angepasst – die Kander fliesst wie vor dem Durchstich von 1714 zur Aare,
+  der Wohlensee ist wieder Aare. Orte an ihrer echten Lage. Wie die Karten entstehen:
+  [tools/README.md](tools/README.md). Kartengrundlage © swisstopo.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

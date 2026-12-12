@@ -40,7 +40,7 @@ import {
   pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
 } from './core/realm.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
-import { createTown, indexTown, addBuilding, removeBuilding, routePath, addPaths, removePath, pathTileOk } from './buildings/town.js';
+import { createTown, rebuildTown, indexTown, addBuilding, removeBuilding, routePath, addPaths, removePath, pathTileOk } from './buildings/town.js';
 import { coverage, isGuarded } from './buildings/security.js';
 import { checkPlacement } from './buildings/placement.js';
 import { TEXT } from './data/texts.js';
@@ -302,9 +302,24 @@ async function openPlace(placeId) {
 
 /** Spiel mit einem Zustand beginnen (neu oder geladen) und den eigenen Ort öffnen. */
 async function enter(s) {
+  const edition = manifest.edition ?? 1;
+  let mapNote = null;
   if (!s.towns[s.playerPlaceId]) {
     const map = await loadMap(manifest.local[s.playerPlaceId]);
     s.towns[s.playerPlaceId] = createTown(map, PLACES_BY_ID[s.playerPlaceId]);
+    s.mapEdition = edition;
+  }
+  // Neue Karten (z. B. echte Daten statt Platzhalter): Orte auf der neuen Ortskarte neu aufstellen
+  if ((s.mapEdition ?? 1) !== edition) {
+    let lost = 0;
+    for (const [id, old] of Object.entries(s.towns)) {
+      const res = rebuildTown(await loadMap(manifest.local[id]), PLACES_BY_ID[id], old);
+      s.towns[id] = res.town;
+      lost += res.lost;
+    }
+    s.mapEdition = edition;
+    s.housingSettled = false;
+    mapNote = lost ? TEXT.mapRebuiltLost(lost) : TEXT.mapRebuilt;
   }
   // Übernommene Orte mit Ortskarte sind bebaubar (falls ihr Ort noch fehlt: nur der Ortskern)
   for (const id of s.ownedPlaceIds) {
@@ -337,6 +352,7 @@ async function enter(s) {
   screens.hideStart();
   await openPlace(state.playerPlaceId);
   updateHud();
+  if (mapNote) hud.toast(mapNote, 'good');
   if (!state.introSeen) showIntro();
 }
 

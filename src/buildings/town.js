@@ -37,6 +37,34 @@ export function createTown(map, place, withStart = true) {
   return town;
 }
 
+/**
+ * Ort auf einer erneuerten Ortskarte neu anlegen (z. B. nach dem Wechsel auf echte swisstopo-Daten):
+ * Der Ortskern entsteht neu aus der Karte, alle übrigen Gebäude des alten Stands werden an guten
+ * Stellen nahe beim Ort wieder aufgestellt. Liefert { town, lost } (Gebäude ohne Platz).
+ */
+export function rebuildTown(map, place, old) {
+  const town = createTown(map, place, false);
+  const core = {};
+  for (const b of town.buildings) core[b.type] = (core[b.type] ?? 0) + 1;
+  const anchor = map.places.find((p) => p.id === place.id);
+  let lost = 0;
+  for (const b of old.buildings) {
+    if (core[b.type] > 0) {
+      core[b.type]--;
+      continue;
+    }
+    const spot = bestSpot(map, indexTown(map, town), b.type, anchor.x, anchor.y, 60);
+    if (!spot) {
+      lost++;
+      continue;
+    }
+    const { building } = addBuilding(map, town, b.type, spot[0], spot[1]);
+    if (b.firewood !== undefined) building.firewood = b.firewood;
+  }
+  refreshTown(map, town);
+  return { town, lost };
+}
+
 function bestSpot(map, idx, type, cx, cy, r) {
   let best = null;
   let bestScore = -Infinity;

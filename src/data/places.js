@@ -1,6 +1,8 @@
 // Orte auf der Kantonskarte.
-// lv95: Schweizer Landeskoordinaten [E, N] in Metern (Näherung).
+// lv95: Schweizer Landeskoordinaten [E, N] in Metern – Dörfer nach den Ortsnamen in swissTLMRegio,
+//       Bern (Nydegg) und Thun (Altstadt unter dem Schloss) von Hand.
 // weight: relative Grösse des Gemeindegebiets in der Platzhalterkarte.
+// gemeinde: Name der Gemeinde in swissBOUNDARIES3D, falls er vom Ortsnamen abweicht (echte Karte).
 // icon: Symbol auf der Übersichtskarte (src/render/sprites/places.js).
 // settlement: Ortskern auf der Ortskarte (src/buildings/settlement.js) – layout 'stadt' | 'burg' | 'dorf',
 //   Anzahl Häuser und besondere Bauten (Typen aus src/data/buildings.js).
@@ -33,6 +35,7 @@ export const PLACES = [
     lord: 'Grafen von Kyburg', debt: true, rights: ['twing', 'markt', 'burg', 'fischenz'],
     lv95: [2614550, 1178750], weight: 1.35,
     playable: true, difficulty: 'mittel',
+    localCenter: [2615100, 1177900], // Ortskarte mit dem Ausfluss der Aare aus dem Thunersee
     settlement: {
       layout: 'burg', houses: 16,
       landmarks: [{ type: 'schloss', name: 'Schloss Thun' }],
@@ -42,9 +45,9 @@ export const PLACES = [
   {
     id: 'reutigen', name: 'Reutigen', kind: 'dorf', icon: 'reutigen',
     lord: 'Herren von Strättligen', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'],
-    lv95: [2613500, 1170300], weight: 1.0,
+    lv95: [2613880, 1171450], weight: 1.0,
     playable: true, difficulty: 'schwer',
-    localCenter: [2613600, 1170000],
+    localCenter: [2614000, 1171000], // Ortskarte: Hang der Stockhornkette und Talboden der Kander
     settlement: {
       layout: 'dorf', houses: 6,
       landmarks: [{ type: 'kapelle', name: 'Marien-Wallfahrtskapelle' }],
@@ -55,30 +58,30 @@ export const PLACES = [
   },
 
   // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.
-  { id: 'koeniz', name: 'Köniz', kind: 'dorf', icon: 'weiler', lv95: [2598100, 1197000], lord: 'Deutschordenshaus Köniz', rights: ['twing', 'zehnt', 'kirchensatz'] },
-  { id: 'muri', name: 'Muri', kind: 'dorf', icon: 'weiler', lv95: [2603800, 1197700] },
-  { id: 'bolligen', name: 'Bolligen', kind: 'dorf', icon: 'weiler', lv95: [2604500, 1202700] },
-  { id: 'bremgarten', name: 'Bremgarten', kind: 'dorf', icon: 'weiler', lv95: [2598800, 1203500], lord: 'Herren von Bremgarten', rights: ['twing', 'zehnt', 'burg'] },
-  { id: 'worb', name: 'Worb', kind: 'dorf', icon: 'weiler', lv95: [2609400, 1197700], lord: 'Herren von Kien', rights: ['twing', 'zehnt', 'burg'] },
-  { id: 'belp', name: 'Belp', kind: 'dorf', icon: 'weiler', lv95: [2604600, 1193300], lord: 'Herren von Belp-Montenach', rights: ['twing', 'zehnt', 'burg'] },
-  { id: 'muensingen', name: 'Münsingen', kind: 'dorf', icon: 'weiler', lv95: [2609300, 1191500] },
-  { id: 'konolfingen', name: 'Konolfingen', kind: 'dorf', icon: 'weiler', lv95: [2613200, 1192300] },
-  { id: 'wichtrach', name: 'Wichtrach', kind: 'dorf', icon: 'weiler', lv95: [2610500, 1188800] },
-  { id: 'gerzensee', name: 'Gerzensee', kind: 'dorf', icon: 'weiler', lv95: [2608200, 1187700] },
-  { id: 'oberdiessbach', name: 'Oberdiessbach', kind: 'dorf', icon: 'weiler', lv95: [2612900, 1187900] },
-  { id: 'kiesen', name: 'Kiesen', kind: 'dorf', icon: 'weiler', lv95: [2611000, 1185300] },
-  { id: 'riggisberg', name: 'Riggisberg', kind: 'dorf', icon: 'weiler', lv95: [2602500, 1184300] },
-  { id: 'schwarzenburg', name: 'Schwarzenburg', kind: 'dorf', icon: 'weiler', lv95: [2592400, 1185200], lord: 'Grafen von Savoyen (Grasburg)', rights: ['twing', 'zehnt', 'burg'] },
-  { id: 'wattenwil', name: 'Wattenwil', kind: 'dorf', icon: 'weiler', lv95: [2604700, 1179800] },
-  { id: 'blumenstein', name: 'Blumenstein', kind: 'dorf', icon: 'weiler', lv95: [2605600, 1177200], lord: 'Herren von Blumenstein', rights: ['twing', 'zehnt', 'burg'] },
-  { id: 'uetendorf', name: 'Uetendorf', kind: 'dorf', icon: 'weiler', lv95: [2609600, 1180700] },
-  { id: 'thierachern', name: 'Thierachern', kind: 'dorf', icon: 'weiler', lv95: [2609500, 1178100] },
-  { id: 'amsoldingen', name: 'Amsoldingen', kind: 'dorf', icon: 'weiler', lv95: [2609900, 1175300], lord: 'Chorherrenstift Amsoldingen', rights: ['twing', 'zehnt', 'kirchensatz'] },
-  { id: 'steffisburg', name: 'Steffisburg', kind: 'dorf', icon: 'weiler', lv95: [2614300, 1181200], lord: 'Grafen von Kyburg', debt: true },
-  { id: 'hilterfingen', name: 'Hilterfingen', kind: 'dorf', icon: 'weiler', lv95: [2616800, 1176300], lord: 'Freiherren von Eschenbach', rights: ['twing', 'zehnt', 'fischenz'] },
-  { id: 'sigriswil', name: 'Sigriswil', kind: 'dorf', icon: 'weiler', lv95: [2620400, 1174600], rights: ['twing', 'zehnt', 'wald'] },
-  { id: 'spiez', name: 'Spiez', kind: 'dorf', icon: 'weiler', lv95: [2617700, 1170500], lord: 'Freiherren von Strättligen', rights: ['twing', 'zehnt', 'burg', 'fischenz'] },
-  { id: 'wimmis', name: 'Wimmis', kind: 'dorf', icon: 'weiler', lv95: [2614900, 1168300], lord: 'Freiherren von Weissenburg', rights: ['twing', 'zehnt', 'burg', 'wald'] },
+  { id: 'koeniz', name: 'Köniz', kind: 'dorf', icon: 'weiler', lv95: [2598200, 1196910], lord: 'Deutschordenshaus Köniz', rights: ['twing', 'zehnt', 'kirchensatz'] },
+  { id: 'muri', name: 'Muri', gemeinde: 'Muri bei Bern', kind: 'dorf', icon: 'weiler', lv95: [2603680, 1197830] },
+  { id: 'bolligen', name: 'Bolligen', kind: 'dorf', icon: 'weiler', lv95: [2604460, 1202740] },
+  { id: 'bremgarten', name: 'Bremgarten', gemeinde: 'Bremgarten bei Bern', kind: 'dorf', icon: 'weiler', lv95: [2600190, 1203020], lord: 'Herren von Bremgarten', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'worb', name: 'Worb', kind: 'dorf', icon: 'weiler', lv95: [2609610, 1197510], lord: 'Herren von Kien', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'belp', name: 'Belp', kind: 'dorf', icon: 'weiler', lv95: [2604620, 1193680], lord: 'Herren von Belp-Montenach', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'muensingen', name: 'Münsingen', kind: 'dorf', icon: 'weiler', lv95: [2609450, 1191540] },
+  { id: 'konolfingen', name: 'Konolfingen', kind: 'dorf', icon: 'weiler', lv95: [2613910, 1192080] },
+  { id: 'wichtrach', name: 'Wichtrach', kind: 'dorf', icon: 'weiler', lv95: [2610520, 1188560] },
+  { id: 'gerzensee', name: 'Gerzensee', kind: 'dorf', icon: 'weiler', lv95: [2608050, 1187510] },
+  { id: 'oberdiessbach', name: 'Oberdiessbach', kind: 'dorf', icon: 'weiler', lv95: [2613710, 1187580] },
+  { id: 'kiesen', name: 'Kiesen', kind: 'dorf', icon: 'weiler', lv95: [2611270, 1185500] },
+  { id: 'riggisberg', name: 'Riggisberg', kind: 'dorf', icon: 'weiler', lv95: [2603000, 1184380] },
+  { id: 'schwarzenburg', name: 'Schwarzenburg', kind: 'dorf', icon: 'weiler', lv95: [2592550, 1185300], lord: 'Grafen von Savoyen (Grasburg)', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'wattenwil', name: 'Wattenwil', kind: 'dorf', icon: 'weiler', lv95: [2605390, 1179920] },
+  { id: 'blumenstein', name: 'Blumenstein', kind: 'dorf', icon: 'weiler', lv95: [2606250, 1176640], lord: 'Herren von Blumenstein', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'uetendorf', name: 'Uetendorf', kind: 'dorf', icon: 'weiler', lv95: [2610090, 1180410] },
+  { id: 'thierachern', name: 'Thierachern', kind: 'dorf', icon: 'weiler', lv95: [2610460, 1178090] },
+  { id: 'amsoldingen', name: 'Amsoldingen', kind: 'dorf', icon: 'weiler', lv95: [2610860, 1175170], lord: 'Chorherrenstift Amsoldingen', rights: ['twing', 'zehnt', 'kirchensatz'] },
+  { id: 'steffisburg', name: 'Steffisburg', kind: 'dorf', icon: 'weiler', lv95: [2614870, 1180880], lord: 'Grafen von Kyburg', debt: true },
+  { id: 'hilterfingen', name: 'Hilterfingen', kind: 'dorf', icon: 'weiler', lv95: [2616740, 1176080], lord: 'Freiherren von Eschenbach', rights: ['twing', 'zehnt', 'fischenz'] },
+  { id: 'sigriswil', name: 'Sigriswil', kind: 'dorf', icon: 'weiler', lv95: [2621020, 1174060], rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'spiez', name: 'Spiez', kind: 'dorf', icon: 'weiler', lv95: [2618480, 1170590], lord: 'Freiherren von Strättligen', rights: ['twing', 'zehnt', 'burg', 'fischenz'] },
+  { id: 'wimmis', name: 'Wimmis', kind: 'dorf', icon: 'weiler', lv95: [2615320, 1169420], lord: 'Freiherren von Weissenburg', rights: ['twing', 'zehnt', 'burg', 'wald'] },
 ];
 
 export const PLACES_BY_ID = Object.fromEntries(PLACES.map((p) => [p.id, p]));
