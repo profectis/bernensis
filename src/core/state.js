@@ -4,12 +4,18 @@
 import { PLACES_BY_ID } from '../data/places.js';
 import { RESOURCES } from '../data/balance.js';
 import { START_DAY } from './time.js';
+import { storyState } from '../story/events.js';
 
-export function createState(placeId) {
+/** Neuer Spielstand; difficulty: Spielweise (DIFFICULTY in balance.js). */
+export function createState(placeId, difficulty = 'normal') {
   const start = PLACES_BY_ID[placeId].start;
   return {
     day: START_DAY,
     speed: 1, // Index in BALANCE.speeds
+    difficulty,
+    stage: null, // Siedlungsstufe (src/core/stages.js); null = beim Spielbeginn bestimmen
+    story: storyState(), // gesehene Ereignisse, Ansehen, Merker (src/story/events.js)
+    introSeen: false,
     playerPlaceId: placeId,
     ownedPlaceIds: new Set([placeId]),
     resources: Object.fromEntries(RESOURCES.map((r) => [r, start[r] ?? 0])),

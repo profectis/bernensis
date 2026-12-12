@@ -3,11 +3,12 @@
 // gespeicherten Zustand (Leistung und Äcker stehen an den Gebäuden), das Spiel läuft also
 // auch weiter, während die Übersichtskarte offen ist.
 
-import { BALANCE, RESOURCES, SEASONAL, INFLUENCE } from '../data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, INFLUENCE, DIFFICULTY } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { PLACES_BY_ID } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH } from './time.js';
 import { theftRoll } from '../buildings/security.js';
+import { stageOf } from './stages.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -39,6 +40,7 @@ export function townStats(state, month = dateOf(state.day).month) {
     if (def.growth) growthBonus += def.growth;
     if (def.storage) capacity += def.storage;
   }
+  growthBonus += stageOf(state).bonus?.growth ?? 0;
   const workforce = Math.floor(pop * BALANCE.workforceShare);
   const employment = jobs ? Math.min(1, workforce / jobs) : 1;
 
@@ -62,9 +64,10 @@ export function townStats(state, month = dateOf(state.day).month) {
   }
 
   const consumption = zero();
-  consumption.nahrung = pop * BALANCE.foodPerPerson;
+  const need = DIFFICULTY[state.difficulty]?.consumption ?? 1; // Spielweise
+  consumption.nahrung = pop * BALANCE.foodPerPerson * need;
   const heating = BALANCE.heatingWood * SEASONAL.heizen[month] * (climate.heating ?? 1);
-  consumption.brennholz = pop * (BALANCE.cookingWood + heating);
+  consumption.brennholz = pop * (BALANCE.cookingWood + heating) * need;
 
   return { housing, jobs, workforce, employment, production, consumption, yearlyFood, capacity, growthBonus };
 }
@@ -189,6 +192,8 @@ export function influence(state) {
     gebaeude: buildings,
     jahre: Math.max(0, dateOf(state.day).yearsPlayed) * INFLUENCE.perYear,
     winter: state.stats.goodWinters * INFLUENCE.perGoodWinter,
+    stufe: stageOf(state).bonus?.influence ?? 0,
+    ansehen: state.story?.influence ?? 0,
   };
-  return { total: Object.values(parts).reduce((a, b) => a + b, 0), parts };
+  return { total: Math.max(0, Object.values(parts).reduce((a, b) => a + b, 0)), parts };
 }

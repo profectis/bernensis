@@ -126,6 +126,11 @@ export function layoutSettlement(map, place) {
       const tx = Math.max(xa, cx - 6);
       if (ground(tx, cy)) build('turm', tx, cy);
     }
+    if (hasLandmark('markt')) {
+      // Marktplatz an der Hauptgasse, westlich der Kirche
+      const spot = bestSpot('markt', 8, (x, y) => -Math.abs(x - (cx - 3)) - Math.abs(y - (cy + 1)) * 2);
+      if (spot) build('markt', ...spot);
+    }
     const rows = { [-1]: 0, 1: 0, [-2]: 0.5, 2: 0.5, [-4]: 2, 4: 2 };
     const cand = [];
     for (const dy of Object.keys(rows).map(Number)) {

@@ -75,3 +75,45 @@ export const INFLUENCE = {
   perYear: 10, // jedes vollendete Jahr
   perGoodWinter: 20, // jeder Winter ohne Hunger und Kälte
 };
+
+// Siedlungsstufen: Eine Stufe gilt als erreicht, sobald alle Bedingungen erfüllt sind (danach
+// bleibt sie, auch wenn der Ort wieder schrumpft). buildings: Gruppen, aus jeder mindestens ein
+// Gebäude. places: so viele Orte müssen dem Spieler gehören (Übernahme ab M5).
+// bonus: growth (Faktor auf den Zuzug), influence (Einfluss-Punkte).
+export const STAGES = [
+  { id: 'dorf' },
+  {
+    id: 'marktflecken',
+    needs: { population: 100, influence: 200, buildings: [['markt']] },
+    bonus: { growth: 0.1, influence: 50 },
+  },
+  {
+    id: 'stadt',
+    needs: {
+      population: 250, influence: 500,
+      buildings: [['markt'], ['lagerhaus'], ['kirche', 'kapelle'], ['wache', 'turm', 'schloss']],
+    },
+    bonus: { growth: 0.2, influence: 150 },
+  },
+  {
+    id: 'region',
+    needs: { population: 450, influence: 900, places: 2 },
+    bonus: { growth: 0.25, influence: 300 },
+  },
+];
+
+// Spielweise (Startbildschirm): Faktoren auf Verbrauch von Nahrung und Brennholz, Diebe und Unglück
+export const DIFFICULTY = {
+  gemuetlich: { consumption: 0.85, theft: 0.5, badEvents: 0.5 },
+  normal: { consumption: 1, theft: 1, badEvents: 1 },
+  rau: { consumption: 1.15, theft: 1.5, badEvents: 1.6 },
+};
+export const DIFFICULTY_ORDER = ['gemuetlich', 'normal', 'rau'];
+
+// Story-Ereignisse (src/data/story.js): Am Monatsanfang tritt mit dieser Wahrscheinlichkeit eines
+// ein, frühestens `minGapMonths` nach dem letzten und nicht vor `firstMonth` Monaten Spielzeit.
+export const STORY = {
+  monthlyChance: 0.45,
+  minGapMonths: 2,
+  firstMonth: 2,
+};

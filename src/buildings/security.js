@@ -2,7 +2,7 @@
 // und der wöchentliche Wurf, ob Diebe kommen (THEFT in balance.js).
 // Alles wird aus den Gebäudepositionen berechnet – nichts davon steht im Spielstand.
 
-import { BALANCE, RESOURCES, THEFT } from '../data/balance.js';
+import { BALANCE, RESOURCES, THEFT, DIFFICULTY } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
 
 const center = (b) => [b.x + b.w / 2, b.y + b.h / 2];
@@ -52,7 +52,8 @@ export function coverage(buildings) {
 export function theftRoll(state, employment, rnd = Math.random) {
   const buildings = state.town?.buildings ?? [];
   const size = Math.max(THEFT.sizeMin, Math.min(THEFT.sizeMax, state.population / THEFT.sizeRef));
-  if (rnd() >= THEFT.weekly * size) return null;
+  const factor = DIFFICULTY[state.difficulty]?.theft ?? 1; // Spielweise
+  if (rnd() >= THEFT.weekly * size * factor) return null;
 
   // Ziel: eine Vorratsstelle, gewichtet nach Lagerplatz
   const sites = storageSites(buildings);

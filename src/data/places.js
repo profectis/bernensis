@@ -8,7 +8,7 @@
 //   rund um den Ortskern an passenden Stellen angelegt werden.
 // climate: Abweichungen vom Mittelland – heating (Faktor auf Brennholz im Winter),
 //   harvest (Faktor auf die Ernte der Höfe), snow (Monate mit Schnee, Januar … Dezember).
-// Neue Orte = neuer Eintrag hier; Story-Texte folgen in M4 in eigenen Daten-Dateien.
+// Neue Orte = neuer Eintrag hier; Story-Texte (Einleitung, Ereignisse) in src/data/story.js.
 
 export const PLACES = [
   {
@@ -20,6 +20,7 @@ export const PLACES = [
       landmarks: [
         { type: 'kirche', name: 'Leutkirche St. Vinzenz' },
         { type: 'turm', name: 'Wehrturm (später Zytglogge)' },
+        { type: 'markt', name: 'Markt an der Marktgasse' },
       ],
     },
     start: { population: 140, holz: 80, brennholz: 80, stein: 40, nahrung: 150, buildings: { hof: 3, holzfaeller: 2 } },

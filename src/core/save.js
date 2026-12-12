@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -16,6 +16,17 @@ const MIGRATIONS = {
     s.stats = { goodWinters: 0, winterTrouble: false };
     s.speed = Math.min(s.speed ?? 1, 1);
     return { ...data, version: 2, state: s };
+  },
+  // 2 → 3: Spielweise, Siedlungsstufe (wird beim Laden bestimmt) und Story-Ereignisse
+  2: (data) => {
+    const s = {
+      ...data.state,
+      difficulty: 'normal',
+      stage: null,
+      story: { seen: {}, last: null, influence: 0, flags: {} },
+      introSeen: true,
+    };
+    return { ...data, version: 3, state: s };
   },
 };
 
@@ -36,6 +47,21 @@ export function saveGame(state) {
 /** Spielstand laden oder null, wenn keiner vorhanden ist. Wirft bei unlesbaren Ständen. */
 export function loadGame() {
   const raw = localStorage.getItem(KEY);
+  if (!raw) return null;
+  return parseSave(raw);
+}
+
+/** Kurzinfo zum gespeicherten Stand (Ort, Tag) für den Startbildschirm, oder null. */
+export function savePreview() {
+  try {
+    const s = loadGame()?.state;
+    return s ? { placeId: s.playerPlaceId, day: s.day, population: s.population, stage: s.stage } : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseSave(raw) {
   if (!raw) return null;
   let data = JSON.parse(raw);
   if (typeof data.version !== 'number' || data.version > SAVE_VERSION) {
