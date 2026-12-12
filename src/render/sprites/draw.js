@@ -64,3 +64,33 @@ export function wallRect(pb, x, y, w, h) {
     pb.set(x + w, y + j, 'a');
   }
 }
+
+/** Walmdach (Bernerhaus): vier Dachflächen, Nord hell, Ost dunkel. */
+export function hipRoof(pb, x, y, w, h, roof) {
+  const [dark, mid, light] = ROOF[roof];
+  pb.rect(x + 1, y + 1, w, h, 'a');
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const dN = j;
+      const dS = h - 1 - j;
+      const dW = i;
+      const dE = w - 1 - i;
+      const m = Math.min(dN, dS, dW, dE);
+      const key = m === dE ? dark : m === dN ? light : m === dW ? light : mid;
+      pb.set(x + i, y + j, key);
+    }
+  }
+  // Grat und Traufe
+  const ridge = Math.floor(h / 2);
+  for (let i = Math.floor(w / 2) - 1; i <= w - 1 - Math.floor(w / 2) + 1; i++) pb.set(x + i, y + ridge, light);
+  pb.rect(x, y + h - 1, w, 1, dark);
+}
+
+/** Behauener Steinblock (Draufsicht, Licht von oben links). */
+export function stoneBlock(pb, x, y, w, h) {
+  pb.rect(x + 1, y + 1, w, h, 'a');
+  pb.rect(x, y, w, h, 'u');
+  pb.rect(x, y, w, 1, 'v');
+  pb.rect(x + w - 1, y, 1, h, 's');
+  pb.rect(x, y + h - 1, w, 1, 's');
+}

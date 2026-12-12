@@ -3,7 +3,7 @@
 
 import { PixelBuffer } from '../pixels.js';
 import { TILE } from './terrain.js';
-import { ROOF, house, houseV, tower, turret, wallRect } from './draw.js';
+import { ROOF, house, houseV, hipRoof, stoneBlock, tower, turret, wallRect } from './draw.js';
 
 // Grössen in Tiles: src/data/buildings.js
 
@@ -91,8 +91,110 @@ function buildCastle() {
   return pb.toCanvas();
 }
 
+/** Streusel aus Paletten-Schlüsseln auf Pixel einer Grundfarbe (deterministisch). */
+function speckle(pb, base, keys, seed) {
+  for (let i = 0; i < pb.w * pb.h; i++) {
+    const x = i % pb.w;
+    const y = Math.floor(i / pb.w);
+    if (pb.get(x, y) !== base) continue;
+    const r = ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0;
+    for (const [k, every] of keys) {
+      if (r % every === 0) {
+        pb.set(x, y, k);
+        break;
+      }
+    }
+  }
+}
+
+function buildFarm() {
+  const pb = new PixelBuffer(2 * TILE, 2 * TILE);
+  // Hofplatz
+  pb.rect(1, 1, 30, 29, 'n');
+  speckle(pb, 'n', [['o', 9], ['m', 13]], 3);
+  // Gemüsegarten mit Beeten
+  pb.rect(2, 22, 12, 6, 'l');
+  for (let x = 3; x < 13; x += 2) pb.rect(x, 23, 1, 4, x % 4 === 1 ? 'd' : 'c');
+  // Bauernhaus mit mächtigem Walmdach (Stroh), Speicher, Heuhaufen
+  hipRoof(pb, 2, 2, 17, 17, 'stroh');
+  pb.set(12, 6, 'r');
+  house(pb, 22, 3, 8, 7, 'schindel', false);
+  pb.stamp(['.oo.', 'oonn', 'onnm', '.mm.'], 23, 14);
+  pb.stamp(['.oo.', 'onnm', '.mm.'], 26, 18);
+  // Brunnentrog
+  pb.rect(20, 23, 5, 2, 's');
+  pb.rect(21, 23, 3, 1, 'z');
+  // Zaun
+  for (let x = 1; x < 31; x++) pb.set(x, 30, x % 3 === 0 ? 'k' : 'l');
+  for (let y = 1; y < 31; y++) pb.set(30, y, y % 3 === 0 ? 'k' : 'l');
+  return pb.toCanvas();
+}
+
+function buildWoodcutter() {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 2, 14, 13, 'n');
+  speckle(pb, 'n', [['m', 7], ['o', 11]], 5);
+  house(pb, 1, 1, 8, 6, 'schindel');
+  // Holzstapel (Stirnseiten hell)
+  for (let k = 0; k < 3; k++) {
+    pb.rect(2, 10 + k, 8, 1, k % 2 ? 'l' : 'm');
+    pb.set(10, 10 + k, 'o');
+  }
+  pb.rect(3, 13, 8, 1, 'a');
+  // Baumstrünke und Hackklotz mit Axt
+  pb.stamp(['.l.', 'lol', '.l.'], 11, 2);
+  pb.stamp(['ll', 'll'], 12, 7);
+  pb.set(13, 6, 's');
+  pb.set(14, 6, 'k');
+  return pb.toCanvas();
+}
+
+function buildQuarry() {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 't');
+  speckle(pb, 't', [['s', 5], ['u', 8]], 7);
+  house(pb, 9, 1, 6, 5, 'schindel', false);
+  stoneBlock(pb, 2, 3, 4, 3);
+  stoneBlock(pb, 2, 8, 3, 3);
+  stoneBlock(pb, 6, 8, 4, 3);
+  stoneBlock(pb, 4, 12, 4, 2);
+  // Hebekran aus Holz
+  pb.rect(11, 8, 1, 6, 'l');
+  pb.rect(11, 8, 4, 1, 'm');
+  pb.set(14, 9, 'k');
+  return pb.toCanvas();
+}
+
+function buildMarket() {
+  const pb = new PixelBuffer(2 * TILE, 2 * TILE);
+  // Gepflästerter Platz
+  pb.rect(1, 1, 30, 30, 'u');
+  for (let y = 1; y < 31; y++) for (let x = 1; x < 31; x++) if ((x + 2 * y) % 5 === 0) pb.set(x, y, 't');
+  // Brunnen in der Mitte
+  pb.stamp(['.ssss.', 'sszzss', 'szAzys', 'szzyys', 'ssyyss', '.ssss.'], 13, 13);
+  pb.rect(14, 19, 5, 1, 'a');
+  // Marktstände mit gestreiften Sonnendächern
+  const stall = (x, y, c1, c2) => {
+    pb.rect(x + 1, y + 1, 8, 6, 'a');
+    for (let i = 0; i < 8; i++) pb.rect(x + i, y, 1, 6, i % 2 ? c2 : c1);
+    pb.rect(x, y + 5, 8, 1, 'k');
+    pb.rect(x + 1, y + 7, 2, 2, 'm');
+    pb.set(x + 5, y + 7, 'l');
+    pb.set(x + 6, y + 8, 'l');
+  };
+  stall(3, 3, 'P', 'D');
+  stall(21, 3, 'N', 'D');
+  stall(3, 20, 'O', 'p');
+  stall(21, 20, 'c', 'f');
+  return pb.toCanvas();
+}
+
 export function buildBuildingSprites() {
   return {
+    hof: [buildFarm()],
+    holzfaeller: [buildWoodcutter()],
+    steinbruch: [buildQuarry()],
+    markt: [buildMarket()],
     haus: buildHouses(),
     turm: [buildTower()],
     kapelle: [buildChapel()],
@@ -125,4 +227,42 @@ export function buildPathPieces() {
     pieces.push(pb.toCanvas());
   }
   return pieces;
+}
+
+/** Holzbrücken über Flüsse: [waagrecht, senkrecht]. */
+export function buildBridgePieces() {
+  const horizontal = new PixelBuffer(TILE, TILE);
+  horizontal.rect(0, 5, TILE, 7, 'a');
+  for (let x = 0; x < TILE; x++) {
+    horizontal.rect(x, 4, 1, 7, x % 3 === 2 ? 'l' : 'm');
+    horizontal.set(x, 4, 'k');
+    horizontal.set(x, 10, 'k');
+  }
+  const vertical = new PixelBuffer(TILE, TILE);
+  vertical.rect(5, 0, 7, TILE, 'a');
+  for (let y = 0; y < TILE; y++) {
+    vertical.rect(4, y, 7, 1, y % 3 === 2 ? 'l' : 'm');
+    vertical.set(4, y, 'k');
+    vertical.set(10, y, 'k');
+  }
+  return [horizontal.toCanvas(), vertical.toCanvas()];
+}
+
+/** Äcker der drei Zelgen: Brache (gepflügt), junge Saat, reifes Korn – mit Grasrain rechts und unten. */
+export function buildFieldTiles() {
+  const kinds = [
+    ['n', 'm', null],
+    ['m', 'n', 'd'],
+    ['o', 'n', 'E'],
+  ];
+  return kinds.map(([a, b, sprout], k) => {
+    const pb = new PixelBuffer(TILE, TILE);
+    for (let y = 0; y < TILE; y++) {
+      pb.rect(0, y, TILE, 1, y % 3 === 2 ? b : a);
+      if (sprout && y % 3 === 1) for (let x = (y + k) % 2; x < TILE; x += 2) pb.set(x, y, sprout);
+    }
+    pb.rect(TILE - 1, 0, 1, TILE, 'c');
+    pb.rect(0, TILE - 1, TILE, 1, 'c');
+    return pb.toCanvas();
+  });
 }

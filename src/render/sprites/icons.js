@@ -1,0 +1,69 @@
+// Kleine Symbole für die Oberfläche (Ressourcen, Abreissen). Werden als Data-URL
+// an <img>-Elemente gegeben und dort pixelgenau vergrössert.
+
+import { PixelBuffer } from '../pixels.js';
+import { stoneBlock } from './draw.js';
+
+const LOG_END = ['.ll.', 'lnol', 'lonl', '.ll.'];
+
+const SPRITES = {
+  holz: (pb) => {
+    pb.stamp(LOG_END, 3, 0);
+    pb.stamp(LOG_END, 1, 4);
+    pb.stamp(LOG_END, 5, 4);
+  },
+  stein: (pb) => {
+    stoneBlock(pb, 0, 4, 4, 4);
+    stoneBlock(pb, 4, 4, 5, 4);
+    stoneBlock(pb, 2, 0, 5, 4);
+  },
+  nahrung: (pb) => {
+    pb.stamp([
+      '.E.E.E.',
+      'EoEoEoE',
+      '.o.o.o.',
+      '..ooo..',
+      '..mmm..',
+      '..ooo..',
+      '.o.o.o.',
+      'o..o..o',
+    ], 1, 0);
+  },
+  einwohner: (pb) => {
+    pb.stamp([
+      '..pp..',
+      '.pppp.',
+      '..pp..',
+      '.NNNN.',
+      'NNNNNN',
+      'N.NN.N',
+      '.N..N.',
+      '.k..k.',
+    ], 2, 0);
+  },
+  abreissen: (pb) => {
+    pb.stamp([
+      '.ssss....',
+      's.uuts...',
+      '....mt...',
+      '...m..s..',
+      '..m......',
+      '.m.......',
+      'm........',
+    ], 0, 1);
+  },
+};
+
+let cache = null;
+
+/** { holz, stein, nahrung, einwohner, abreissen } → Data-URL (9×9 Pixel). */
+export function iconUrls() {
+  if (cache) return cache;
+  cache = {};
+  for (const [id, draw] of Object.entries(SPRITES)) {
+    const pb = new PixelBuffer(9, 9);
+    draw(pb);
+    cache[id] = pb.toCanvas().toDataURL();
+  }
+  return cache;
+}

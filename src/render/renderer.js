@@ -4,7 +4,7 @@
 import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
-import { buildBuildingSprites, buildPathPieces } from './sprites/buildings.js';
+import { buildBuildingSprites, buildPathPieces, buildFieldTiles, buildBridgePieces } from './sprites/buildings.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
 import { drawText } from './font.js';
@@ -39,6 +39,9 @@ export class Renderer {
     this.icons = buildPlaceIcons();
     this.buildings = buildBuildingSprites();
     this.pathPieces = buildPathPieces();
+    this.fieldTiles = buildFieldTiles();
+    this.bridges = buildBridgePieces();
+    this.preview = null; // Bauvorschau, von main.js gesetzt
     this.map = null;
     this.view = null;
     this.chunks = new Map();
@@ -64,15 +67,54 @@ export class Renderer {
 
   /**
    * view: { mode: 'overview' | 'local', homeRegion, ownedRegions: Set<int>, ownedPlaces: Set<id>,
-   *         settlement?: { objects, occupied, path } }
+   *         settlement?: { objects, occupied, path, field? } }
    */
   setMap(map, view) {
     this.map = map;
     this.view = view;
-    this.settlement = view.settlement ?? null;
-    this.sortedObjects = this.settlement ? [...this.settlement.objects].sort((a, b) => a.y + a.h - (b.y + b.h)) : [];
-    this.chunks.clear();
+    this.settlement = null;
+    this.blocked = null;
+    this.fieldKind = null;
     this.prepareTiles();
+    this.setSettlement(view.settlement ?? null);
+    this.chunks.clear();
+  }
+
+  /**
+   * Gebäude, Wege und Äcker übernehmen. Nur Chunks, in denen sich Belegung oder Äcker
+   * geändert haben, werden neu gezeichnet (Bäume verschwinden unter neuen Bauten).
+   */
+  setSettlement(settlement) {
+    const m = this.map;
+    const N = m.width * m.height;
+    this.settlement = settlement;
+    this.sortedObjects = settlement ? [...settlement.objects].sort((a, b) => a.y + a.h - (b.y + b.h)) : [];
+    // Dreizelgenwirtschaft: Winterkorn, Sommerkorn und Brache als Flickenteppich
+    const fieldKind = new Uint8Array(N);
+    for (const o of this.sortedObjects) {
+      for (const f of o.fields ?? []) {
+        const x = f % m.width;
+        const y = Math.floor(f / m.width);
+        fieldKind[f] = 1 + ((Math.floor(x / 2) + Math.floor(y / 3) * 2) % this.fieldTiles.length);
+      }
+    }
+    const blocked = new Uint8Array(N);
+    if (settlement) {
+      for (let i = 0; i < N; i++) blocked[i] = settlement.occupied[i] >= 0 || settlement.path[i] || fieldKind[i] ? 1 : 0;
+    }
+    if (this.blocked) {
+      for (let i = 0; i < N; i++) {
+        if (blocked[i] === this.blocked[i] && fieldKind[i] === this.fieldKind[i]) continue;
+        const x = i % m.width;
+        const y = Math.floor(i / m.width);
+        // Bäume ragen bis ein Tile in den Nachbar-Chunk
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+          this.chunks.delete(Math.floor((y + dy) / CHUNK) * 10000 + Math.floor((x + dx) / CHUNK));
+        }
+      }
+    }
+    this.blocked = blocked;
+    this.fieldKind = fieldKind;
   }
 
   prepareTiles() {
@@ -83,7 +125,6 @@ export class Renderer {
     this.variant = new Uint8Array(N);
     this.prio = new Int8Array(N);
     this.flowers = new Uint8Array(N);
-    this.blocked = new Uint8Array(N); // Gebäude oder Weg: keine Bäume/Felsen
     this.shade = new Int8Array(N);
     this.isWater = new Uint8Array(N);
     const elev = (x, y) => m.elevationAt(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)));
@@ -97,7 +138,6 @@ export class Renderer {
         if (t.id === 'wald') base = 'waldboden';
         else if (t.id === 'gebirge' && m.elevation[i] > SNOW_LINE) base = 'schnee';
         this.base[i] = BASE_INDEX[base];
-        this.blocked[i] = this.settlement && (this.settlement.occupied[i] >= 0 || this.settlement.path[i]) ? 1 : 0;
         this.prio[i] = BASE_PRIORITY[base];
         this.variant[i] = Math.floor(hash2(x, y, 5) * 4);
         // Blumenwiesen als zusammenhängende Flächen
@@ -184,6 +224,14 @@ export class Renderer {
             this.drawFringe(g, x, y, j, dir, (x - x0) * TILE, (y - y0) * TILE, true);
           }
         }
+      }
+    }
+
+    // 1c. Äcker
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const k = this.fieldKind[y * W + x];
+        if (k) g.drawImage(this.fieldTiles[k - 1], (x - x0) * TILE, (y - y0) * TILE);
       }
     }
 
@@ -341,6 +389,7 @@ export class Renderer {
     this.drawBorders(ctx, hover, tx0, ty0, tx1, ty1);
     if (hover?.tile) this.drawTileHover(ctx, hover.tile);
     this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
+    if (this.preview) this.drawPreview(ctx, this.preview);
     this.drawPlaces(ctx);
 
     // Beschriftungen in Bildschirm-Pixeln
@@ -416,7 +465,8 @@ export class Renderer {
       for (let x = tx0; x <= tx1; x++) {
         if (!s.path[y * W + x]) continue;
         const mask = (link(x, y - 1) ? 1 : 0) | (link(x + 1, y) ? 2 : 0) | (link(x, y + 1) ? 4 : 0) | (link(x - 1, y) ? 8 : 0);
-        ctx.drawImage(this.pathPieces[mask], x * TILE, y * TILE);
+        if (this.isWater[y * W + x]) ctx.drawImage(this.bridges[mask & 10 ? 0 : 1], x * TILE, y * TILE);
+        else ctx.drawImage(this.pathPieces[mask], x * TILE, y * TILE);
       }
     }
   }
@@ -427,6 +477,50 @@ export class Renderer {
       const variants = this.buildings[o.type];
       ctx.drawImage(variants[o.variant % variants.length], o.x * TILE, o.y * TILE);
     }
+  }
+
+  /**
+   * Bauvorschau: preview = { type, rect, ok, area: [Tile-Indizes], areaKind: 'field' | 'near' | 'serves' }
+   * oder Abriss: { demolish: Gebäude }.
+   */
+  drawPreview(ctx, p) {
+    const W = this.map.width;
+    if (p.demolish) {
+      const o = p.demolish;
+      ctx.fillStyle = hex('P');
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(o.x * TILE, o.y * TILE, o.w * TILE, o.h * TILE);
+      ctx.globalAlpha = 1;
+      this.outline(ctx, o.x * TILE, o.y * TILE, o.w * TILE, o.h * TILE, 'P');
+      return;
+    }
+    ctx.globalAlpha = p.areaKind === 'field' ? 0.7 : p.areaKind === 'serves' ? 0.12 : 0.3;
+    ctx.fillStyle = hex('E');
+    for (const i of p.area) {
+      const x = (i % W) * TILE;
+      const y = Math.floor(i / W) * TILE;
+      if (p.areaKind === 'field') ctx.drawImage(this.fieldTiles[1], x, y);
+      else ctx.fillRect(x, y, TILE, TILE);
+    }
+    const { x, y, w, h } = p.rect;
+    ctx.globalAlpha = 0.8;
+    const variants = this.buildings[p.type];
+    ctx.drawImage(variants[(p.variant ?? 0) % variants.length], x * TILE, y * TILE);
+    if (!p.ok) {
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = hex('P');
+      ctx.fillRect(x * TILE, y * TILE, w * TILE, h * TILE);
+    }
+    ctx.globalAlpha = 1;
+    this.outline(ctx, x * TILE, y * TILE, w * TILE, h * TILE, p.ok ? 'D' : 'P');
+  }
+
+  outline(ctx, x, y, w, h, key) {
+    ctx.fillStyle = hex(key);
+    ctx.fillRect(x, y, w, 1);
+    ctx.fillRect(x, y + h - 1, w, 1);
+    ctx.fillRect(x, y, 1, h);
+    ctx.fillRect(x + w - 1, y, 1, h);
   }
 
   drawTileHover(ctx, [x, y]) {
