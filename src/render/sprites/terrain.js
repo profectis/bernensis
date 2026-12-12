@@ -10,6 +10,9 @@ export const BASE_INDEX = Object.fromEntries(BASES.map((b, i) => [b, i]));
 export const SHADES = [-3, -2, -1, 0, 1];
 export const VARIANTS = 4;
 
+/** Reihenfolge für weiche Übergänge: die höhere Art franst in die niedrigere aus. */
+export const BASE_PRIORITY = { wiese: 0, hang: 1, waldboden: 2, fels: 3, gebirge: 4, schnee: 5, see: -1, fluss: -1 };
+
 function generateBase(base, variant) {
   const rnd = mulberry32(BASE_INDEX[base] * 1000 + variant * 37 + 11);
   const ri = (n) => Math.floor(rnd() * n);
@@ -24,8 +27,8 @@ function generateBase(base, variant) {
   switch (base) {
     case 'wiese':
       pb.rect(0, 0, TILE, TILE, 'd');
-      speckle('c', 0.1);
-      speckle('e', 0.07);
+      speckle('c', 0.06);
+      speckle('e', 0.035);
       for (let k = 0; k < 3; k++) {
         const x = ri(15);
         const y = 1 + ri(14);
@@ -33,9 +36,7 @@ function generateBase(base, variant) {
         pb.set(x + 1, y - 1, 'e');
         pb.set(x + 1, y, 'c');
       }
-      if (variant === 3) {
-        for (let k = 0; k < 3; k++) pb.set(ri(16), ri(16), k === 1 ? 'E' : 'J');
-      }
+      if (variant === 3) pb.set(ri(16), ri(16), 'J');
       break;
 
     case 'hang':

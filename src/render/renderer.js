@@ -1,17 +1,28 @@
 // Canvas-Renderer: Terrain wird in Chunks vorgerendert (statisch), darüber liegen
 // pro Bild die veränderlichen Ebenen: Gemeindegrenzen, Orte, Glitzern, Hover, Beschriftungen.
 
-import { TILE, BASE_INDEX, buildTerrainAtlas } from './sprites/terrain.js';
+import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
+import { buildBuildingSprites, buildPathPieces } from './sprites/buildings.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
 import { drawText } from './font.js';
-import { hash2 } from '../map/noise.js';
+import { hash2, valueNoise } from '../map/noise.js';
 import { PLACES_BY_ID } from '../data/places.js';
 
 const CHUNK = 32; // Tiles pro Chunk-Kante
 const SNOW_LINE = 2050;
+
+// Kanten für weiche Übergänge: strip() = Streifen der Tiefe d an Position k,
+// pixel() = einzelner Pixel in Zeile r (von der Kante aus gezählt).
+const L = TILE - 1;
+const FRINGE_DIRS = [
+  { dx: 0, dy: -1, horizontal: true, strip: (k, d) => [k, 0, 1, d], pixel: (k, r) => [k, r] },
+  { dx: 0, dy: 1, horizontal: true, strip: (k, d) => [k, TILE - d, 1, d], pixel: (k, r) => [k, L - r] },
+  { dx: -1, dy: 0, horizontal: false, strip: (k, d) => [0, k, d, 1], pixel: (k, r) => [r, k] },
+  { dx: 1, dy: 0, horizontal: false, strip: (k, d) => [TILE - d, k, d, 1], pixel: (k, r) => [L - r, k] },
+];
 
 const LABEL_STYLE = {
   wasser: { color: 'B', outline: 'w' },
@@ -26,6 +37,8 @@ export class Renderer {
     this.atlas = buildTerrainAtlas();
     this.decor = buildDecorSprites();
     this.icons = buildPlaceIcons();
+    this.buildings = buildBuildingSprites();
+    this.pathPieces = buildPathPieces();
     this.map = null;
     this.view = null;
     this.chunks = new Map();
@@ -50,11 +63,14 @@ export class Renderer {
   }
 
   /**
-   * view: { mode: 'overview' | 'local', homeRegion, ownedRegions: Set<int>, ownedPlaces: Set<id> }
+   * view: { mode: 'overview' | 'local', homeRegion, ownedRegions: Set<int>, ownedPlaces: Set<id>,
+   *         settlement?: { objects, occupied, path } }
    */
   setMap(map, view) {
     this.map = map;
     this.view = view;
+    this.settlement = view.settlement ?? null;
+    this.sortedObjects = this.settlement ? [...this.settlement.objects].sort((a, b) => a.y + a.h - (b.y + b.h)) : [];
     this.chunks.clear();
     this.prepareTiles();
   }
@@ -64,6 +80,10 @@ export class Renderer {
     const { width: W, height: H } = m;
     const N = W * H;
     this.base = new Uint8Array(N);
+    this.variant = new Uint8Array(N);
+    this.prio = new Int8Array(N);
+    this.flowers = new Uint8Array(N);
+    this.blocked = new Uint8Array(N); // Gebäude oder Weg: keine Bäume/Felsen
     this.shade = new Int8Array(N);
     this.isWater = new Uint8Array(N);
     const elev = (x, y) => m.elevationAt(Math.max(0, Math.min(W - 1, x)), Math.max(0, Math.min(H - 1, y)));
@@ -77,6 +97,11 @@ export class Renderer {
         if (t.id === 'wald') base = 'waldboden';
         else if (t.id === 'gebirge' && m.elevation[i] > SNOW_LINE) base = 'schnee';
         this.base[i] = BASE_INDEX[base];
+        this.blocked[i] = this.settlement && (this.settlement.occupied[i] >= 0 || this.settlement.path[i]) ? 1 : 0;
+        this.prio[i] = BASE_PRIORITY[base];
+        this.variant[i] = Math.floor(hash2(x, y, 5) * 4);
+        // Blumenwiesen als zusammenhängende Flächen
+        this.flowers[i] = base === 'wiese' && valueNoise(x / 7, y / 7, 77) > 0.62 ? 1 : 0;
         if (t.water) {
           this.isWater[i] = 1;
           continue;
@@ -106,6 +131,20 @@ export class Renderer {
     return c;
   }
 
+  /** Höchstens einen fehlenden Nachbar-Chunk pro Bild vorab zeichnen (ruckelfreies Scrollen). */
+  prefetchChunk(cx0, cy0, cx1, cy1) {
+    const maxX = Math.ceil(this.map.width / CHUNK) - 1;
+    const maxY = Math.ceil(this.map.height / CHUNK) - 1;
+    for (let cy = Math.max(0, cy0); cy <= Math.min(maxY, cy1); cy++) {
+      for (let cx = Math.max(0, cx0); cx <= Math.min(maxX, cx1); cx++) {
+        if (!this.chunks.has(cy * 10000 + cx)) {
+          this.getChunk(cx, cy);
+          return;
+        }
+      }
+    }
+  }
+
   buildChunk(cx, cy) {
     const m = this.map;
     const W = m.width;
@@ -122,9 +161,29 @@ export class Renderer {
     for (let y = y0; y < y1; y++) {
       for (let x = x0; x < x1; x++) {
         const i = y * W + x;
-        const variant = Math.floor(hash2(x, y, 5) * 4);
-        g.drawImage(A.canvas, A.sx(variant, this.shade[i]), A.sy(this.base[i]), TILE, TILE,
+        g.drawImage(A.canvas, A.sx(this.variant[i], this.shade[i]), A.sy(this.base[i]), TILE, TILE,
           (x - x0) * TILE, (y - y0) * TILE, TILE, TILE);
+      }
+    }
+
+    // 1b. Weiche Übergänge: andere Terrain-Art franst unregelmässig herein,
+    //     Schattierungsgrenzen werden gerastert (Dithering)
+    for (let y = y0; y < y1; y++) {
+      for (let x = x0; x < x1; x++) {
+        const i = y * W + x;
+        if (this.isWater[i]) continue;
+        for (const dir of FRINGE_DIRS) {
+          const nx = x + dir.dx;
+          const ny = y + dir.dy;
+          if (!m.inBounds(nx, ny)) continue;
+          const j = ny * W + nx;
+          if (this.isWater[j]) continue;
+          if (this.prio[j] > this.prio[i]) {
+            this.drawFringe(g, x, y, j, dir, (x - x0) * TILE, (y - y0) * TILE, false);
+          } else if (this.base[j] === this.base[i] && this.shade[j] < this.shade[i]) {
+            this.drawFringe(g, x, y, j, dir, (x - x0) * TILE, (y - y0) * TILE, true);
+          }
+        }
       }
     }
 
@@ -161,9 +220,37 @@ export class Renderer {
     return canvas;
   }
 
+  /**
+   * Franse der Nachbar-Textur j entlang einer Kante in Tile (x, y) zeichnen.
+   * Die Tiefe folgt einem Rauschen entlang der Kante, damit Nachbar-Tiles nahtlos anschliessen.
+   */
+  drawFringe(g, x, y, j, dir, px, py, dither) {
+    const A = this.atlas;
+    const sx = A.sx(this.variant[j], this.shade[j]);
+    const sy = A.sy(this.base[j]);
+    const T = TILE;
+    const line = dir.horizontal ? y + (dir.dy > 0 ? 1 : 0) : x + (dir.dx > 0 ? 1 : 0);
+    const along = dir.horizontal ? x : y;
+    for (let k = 0; k < T; k++) {
+      const u = along * T + k;
+      if (dither) {
+        for (let r = 0; r < 2; r++) {
+          if (r === 0 ? u % 2 !== 0 : u % 4 !== 1) continue;
+          const [ox, oy] = dir.pixel(k, r);
+          g.drawImage(A.canvas, sx + ox, sy + oy, 1, 1, px + ox, py + oy, 1, 1);
+        }
+        continue;
+      }
+      const d = 1 + Math.floor(valueNoise(u / 3.5, line * 13.7 + (dir.horizontal ? 0 : 500), 31) * 4);
+      const [ox, oy, w, h] = dir.strip(k, d);
+      g.drawImage(A.canvas, sx + ox, sy + oy, w, h, px + ox, py + oy, w, h);
+    }
+  }
+
   drawDecor(g, x, y, px, py) {
     const m = this.map;
     const i = y * m.width + x;
+    if (this.blocked[i]) return;
     const id = m.terrainAt(x, y).id;
     const shade = this.shade[i];
     const D = this.decor;
@@ -184,6 +271,21 @@ export class Renderer {
         tree(sx + Math.floor(h(k + 20) * 3), sy + Math.floor(h(k + 30) * 3), conifer);
       });
     } else if (id === 'wiese' || id === 'hang') {
+      if (this.flowers[i]) {
+        // Margeriten, Hahnenfuss, Glockenblumen – Lage und Farbe je Feld zufällig
+        const count = 2 + Math.floor(h(40) * 4);
+        for (let k = 0; k < count; k++) {
+          const fx = px + Math.floor(h(41 + k) * 15);
+          const fy = py + Math.floor(h(51 + k) * 15);
+          const c = h(61 + k);
+          g.fillStyle = hex(c < 0.55 ? 'J' : c < 0.85 ? 'E' : 'L', Math.min(0, shade));
+          g.fillRect(fx, fy, 1, 1);
+          if (c < 0.3) {
+            g.fillStyle = hex('c', shade);
+            g.fillRect(fx, fy + 1, 1, 1);
+          }
+        }
+      }
       // Auf der Ortskarte etwas mehr Einzelbäume und Büsche (Hecken, Obstbäume)
       const r = this.view.mode === 'local' ? h(1) * 0.75 : h(1);
       if (r < 0.035) tree(2 + Math.floor(h(2) * 6), 2 + Math.floor(h(3) * 6), h(4) < 0.3);
@@ -221,17 +323,24 @@ export class Renderer {
 
     // Terrain-Chunks
     const size = CHUNK * TILE * z;
-    for (let cy = Math.floor(ty0 / CHUNK); cy <= Math.floor(ty1 / CHUNK); cy++) {
-      for (let cx = Math.floor(tx0 / CHUNK); cx <= Math.floor(tx1 / CHUNK); cx++) {
+    const cx0 = Math.floor(tx0 / CHUNK);
+    const cy0 = Math.floor(ty0 / CHUNK);
+    const cx1 = Math.floor(tx1 / CHUNK);
+    const cy1 = Math.floor(ty1 / CHUNK);
+    for (let cy = cy0; cy <= cy1; cy++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
         ctx.drawImage(this.getChunk(cx, cy), ox + cx * size, oy + cy * size, size, size);
       }
     }
+    this.prefetchChunk(cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1);
 
     // Welt-Ebenen
     ctx.setTransform(z, 0, 0, z, ox, oy);
     this.drawGlints(ctx, time, tx0, ty0, tx1, ty1);
+    this.drawPaths(ctx, tx0, ty0, tx1, ty1);
     this.drawBorders(ctx, hover, tx0, ty0, tx1, ty1);
     if (hover?.tile) this.drawTileHover(ctx, hover.tile);
+    this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
     this.drawPlaces(ctx);
 
     // Beschriftungen in Bildschirm-Pixeln
@@ -297,6 +406,29 @@ export class Renderer {
     }
   }
 
+  drawPaths(ctx, tx0, ty0, tx1, ty1) {
+    const s = this.settlement;
+    if (!s) return;
+    const m = this.map;
+    const W = m.width;
+    const link = (x, y) => m.inBounds(x, y) && s.path[y * W + x];
+    for (let y = ty0; y <= ty1; y++) {
+      for (let x = tx0; x <= tx1; x++) {
+        if (!s.path[y * W + x]) continue;
+        const mask = (link(x, y - 1) ? 1 : 0) | (link(x + 1, y) ? 2 : 0) | (link(x, y + 1) ? 4 : 0) | (link(x - 1, y) ? 8 : 0);
+        ctx.drawImage(this.pathPieces[mask], x * TILE, y * TILE);
+      }
+    }
+  }
+
+  drawBuildings(ctx, tx0, ty0, tx1, ty1) {
+    for (const o of this.sortedObjects) {
+      if (o.x + o.w < tx0 - 1 || o.x > tx1 + 1 || o.y + o.h < ty0 - 1 || o.y > ty1 + 1) continue;
+      const variants = this.buildings[o.type];
+      ctx.drawImage(variants[o.variant % variants.length], o.x * TILE, o.y * TILE);
+    }
+  }
+
   drawTileHover(ctx, [x, y]) {
     ctx.fillStyle = hex('D');
     const px = x * TILE;
@@ -310,7 +442,7 @@ export class Renderer {
   /** Orte, die auf dieser Karte als Symbol erscheinen. */
   visiblePlaces() {
     const m = this.map;
-    if (this.view.mode === 'local') return m.places.filter((p) => p.id === m.placeId);
+    if (this.view.mode === 'local') return this.settlement ? [] : m.places.filter((p) => p.id === m.placeId);
     return m.places;
   }
 

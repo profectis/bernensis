@@ -9,6 +9,8 @@ import { Input } from './ui/input.js';
 import { Hud } from './ui/hud.js';
 import { createState } from './core/state.js';
 import { PLACES_BY_ID } from './data/places.js';
+import { BUILDINGS } from './data/buildings.js';
+import { layoutSettlement, objectAt } from './buildings/settlement.js';
 import { TEXT } from './data/texts.js';
 
 const canvas = document.getElementById('game');
@@ -19,7 +21,7 @@ const renderer = new Renderer(canvas);
 const camera = new Camera();
 const minimap = new Minimap(minimapCanvas);
 let manifest = null;
-let current = null; // { map, mode }
+let current = null; // { map, mode, settlement }
 let overviewCamera = null;
 let hover = null; // { tile: [x, y], region, place, cssX, cssY }
 
@@ -30,19 +32,21 @@ function defaultZoom() {
   return Math.max(1, Math.round(renderer.dpr * 2));
 }
 
-function viewFor(map, mode) {
+function viewFor(map, mode, settlement) {
   const ownedRegions = new Set([...state.ownedPlaceIds].map((id) => map.regionIndexOf(id)).filter(Boolean));
   return {
     mode,
     homeRegion: mode === 'local' ? map.regionIndexOf(map.placeId) : 0,
     ownedRegions,
     ownedPlaces: state.ownedPlaceIds,
+    settlement,
   };
 }
 
 function activate(map, mode) {
-  current = { map, mode };
-  renderer.setMap(map, viewFor(map, mode));
+  const settlement = mode === 'local' ? layoutSettlement(map, PLACES_BY_ID[map.placeId]) : null;
+  current = { map, mode, settlement };
+  renderer.setMap(map, viewFor(map, mode, settlement));
   minimap.setMap(map, renderer);
   camera.setWorld(map.width * TILE, map.height * TILE);
   hud.setView(map);
@@ -128,8 +132,16 @@ function tooltipLines(map, h) {
     return lines;
   }
 
+  const building = objectAt(current.settlement, map, tx, ty);
+  if (building) {
+    lines.push({ text: building.name ?? BUILDINGS[building.type].name, cls: 'head' });
+    if (building.name) lines.push({ text: BUILDINGS[building.type].name });
+    return lines;
+  }
+  const onPath = current.settlement?.path[map.index(tx, ty)];
+
   const t = map.terrainAt(tx, ty);
-  lines.push({ text: t.name, cls: 'head' });
+  lines.push({ text: onPath ? `${TEXT.path} · ${t.name}` : t.name, cls: 'head' });
   lines.push({ text: TEXT.heightAsl(map.elevationAt(tx, ty)) });
   const region = map.regionAt(tx, ty);
   if (region) {
@@ -139,7 +151,7 @@ function tooltipLines(map, h) {
     lines.push({ text: TEXT.regionNone });
   }
   if (current.mode === 'local') {
-    const ok = t.buildable && h.region === map.regionIndexOf(map.placeId);
+    const ok = t.buildable && !onPath && h.region === map.regionIndexOf(map.placeId);
     lines.push({ text: TEXT.buildable(ok), cls: ok ? 'good' : 'bad' });
   }
   return lines;

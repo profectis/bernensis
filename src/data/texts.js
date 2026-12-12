@@ -21,6 +21,7 @@ export const TEXT = {
   regionNone: 'Kein Gemeindegebiet',
   own: 'eigen',
   foreign: 'fremd',
+  path: 'Weg',
   buildable: (yes) => `Bebaubar: ${yes ? 'ja' : 'nein'}`,
 
   kinds: { stadt: 'Stadt', burg: 'Burgstädtchen', dorf: 'Dorf' },
