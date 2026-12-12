@@ -20,6 +20,7 @@
   // mit ?quelle=platzhalter die handgestaltete Platzhalterkarte.
   import { buildAllMaps, terrainStats, createPlaceholderModel } from './mapgen/generate.js';
   import { loadSwisstopoModel } from './mapgen/swisstopo-model.js';
+  import { AREAS, LAND } from './mapgen/areas.js';
 
   const t0 = performance.now();
   let files;
@@ -30,8 +31,12 @@
       if (!res.ok) throw new Error(`tools/raw/model/${name} fehlt – zuerst „python -I tools/swisstopo/convert.py" ausführen (oder ?quelle=platzhalter)`);
       return res.arrayBuffer();
     };
-    const model = placeholder ? createPlaceholderModel() : await loadSwisstopoModel(load);
-    files = buildAllMaps(model);
+    if (placeholder) files = buildAllMaps({ bern: createPlaceholderModel() });
+    else {
+      const models = {};
+      for (const area of AREAS) models[area.id] = await loadSwisstopoModel(load, area);
+      files = buildAllMaps(models, await loadSwisstopoModel(load, LAND));
+    }
   } catch (err) {
     const pre = document.createElement('pre');
     pre.id = 'error';

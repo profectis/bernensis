@@ -12,7 +12,9 @@
 import { fbm } from '../../src/map/noise.js';
 import { encodeLayer, MAP_FORMAT } from '../../src/map/format.js';
 import { TERRAIN } from '../../src/data/terrain.js';
-import { PLACES, PLACES_BY_ID } from '../../src/data/places.js';
+import { PLACES, PLACES_BY_ID, cantonOf } from '../../src/data/places.js';
+import { CANTONS } from '../../src/data/cantons.js';
+import { AREAS, LAND } from './areas.js';
 import { ROADS } from '../../src/data/roads.js';
 import { layNetwork, roadChains } from './roads.js';
 import { GEO } from './placeholder-geo.js';
@@ -536,13 +538,13 @@ function simplify(pts, tol) {
 }
 
 /** Abschnitte der Übersicht: aufeinanderfolgende Orte jeder Strasse (Reihenfolge = Wichtigkeit). */
-function overviewSegments(tileOf) {
-  return ROADS.flatMap((r, k) => r.via.slice(1).map((id, s) => {
+function overviewSegments(tileOf, canton) {
+  return ROADS.flatMap((r, k) => (cantonOf(r.via[0]) !== canton ? [] : r.via.slice(1).map((id, s) => {
     const a = PLACES_BY_ID[r.via[s]];
     const b = PLACES_BY_ID[id];
     if (!a || !b) throw new Error(`Strasse ${r.id}: unbekannter Ort`);
     return { a: tileOf(a.lv95), b: tileOf(b.lv95), index: k + 1 };
-  }));
+  })));
 }
 
 // ---------------------------------------------------------------------------
@@ -554,7 +556,9 @@ function overviewSegments(tileOf) {
  * die gefundenen Strassen der Übersicht für die Ortskarten.
  */
 export function generateMap(model, spec, roadLines = null, out = {}) {
-  const { id, level, name, width, height, mpt, e0, n0, placeId } = spec;
+  const { id, level, name, width, height, mpt, e0, n0, placeId, canton } = spec;
+  const land = level === 'land'; // Schweizer Karte: Regionen = Kantone, keine Orte und Strassen
+  const placeList = land ? [] : PLACES;
   const N = width * height;
   const terrain = new Uint8Array(N);
   const elevation = new Uint16Array(N);
@@ -592,11 +596,12 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
 
   // Gemeindegebiete aufräumen: Grenzen glätten, schmale Zungen abschneiden, Exklaven auflösen
   const anchors = new Map();
-  for (const p of PLACES) {
-    const [x, y] = toTileOf(p.lv95, e0, n0, mpt);
-    if (x >= 0 && y >= 0 && x < width && y < height) anchors.set(PLACES.indexOf(p) + 1, y * width + x);
+  const anchorPoints = land ? [...(model.regionAnchors ?? new Map())] : PLACES.map((p, i) => [i + 1, p.lv95]);
+  for (const [r, lv95] of anchorPoints) {
+    const [x, y] = toTileOf(lv95, e0, n0, mpt);
+    if (x >= 0 && y >= 0 && x < width && y < height) anchors.set(r, y * width + x);
   }
-  cleanRegions(region, terrain, width, height, anchors, level === 'local' ? 2 : 1);
+  cleanRegions(region, terrain, width, height, anchors, land ? 0 : level === 'local' ? 2 : 1);
 
   const toTile = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
   const inside = ([x, y]) => x >= 0 && y >= 0 && x < width && y < height;
@@ -613,7 +618,8 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
     water[i] = t === 'fluss' ? 1 : 0;
   }
   let segments;
-  if (roadLines) {
+  if (land) segments = [];
+  else if (roadLines) {
     segments = [];
     for (const l of roadLines) {
       for (const run of clipRuns(l.pts.map(lv95ToTile), width, height)) {
@@ -627,15 +633,15 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
       const [x, y] = toTile(lv);
       return y * width + x;
     };
-    segments = overviewSegments(tileOf);
+    segments = overviewSegments(tileOf, canton);
   }
   const ends = new Set(); // Strassen dürfen nur an Orten enden (oder am Kartenrand)
-  for (const p of PLACES) {
+  for (const p of placeList) {
     const [x, y] = toTile(p.lv95);
     if (inside([x, y])) ends.add(y * width + x);
   }
-  const road = layNetwork({ width, height, base, water, segments, ends, faceMax: roadLines ? 300 : 40 });
-  if (!roadLines) {
+  const road = land ? new Uint8Array(N) : layNetwork({ width, height, base, water, segments, ends, faceMax: roadLines ? 300 : 40 });
+  if (!roadLines && !land) {
     // Für die Ortskarten: das Netz als Ketten zwischen Orten und Abzweigungen, vereinfacht
     const placeAt = new Map();
     for (const p of PLACES) {
@@ -653,7 +659,7 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
   }
 
   const places = [];
-  for (const p of PLACES) {
+  for (const p of placeList) {
     const t = toTile(p.lv95);
     if (inside(t)) places.push({ id: p.id, x: t[0], y: t[1] });
   }
@@ -680,7 +686,7 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
       region: encodeLayer(region, 'rle16'),
       road: encodeLayer(road, 'rle8'),
     },
-    regions: PLACES.map((p) => ({ id: p.id, name: p.name })),
+    regions: land ? landRegions(region, width, height) : PLACES.map((p) => ({ id: p.id, name: p.name })),
     roads: ROADS.map((r) => ({ id: r.id, name: r.name })), // Index im Layer = Position + 1
     places,
     labels,
@@ -690,34 +696,86 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
 }
 
 /** Alle Karten erzeugen. Schlüssel = Pfad relativ zu src/data/maps/. */
-export function buildAllMaps(model = createPlaceholderModel()) {
+/**
+ * Alle Karten: je Gebiet (areas.js) mit Quellmodell die Regionskarte und die Ortskarten seiner
+ * Startorte, mit `land` dazu die Schweizer Karte. models: { bern: model, thurgau: model, … }
+ */
+export function buildAllMaps(models = { bern: createPlaceholderModel() }, land = null) {
   const files = {};
-
-  const overview = {};
-  files['kanton-bern.json'] = generateMap(model, {
-    id: 'kanton-bern', level: 'overview', name: 'Kanton Bern',
-    mpt: 200, width: 200, height: 215, e0: 2588000, n0: 1206000,
-  }, null, overview);
-
+  const overviews = {};
   const local = {};
-  for (const p of PLACES.filter((q) => q.playable)) {
-    const [ce, cn] = p.localCenter ?? p.lv95;
-    const mpt = 20;
-    const size = 160;
-    const path = `orte/${p.id}.json`;
-    files[path] = generateMap(model, {
-      id: `ort-${p.id}`, level: 'local', name: p.name, placeId: p.id,
-      mpt, width: size, height: size,
-      e0: Math.round(ce - (size * mpt) / 2), n0: Math.round(cn + (size * mpt) / 2),
-    }, overview.roadLines);
-    local[p.id] = path;
+  for (const area of AREAS) {
+    const model = models[area.id];
+    if (!model) continue;
+    const overview = {};
+    const file = `${area.overview.id}.json`;
+    files[file] = generateMap(model, { ...area.overview, level: 'overview', canton: area.canton }, null, overview);
+    overviews[area.canton] = file;
+    for (const p of PLACES.filter((q) => q.playable && cantonOf(q) === area.canton)) {
+      const [ce, cn] = p.localCenter ?? p.lv95;
+      const mpt = 20;
+      const size = 160;
+      const path = `orte/${p.id}.json`;
+      files[path] = generateMap(model, {
+        id: `ort-${p.id}`, level: 'local', name: p.name, placeId: p.id, canton: area.canton,
+        mpt, width: size, height: size,
+        e0: Math.round(ce - (size * mpt) / 2), n0: Math.round(cn + (size * mpt) / 2),
+      }, overview.roadLines);
+      local[p.id] = path;
+    }
   }
+  if (land) files['schweiz.json'] = generateMap(land, LAND.spec);
 
   // edition: steigt, wenn sich die Karten grundlegend ändern – ältere Spielstände stellen ihre
   // Orte dann neu auf (src/buildings/town.js, rebuildTown). 1 = Platzhalter, 2 = swisstopo
-  const edition = model.attribution?.includes('swisstopo') ? 2 : 1;
-  files['manifest.json'] = { format: MAP_FORMAT, edition, overview: 'kanton-bern.json', local };
+  const edition = models.bern?.attribution?.includes('swisstopo') ? 2 : 1;
+  files['manifest.json'] = {
+    format: MAP_FORMAT, edition, overview: overviews.bern, overviews, local,
+    ...(land ? { land: 'schweiz.json' } : {}),
+  };
   return files;
+}
+
+/**
+ * Regionen der Schweizer Karte: die Kantone, mit dem Punkt, der am weitesten von ihrer Grenze
+ * entfernt liegt (dort stehen Wappen und Name).
+ */
+function landRegions(region, width, height) {
+  const N = width * height;
+  const dist = new Float32Array(N).fill(Infinity);
+  for (let i = 0; i < N; i++) {
+    const x = i % width;
+    const y = (i - x) / width;
+    if (!region[i] || x === 0 || y === 0 || x === width - 1 || y === height - 1) dist[i] = 0;
+    else if (region[i - 1] !== region[i] || region[i + 1] !== region[i] || region[i - width] !== region[i] || region[i + width] !== region[i]) dist[i] = 1;
+  }
+  // Chamfer-Abstand (zwei Durchgänge)
+  for (let i = 0; i < N; i++) {
+    const x = i % width;
+    if (x > 0) dist[i] = Math.min(dist[i], dist[i - 1] + 1);
+    if (i >= width) dist[i] = Math.min(dist[i], dist[i - width] + 1, x > 0 ? dist[i - width - 1] + 1.4 : Infinity, x < width - 1 ? dist[i - width + 1] + 1.4 : Infinity);
+  }
+  for (let i = N - 1; i >= 0; i--) {
+    const x = i % width;
+    if (x < width - 1) dist[i] = Math.min(dist[i], dist[i + 1] + 1);
+    if (i + width < N) dist[i] = Math.min(dist[i], dist[i + width] + 1, x > 0 ? dist[i + width - 1] + 1.4 : Infinity, x < width - 1 ? dist[i + width + 1] + 1.4 : Infinity);
+  }
+  const best = CANTONS.map(() => ({ d: -1, i: -1, n: 0 }));
+  for (let i = 0; i < N; i++) {
+    const r = region[i];
+    if (!r) continue;
+    const b = best[r - 1];
+    b.n++;
+    // bei gleichem Abstand näher an der Mitte der Karte (ruhiger)
+    if (dist[i] > b.d) {
+      b.d = dist[i];
+      b.i = i;
+    }
+  }
+  return CANTONS.map((c, k) => ({
+    id: c.id, name: c.name,
+    ...(best[k].i >= 0 ? { x: best[k].i % width, y: Math.floor(best[k].i / width), r: Math.round(best[k].d * 10) / 10, tiles: best[k].n } : {}),
+  }));
 }
 
 /** Kurze Statistik zur Kontrolle: Anteil je Terrain-Typ. */

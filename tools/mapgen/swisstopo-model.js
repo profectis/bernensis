@@ -5,32 +5,37 @@
 // nicht im Repo). Die fertigen Karten unter src/data/maps/ enthalten nur noch das Ergebnis.
 //
 // Gemeinden → Orte: Eine Gemeinde gehört zum Ort gleichen Namens (bzw. `gemeinde` in places.js).
-// Gemeinden ohne eigenen Ort fallen an den nächsten Ort im Kanton Bern (z. B. Ostermundigen und
+// Gemeinden ohne eigenen Ort fallen an den nächsten Ort ihres Kantons (z. B. Ostermundigen und
 // Ittigen an Bolligen, zu dem sie bis 1983 gehörten), sofern er nicht weiter als `JOIN_KM` liegt.
+// Auf der Schweizer Karte sind die Regionen die Kantone (src/data/cantons.js).
 
-import { PLACES } from '../../src/data/places.js';
-import { GEO } from './placeholder-geo.js';
+import { PLACES, cantonOf } from '../../src/data/places.js';
+import { CANTONS } from '../../src/data/cantons.js';
 
 const JOIN_KM = 7;
-const BERN = 2; // Kantonsnummer
 
 export const SWISSTOPO_ATTRIBUTION = '© swisstopo – Gewässer für 1300 angepasst';
 
-/** load(name) → Promise<ArrayBuffer> für die Dateien in tools/raw/model/. */
-export async function loadSwisstopoModel(load) {
-  const meta = JSON.parse(new TextDecoder().decode(await load('model.json')));
-  const [elev, cover, river, gemeinde] = await Promise.all([
-    load('elevation.u16').then((b) => new Uint16Array(b)),
-    load('cover.u8').then((b) => new Uint8Array(b)),
-    load('river.u8').then((b) => new Uint8Array(b)),
-    load('gemeinde.u8').then((b) => new Uint8Array(b)),
+/**
+ * load(path) → Promise<ArrayBuffer> für die Dateien in tools/raw/model/; area aus areas.js
+ * ({ id, canton, labels } bzw. LAND mit area und labels).
+ */
+export async function loadSwisstopoModel(load, area) {
+  const dir = area.area ?? area.id;
+  const get = (name) => load(`${dir}/${name}`);
+  const meta = JSON.parse(new TextDecoder().decode(await get('model.json')));
+  const [elev, cover, river, region] = await Promise.all([
+    get('elevation.u16').then((b) => new Uint16Array(b)),
+    get('cover.u8').then((b) => new Uint8Array(b)),
+    get('river.u8').then((b) => new Uint8Array(b)),
+    get('region.u8').then((b) => new Uint8Array(b)),
   ]);
-  return createSwisstopoModel(meta, { elev, cover, river, gemeinde });
+  return createSwisstopoModel(meta, { elev, cover, river, region }, { canton: area.canton, labels: area.labels ?? [], slopes: area.slopes });
 }
 
 /** Beschriftung eines Flusses auf seinen (echten) Lauf schieben. */
 function snapLabel(label, rivers) {
-  const r = label.kind === 'wasser' && rivers.find((q) => q.name === label.text);
+  const r = label.kind === 'wasser' && rivers.find((q) => q.name === (label.river ?? label.text));
   if (!r) return label;
   let best = label.lv95;
   let bestD = Infinity;
@@ -46,10 +51,10 @@ function snapLabel(label, rivers) {
   return { ...label, lv95: best };
 }
 
-export function createSwisstopoModel(meta, grids, places = PLACES) {
+export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = [], slopes = { hang: 0.2, fels: 0.7 } } = {}) {
   const { cell: C, width: W, height: H } = meta;
   const { e: E0, n: N0 } = meta.origin;
-  const { elev, cover, river, gemeinde } = grids;
+  const { elev, cover, river, region } = grids;
   const COVER = meta.cover;
 
   // Zellindex (nächste Zelle, am Rand festgehalten)
@@ -89,7 +94,8 @@ export function createSwisstopoModel(meta, grids, places = PLACES) {
   }
 
   function waterAt(e, n, mpt) {
-    if (share(cover, COVER.see, e, n, mpt) >= 0.5) return 'see';
+    // auf sehr groben Karten (Schweiz) zählen auch schmale Seen, sonst verschwänden sie
+    if (share(cover, COVER.see, e, n, mpt) >= (mpt > 1000 ? 0.3 : 0.5)) return 'see';
     // Flüsse liegen in ihrer Breite im Raster; auf groben Karten zeichnet sie riverLines() ein
     if (mpt <= C * 2.5 && river[idx(e, n)]) return 'fluss';
     return null;
@@ -98,29 +104,45 @@ export function createSwisstopoModel(meta, grids, places = PLACES) {
   const forestAt = (e, n, elev, slope, mpt) => share(cover, COVER.wald, e, n, mpt) >= 0.5;
   const rockAt = (e, n, mpt) => share(cover, COVER.fels, e, n, mpt) >= 0.5;
 
-  // Gemeinde → Ort (Index + 1 in PLACES, 0 = keiner)
-  const placeOf = meta.gemeinden.map((g) => {
-    const own = places.findIndex((p) => (p.gemeinde ?? p.name) === g.name);
-    if (own >= 0) return own + 1;
-    if (g.kanton !== BERN || !g.lv95) return 0;
-    let best = 0;
-    let bestD = JOIN_KM * 1000;
-    places.forEach((p, i) => {
-      const d = Math.hypot(p.lv95[0] - g.lv95[0], p.lv95[1] - g.lv95[1]);
-      if (d < bestD) {
-        bestD = d;
-        best = i + 1;
-      }
+  let regionOf; // Rasterwert → Region (Index + 1 in den Regionen der Karte, 0 = keine)
+  let regionAnchors = null; // Kantonskarte: Region → Punkt für Beschriftung und Aufräumen
+  if (meta.regionKind === 'kantone') {
+    const byNr = new Map();
+    CANTONS.forEach((c, i) => c.bfs.forEach((nr) => byNr.set(nr, i + 1)));
+    regionOf = (v) => byNr.get(v) ?? 0;
+    regionAnchors = new Map();
+    CANTONS.forEach((c, i) => {
+      const parts = meta.kantone.filter((k) => c.bfs.includes(k.kanton) && k.lv95);
+      if (!parts.length) return;
+      regionAnchors.set(i + 1, [
+        Math.round(parts.reduce((s, k) => s + k.lv95[0], 0) / parts.length),
+        Math.round(parts.reduce((s, k) => s + k.lv95[1], 0) / parts.length),
+      ]);
     });
-    return best;
-  });
-  const missing = places.filter((p) => !meta.gemeinden.some((g) => g.name === (p.gemeinde ?? p.name)));
-  if (missing.length) throw new Error(`Keine Gemeinde für: ${missing.map((p) => p.name).join(', ')}`);
+  } else {
+    // Gemeinde → Ort (Index + 1 in PLACES)
+    const own = PLACES.map((p, i) => ({ p, i })).filter(({ p }) => cantonOf(p) === canton);
+    const placeOf = meta.gemeinden.map((g) => {
+      const same = own.find(({ p }) => (p.gemeinde ?? p.name) === g.name);
+      if (same) return same.i + 1;
+      if (!meta.kanton.includes(g.kanton) || !g.lv95) return 0;
+      let best = 0;
+      let bestD = JOIN_KM * 1000;
+      for (const { p, i } of own) {
+        const d = Math.hypot(p.lv95[0] - g.lv95[0], p.lv95[1] - g.lv95[1]);
+        if (d < bestD) {
+          bestD = d;
+          best = i + 1;
+        }
+      }
+      return best;
+    });
+    const missing = own.filter(({ p }) => !meta.gemeinden.some((g) => g.name === (p.gemeinde ?? p.name)));
+    if (missing.length) throw new Error(`Keine Gemeinde für: ${missing.map(({ p }) => p.name).join(', ')}`);
+    regionOf = (v) => (v ? placeOf[v - 1] : 0);
+  }
 
-  const regionAt = (e, n) => {
-    const g = gemeinde[idx(e, n)];
-    return g ? placeOf[g - 1] : 0;
-  };
+  const regionAt = (e, n) => regionOf(region[idx(e, n)]);
 
   /** Mittellinien der Flüsse; auf groben Karten nur die grossen (overview). */
   const riverLines = (mpt) => meta.rivers.filter((r) => r.overview || mpt <= C * 2.5).flatMap((r) => r.lines);
@@ -133,10 +155,11 @@ export function createSwisstopoModel(meta, grids, places = PLACES) {
     regionAt,
     riverLines,
     attribution: SWISSTOPO_ATTRIBUTION,
-    labels: GEO.labels.map((l) => snapLabel(l, meta.rivers)),
+    labels: labels.map((l) => snapLabel(l, meta.rivers)),
+    regionAnchors,
     // Hangneigung über diese Schrittweite messen: echte Höhen sind unruhiger als der Platzhalter
     slopeStep: (mpt) => Math.max(40, mpt / 2),
     // Ab dieser Neigung Hang bzw. Fels (Platzhalter: 0.13 / 0.65) – das Mittelland ist sanft gewellt
-    slopes: { hang: 0.2, fels: 0.7 },
+    slopes,
   };
 }
