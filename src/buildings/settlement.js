@@ -182,7 +182,85 @@ export function layoutSettlement(map, place) {
     }
   }
 
+  tidyPaths(map, path, occupied, ground, walk);
   return { objects, occupied, path };
+}
+
+/**
+ * Wegstücke ohne Anschluss aufräumen (z. B. eine Gasse, die ein Fluss abschneidet): Das Hauptnetz
+ * sind die Teile an einer Landstrasse (ohne Strassen der grösste Teil). Andere Teile, an denen
+ * Häuser stehen, werden auf kürzestem geradem Weg über Land angeschlossen; der Rest fällt weg.
+ */
+function tidyPaths(map, path, occupied, ground, walk) {
+  const W = map.width;
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const label = new Int32Array(path.length).fill(-1);
+  const parts = [];
+  for (let s = 0; s < path.length; s++) {
+    if (!path[s] || label[s] >= 0) continue;
+    const tiles = [s];
+    label[s] = parts.length;
+    let road = false;
+    let houses = false;
+    for (let q = 0; q < tiles.length; q++) {
+      const i = tiles[q];
+      if (map.road[i]) road = true;
+      const x = i % W;
+      const y = Math.floor(i / W);
+      for (const [dx, dy] of N4) {
+        if (!map.inBounds(x + dx, y + dy)) continue;
+        const j = map.index(x + dx, y + dy);
+        if (occupied[j] >= 0) houses = true;
+        if (path[j] && label[j] < 0) {
+          label[j] = parts.length;
+          tiles.push(j);
+        }
+      }
+    }
+    parts.push({ tiles, road, houses });
+  }
+  if (!parts.length) return;
+  const anyRoad = parts.some((p) => p.road);
+  const largest = parts.reduce((m, p) => (p.tiles.length > m.tiles.length ? p : m));
+  const main = new Set();
+  for (const p of parts) if (anyRoad ? p.road : p === largest) for (const i of p.tiles) main.add(i);
+
+  const rest = parts.filter((p) => !p.tiles.some((i) => main.has(i))).sort((a, b) => b.tiles.length - a.tiles.length);
+  for (const p of rest) {
+    let link = null;
+    if (p.houses) {
+      // nächstes Paar (Teil, Hauptnetz), dessen Verbindung frei über Land führt
+      const pairs = [];
+      for (const a of p.tiles) {
+        for (const b of main) {
+          const d = Math.abs((a % W) - (b % W)) + Math.abs(Math.floor(a / W) - Math.floor(b / W));
+          if (d <= 24) pairs.push([d, a, b]);
+        }
+      }
+      pairs.sort((u, v) => u[0] - v[0]);
+      for (const [, a, b] of pairs.slice(0, 40)) {
+        const line = [];
+        let ok = true;
+        walk(a % W, Math.floor(a / W), b % W, Math.floor(b / W), (x, y) => {
+          const i = map.index(x, y);
+          if (!path[i] && !(ground(x, y) && occupied[i] < 0)) ok = false;
+          line.push(i);
+        });
+        if (ok) {
+          link = line;
+          break;
+        }
+      }
+    }
+    if (link) {
+      for (const i of [...link, ...p.tiles]) {
+        path[i] = 1;
+        main.add(i);
+      }
+    } else {
+      for (const i of p.tiles) path[i] = 0;
+    }
+  }
 }
 
 /** Gebäude unter einem Tile oder null. */

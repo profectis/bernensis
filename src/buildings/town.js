@@ -184,8 +184,9 @@ function connectToPaths(map, town, idx, b, maxCost = 60) {
   border.sort((p, q) => Math.floor(q / W) - Math.floor(p / W)); // Süden zuerst
   if (border.some((i) => idx.path[i])) return;
 
-  // Dijkstra mit Eimern: Land kostet 1, Wasser 5 – Brücken bleiben kurz und gerade
-  const step = (i) => (map.terrainAt(i % W, Math.floor(i / W)).water ? 5 : 1);
+  // Dijkstra mit Eimern: Land kostet 1, Wasser 5 – Brücken bleiben kurz und laufen gerade
+  const isWater = (i) => map.terrainAt(i % W, Math.floor(i / W)).water;
+  const step = (i) => (isWater(i) ? 5 : 1);
   const walkable = (i) => passable(map, idx, i % W, Math.floor(i / W)) && idx.occupied[i] < 0;
   const prev = new Int32Array(N).fill(-2);
   const cost = new Float64Array(N).fill(Infinity);
@@ -204,6 +205,7 @@ function connectToPaths(map, town, idx, b, maxCost = 60) {
       for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
         if (!map.inBounds(x + dx, y + dy)) continue;
         const j = map.index(x + dx, y + dy);
+        if (isWater(i) && prev[i] >= 0 && j - i !== i - prev[i]) continue; // auf der Brücke geradeaus
         if (idx.path[j]) {
           // Ziel erreicht: Weg zurückverfolgen
           for (let k = i; k !== -1; k = prev[k]) town.paths.push(k);
