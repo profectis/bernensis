@@ -113,13 +113,18 @@ Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ere
 
 Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter: Schnee, kühles Blau – die Häuser leuchten trotzdem warm.
 
+Umsetzung (seit M3):
+- **Jahreszeiten-Aussehen** in `src/render/seasons.js`: Farbtausch nach der Schattierung (`look.remap`, z. B. Grün → Schnee), Laubbaum-Varianten (Blüten, Herbstlaub, kahl), Wachstumsstufen der drei Zelgen. Wechselt das Aussehen, werden Sprites neu erzeugt und die Chunks Bild für Bild neu gezeichnet.
+- **Schnee** liegt in den Monaten aus `SEASONAL.schnee` (`balance.js`) bzw. `climate.snow` des Ortes. Dächer und Höfe tragen beim Zeichnen eine Schneestufe (`PixelBuffer.set(…, snow)`), die nur im Winter greift.
+- **Stimmung** in `src/render/effects.js`: Tageslicht als Multiplikationsfarbe (Tageslauf in Echtzeit, `DAY_CYCLE` in `balance.js`, unabhängig von den Tages-Ticks), Fensterlicht und Rauch an den Stellen, die `house()`/`hipRoof()` als Fenster bzw. Kamin vermerken, Schneefall in Schneemonaten. Ohne Brennholz bleiben die Kamine kalt.
+
 ## Meilensteine
 
 | # | Inhalt | Ergebnis |
 |---|---|---|
 | **M1** ✓ | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
 | **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
-| **M3** | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
+| **M3** ✓ | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
 | **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
 | **M5** | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
