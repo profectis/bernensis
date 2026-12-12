@@ -1,0 +1,66 @@
+// Gemeinsame Zeichenhilfen für Gebäude in Draufsicht (Dächer von oben).
+// Licht aus Nordwesten: obere bzw. linke Dachhälfte hell, Schlagschatten nach Südosten.
+
+export const ROOF = {
+  ziegel: ['H', 'G', 'F'],
+  schindel: ['k', 'l', 'm'],
+  stroh: ['m', 'n', 'o'],
+  schiefer: ['q', 'r', 's'],
+};
+
+/** Haus mit waagrechtem First. */
+export function house(pb, x, y, w, h, roof, chimney = true) {
+  const [dark, mid, light] = ROOF[roof];
+  pb.rect(x + 1, y + 1, w, h, 'a');
+  const half = Math.ceil(h / 2);
+  pb.rect(x, y, w, half, light);
+  pb.rect(x, y + half, w, h - half, mid);
+  pb.rect(x, y + h - 1, w, 1, dark);
+  pb.rect(x + w - 1, y + half, 1, h - half, dark);
+  if (chimney && w >= 4) pb.set(x + 1 + ((x + y) % Math.max(1, w - 2)), y + half, 'r');
+}
+
+/** Haus mit senkrechtem First. */
+export function houseV(pb, x, y, w, h, roof, chimney = true) {
+  const [dark, mid, light] = ROOF[roof];
+  pb.rect(x + 1, y + 1, w, h, 'a');
+  const half = Math.ceil(w / 2);
+  pb.rect(x, y, half, h, light);
+  pb.rect(x + half, y, w - half, h, mid);
+  pb.rect(x, y + h - 1, w, 1, dark);
+  pb.rect(x + w - 1, y, 1, h, dark);
+  if (chimney && h >= 4) pb.set(x + half, y + 1 + ((x + y) % Math.max(1, h - 2)), 'r');
+}
+
+/** Quadratischer Turm mit Zeltdach. */
+export function tower(pb, x, y, size, roof = 'schiefer') {
+  const [dark, mid, light] = ROOF[roof];
+  pb.rect(x + 1, y + 1, size, size, 'a');
+  pb.rect(x, y, size, size, mid);
+  const h = Math.floor(size / 2);
+  pb.rect(x, y, h, h, light);
+  pb.rect(x + size - 1, y, 1, size, dark);
+  pb.rect(x, y + size - 1, size, 1, dark);
+  pb.set(x + h, y + h, light);
+}
+
+/** Runder Eckturm 3×3. */
+export function turret(pb, x, y) {
+  pb.stamp(['.t.', 'tsr', '.r.'], x, y);
+  pb.set(x + 1, y + 3, 'a');
+  pb.set(x + 2, y + 2, 'a');
+}
+
+/** Ringmauer (Rechteck), innen hell, aussen Schatten. */
+export function wallRect(pb, x, y, w, h) {
+  for (let i = 0; i < w; i++) {
+    pb.set(x + i, y, 'u');
+    pb.set(x + i, y + h - 1, 's');
+    pb.set(x + i, y + h, 'a');
+  }
+  for (let j = 0; j < h; j++) {
+    pb.set(x, y + j, 'u');
+    pb.set(x + w - 1, y + j, 's');
+    pb.set(x + w, y + j, 'a');
+  }
+}
