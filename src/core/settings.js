@@ -1,12 +1,14 @@
-// Einstellungen des Browsers (nicht Teil des Spielstands): Grösse der Oberfläche und ob Wege
-// automatisch entstehen. Gespeichert in localStorage unter 'bernensis.einstellungen'.
+// Einstellungen des Browsers (nicht Teil des Spielstands): Grösse der Oberfläche, ob Wege
+// automatisch entstehen und wie gross die Minikarte ist. Gespeichert in localStorage unter 'bernensis.einstellungen'.
 
 const KEY = 'bernensis.einstellungen';
 
 export const UI_SCALES = ['auto', 1, 1.25, 1.5, 2];
 export const PATH_MODES = ['auto', 'manuell'];
+export const MINIMAP_SIZES = ['normal', 'klein', 'aus'];
+export const MINIMAP_PX = { normal: 180, klein: 110 }; // Breite in CSS-Pixeln (vor der UI-Grösse)
 
-const DEFAULTS = { ui: 'auto', paths: 'auto' };
+const DEFAULTS = { ui: 'auto', paths: 'auto', minimap: 'normal' };
 
 export function loadSettings() {
   try {
@@ -14,6 +16,7 @@ export function loadSettings() {
     return {
       ui: UI_SCALES.includes(s.ui) ? s.ui : DEFAULTS.ui,
       paths: PATH_MODES.includes(s.paths) ? s.paths : DEFAULTS.paths,
+      minimap: MINIMAP_SIZES.includes(s.minimap) ? s.minimap : DEFAULTS.minimap,
     };
   } catch {
     return { ...DEFAULTS };

@@ -25,7 +25,7 @@ import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
-import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES } from './core/settings.js';
+import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX } from './core/settings.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
 import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
@@ -109,6 +109,13 @@ function applyUiScale() {
   document.documentElement.style.setProperty('--ui', String(s));
   renderer.uiScale = s;
   minimap.uiScale = s;
+  applyMinimap();
+}
+
+/** Grösse der Minikarte aus den Einstellungen (normal, klein, aus). */
+function applyMinimap() {
+  minimapCanvas.hidden = settings.minimap === 'aus';
+  minimap.size = MINIMAP_PX[settings.minimap] ?? MINIMAP_PX.normal;
   if (current) minimap.setMap(current.map, renderer);
 }
 
@@ -143,6 +150,13 @@ function openSettings() {
       if (state) updateHud();
     });
     $('settings-paths-info').textContent = TEXT.pathInfo[settings.paths];
+    $('settings-minimap-label').textContent = TEXT.settingsMinimap;
+    seg($('settings-minimap'), MINIMAP_SIZES, settings.minimap, (o) => TEXT.minimapSizes[o], (o) => {
+      settings.minimap = o;
+      saveSettings(settings);
+      applyMinimap();
+      render();
+    });
   };
   render();
   hud.toggleMenu(false);
@@ -1304,7 +1318,10 @@ function onAction(action) {
       hud.toggleHelp();
       break;
     case 'minimap':
-      hud.toggleMinimap();
+      // M: normal → klein → aus → normal
+      settings.minimap = MINIMAP_SIZES[(MINIMAP_SIZES.indexOf(settings.minimap) + 1) % MINIMAP_SIZES.length];
+      saveSettings(settings);
+      applyMinimap();
       break;
     default:
       break;

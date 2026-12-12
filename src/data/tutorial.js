@@ -39,7 +39,7 @@ export const TUTORIAL = [
   },
   {
     target: ['#btn-back', '#minimap'],
-    title: 'Übersicht und Minikarte',
+    title: 'Regionskarte und Minikarte',
     text: 'Hier geht es zur Karte des ganzen Kantons (auch mit Esc). Dort klickst du auf andere Orte, um Burgrechte zu schliessen und Rechte zu erwerben. Die Minikarte zeigt, wo du gerade bist.',
   },
   {

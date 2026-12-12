@@ -92,11 +92,15 @@ export class Hud {
     });
   }
 
-  /** Tooltip für ein Oberflächen-Element (lines() wird beim Überfahren ausgewertet). */
-  hoverTooltip(el, lines) {
+  /**
+   * Tooltip für ein Oberflächen-Element (lines() wird beim Überfahren ausgewertet).
+   * above: über dem Element zeigen, damit es frei bleibt (Bauleiste am unteren Rand).
+   */
+  hoverTooltip(el, lines, above = false) {
     el.addEventListener('mouseenter', () => {
       const r = el.getBoundingClientRect();
-      this.showTooltip(lines(), r.left, r.bottom - 8);
+      if (above) this.showTooltipAbove(lines(), r);
+      else this.showTooltip(lines(), r.left, r.bottom - 8);
     });
     el.addEventListener('mouseleave', () => this.hideTooltip());
   }
@@ -169,10 +173,6 @@ export class Hud {
     el.hidden = force === undefined ? !el.hidden : !force;
   }
 
-  toggleMinimap() {
-    $('minimap').hidden = !$('minimap').hidden;
-  }
-
   /** lines: [{ text, cls? }] – cls: 'head' | 'good' | 'bad' | 'hint' */
   showTooltip(lines, cssX, cssY) {
     const tt = this.tooltip;
@@ -190,6 +190,18 @@ export class Hud {
     const h = tt.offsetHeight * zoom;
     const x = cssX + pad + w > window.innerWidth ? cssX - pad - w : cssX + pad;
     const y = cssY + pad + h > window.innerHeight ? cssY - pad - h : cssY + pad;
+    tt.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${zoom})`;
+  }
+
+  /** Tooltip über einem Rechteck (Unterkante 6 px über dessen Oberkante), waagrecht im Fenster. */
+  showTooltipAbove(lines, rect) {
+    this.showTooltip(lines, 0, 0);
+    const tt = this.tooltip;
+    const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    const w = tt.offsetWidth * zoom;
+    const h = tt.offsetHeight * zoom;
+    const x = Math.max(4, Math.min(window.innerWidth - w - 4, rect.left + rect.width / 2 - w / 2));
+    const y = Math.max(4, rect.top - 6 - h);
     tt.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${zoom})`;
   }
 

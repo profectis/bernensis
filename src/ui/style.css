@@ -242,7 +242,9 @@ html, body {
 
 /* --- Startbildschirm und Story (M4) --- */
 
-body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #toasts { display: none !important; }
+body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #toasts, body.title #quests { display: none !important; }
+#minimap[hidden] { display: none; }
+#buildbar .bb-sep { width: 2px; align-self: stretch; margin: 4px 6px; background: var(--wood-light); box-shadow: 1px 0 0 var(--ink); }
 
 #hud-stage { color: var(--parchment); margin-right: 10px; cursor: default; }
 #hud-stage::before { content: "· "; color: var(--straw); }

@@ -27,17 +27,17 @@ Dann im Browser <http://localhost:8000> öffnen.
 |---|---|
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
-| Klick auf einen Ort (Übersicht) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
+| Klick auf einen Ort (Regionskarte) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
 | `1` – `9`, `Q` `E` `R` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus, Brunnen, Mühle, Bäckerei) |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `0` | Weg bauen (Klick auf Anfang, dann Ende; Brücken kosten Bauholz) |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück), auch Wege |
 | Linksklick | Bauen bzw. abreissen |
-| Rechtsklick, `Esc` | Werkzeug abbrechen, sonst zurück zur Übersicht |
+| Rechtsklick, `Esc` | Werkzeug abbrechen, sonst zurück zur Regionskarte |
 | Leertaste | Pause |
 | `Pos1` | Auf den Ort zentrieren |
 | `Strg` + `S` | Speichern (zusätzlich automatisch jede Minute und beim Schliessen) |
-| `M` | Minikarte ein/aus |
+| `M` | Minikarte: normal, klein, aus (auch im Menü unter Einstellungen) |
 | `H` | Hilfe |
 
 Testhilfe: <http://localhost:8000/?ort=thun> (bzw. `bern`, `reutigen`) startet sofort ein neues Spiel
@@ -45,7 +45,7 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 
 ## Stand
 
-- Meilenstein 1: Übersichtskarte und Ortskarten (Platzhalter-Geografie im endgültigen
+- Meilenstein 1: Regionskarte (Regionskarte) und Ortskarten (Platzhalter-Geografie im endgültigen
   Kartenformat), Pixelart-Darstellung, Kamera, Tooltips.
 - Meilenstein 2: Bauleiste mit Vorschau und Platzierungsregeln, Bauholz, Brennholz, Stein, Nahrung
   und Einwohner, Lagerhäuser, Fischerhütten, Jahreszeiten mit Ernte im Spätsommer und Heizen im

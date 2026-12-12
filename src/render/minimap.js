@@ -47,7 +47,7 @@ export class Minimap {
 
     // Ganzzahlige Skalierung in Geräte-Pixeln
     const dpr = window.devicePixelRatio || 1;
-    const k = Math.max(1, Math.round((180 * dpr * (this.uiScale ?? 1)) / W));
+    const k = Math.max(1, Math.round(((this.size ?? 180) * dpr * (this.uiScale ?? 1)) / W));
     this.canvas.width = W * k;
     this.canvas.height = H * k;
     this.canvas.style.width = `${(W * k) / dpr}px`;

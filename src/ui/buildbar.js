@@ -39,8 +39,14 @@ export class BuildBar {
       const icon = buildingIcon(symbol ?? sprites[tool][0]);
       b.append(icon, key);
       b.addEventListener('click', () => onSelect(tool));
-      hud.hoverTooltip(b, () => describe(tool));
+      hud.hoverTooltip(b, () => describe(tool), true);
       b.setAttribute('aria-label', tool === 'abreissen' ? TEXT.demolish : tool === 'weg' ? TEXT.pathTool : BUILDINGS[tool].name);
+      // Trenner zwischen den Gebäuden und den Werkzeugen (Weg, Abreissen)
+      if (tool === 'weg') {
+        const sep = document.createElement('span');
+        sep.className = 'bb-sep';
+        this.el.appendChild(sep);
+      }
       this.el.appendChild(b);
       this.buttons[tool] = b;
     });
