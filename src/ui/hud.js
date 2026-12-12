@@ -1,11 +1,15 @@
 // HUD und Oberflächen-Elemente (DOM). Texte stammen aus src/data/texts.js.
 
 import { TEXT } from '../data/texts.js';
+import { iconUrls } from '../render/sprites/icons.js';
 
 const $ = (id) => document.getElementById(id);
 
 export class Hud {
-  constructor({ onBack, onHelp }) {
+  /**
+   * handlers: { onBack, onHelp, onSpeed(i), onMenu, onSave, onLoad, onNew, resourceTooltip(id) → lines }
+   */
+  constructor({ onBack, onHelp, onSpeed, onMenu, onSave, onLoad, onNew, resourceTooltip }) {
     document.title = TEXT.pageTitle;
     $('hud-title').textContent = TEXT.title;
     $('btn-back').textContent = TEXT.back;
@@ -34,10 +38,105 @@ export class Hud {
     });
 
     this.tooltip = $('tooltip');
+
+    // Ressourcen
+    const icons = iconUrls();
+    this.res = {};
+    for (const id of ['holz', 'stein', 'nahrung', 'einwohner']) {
+      const el = document.createElement('span');
+      el.className = 'res';
+      const img = document.createElement('img');
+      img.src = icons[id];
+      img.alt = TEXT.resources[id];
+      const val = document.createElement('span');
+      val.className = 'val';
+      el.append(img, val);
+      this.hoverTooltip(el, () => resourceTooltip(id));
+      $('hud-res').appendChild(el);
+      this.res[id] = { el, val };
+    }
+
+    // Geschwindigkeit
+    this.speedButtons = TEXT.speedLabels.map((label, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = label;
+      b.title = TEXT.speedNames[i];
+      b.addEventListener('click', () => onSpeed(i));
+      $('hud-speed').appendChild(b);
+      return b;
+    });
+
+    // Menü
+    $('btn-menu').textContent = TEXT.menu;
+    $('btn-menu').addEventListener('click', onMenu);
+    $('menu-title').textContent = TEXT.menuTitle;
+    $('menu-save').textContent = TEXT.save;
+    $('menu-load').textContent = TEXT.load;
+    $('menu-close').textContent = TEXT.resume;
+    $('menu-note').textContent = TEXT.autosaveNote;
+    $('menu-save').addEventListener('click', onSave);
+    $('menu-load').addEventListener('click', onLoad);
+    $('menu-close').addEventListener('click', () => this.toggleMenu(false));
+    $('menu-new').addEventListener('click', () => {
+      if ($('menu-new').classList.contains('warn')) onNew();
+      else {
+        $('menu-new').classList.add('warn');
+        $('menu-new').textContent = TEXT.newGameConfirm;
+      }
+    });
+    $('menu').addEventListener('click', (e) => {
+      if (e.target === $('menu')) this.toggleMenu(false);
+    });
   }
 
-  setYear(year) {
-    $('hud-year').textContent = TEXT.year(year);
+  /** Tooltip für ein Oberflächen-Element (lines() wird beim Überfahren ausgewertet). */
+  hoverTooltip(el, lines) {
+    el.addEventListener('mouseenter', () => {
+      const r = el.getBoundingClientRect();
+      this.showTooltip(lines(), r.left, r.bottom - 8);
+    });
+    el.addEventListener('mouseleave', () => this.hideTooltip());
+  }
+
+  /** values: { holz, stein, nahrung, einwohner } als Text; low: Set der knappen Ressourcen. */
+  setResources(values, low) {
+    for (const [id, { el, val }] of Object.entries(this.res)) {
+      val.textContent = values[id];
+      el.classList.toggle('low', low.has(id));
+    }
+  }
+
+  setSpeed(i) {
+    this.speedButtons.forEach((b, k) => b.classList.toggle('active', k === i));
+  }
+
+  setDate(text) {
+    $('hud-year').textContent = text;
+  }
+
+  get menuOpen() {
+    return !$('menu').hidden;
+  }
+
+  toggleMenu(force, status = '') {
+    const el = $('menu');
+    el.hidden = force === undefined ? !el.hidden : !force;
+    $('menu-new').classList.remove('warn');
+    $('menu-new').textContent = TEXT.newGame;
+    $('menu-status').textContent = status;
+  }
+
+  /** Kurze Meldung unten in der Mitte; cls: 'good' | 'bad' | undefined. */
+  toast(text, cls) {
+    const el = document.createElement('div');
+    el.className = `toast${cls ? ` ${cls}` : ''}`;
+    el.textContent = text;
+    const box = $('toasts');
+    box.appendChild(el);
+    while (box.children.length > 4) box.firstChild.remove();
+    setTimeout(() => el.classList.add('fade'), 4500);
+    setTimeout(() => el.remove(), 5200);
   }
 
   setView(map) {

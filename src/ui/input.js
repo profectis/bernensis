@@ -73,7 +73,7 @@ export class Input {
 
     window.addEventListener('keydown', (e) => {
       if (e.target instanceof HTMLInputElement) return;
-      if (MOVE_KEYS[e.code]) {
+      if (MOVE_KEYS[e.code] && !e.ctrlKey && !e.metaKey) {
         this.held.add(e.code);
         e.preventDefault();
         return;
@@ -89,10 +89,16 @@ export class Input {
   }
 
   actionFor(e) {
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') return 'save';
+    if (e.ctrlKey || e.metaKey || e.altKey) return null;
+    // Ziffern über e.key: auf der Schweizer Tastatur liegt „+" auf Umschalt+1
+    if (/^[1-9]$/.test(e.key)) return `build:${Number(e.key) - 1}`;
+    if (e.code === 'KeyX' || e.code === 'Delete') return 'demolish';
     if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp') return 'zoomIn';
     if (e.key === '-' || e.code === 'NumpadSubtract' || e.code === 'PageDown') return 'zoomOut';
     if (e.code === 'Escape') return 'back';
-    if (e.code === 'Space' || e.code === 'Home') return 'center';
+    if (e.code === 'Space') return 'pause';
+    if (e.code === 'Home') return 'center';
     if (e.code === 'KeyH' || e.code === 'F1') return 'help';
     if (e.code === 'KeyM') return 'minimap';
     return null;
