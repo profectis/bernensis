@@ -74,6 +74,11 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Gemeindegrenzen), für 1300 angepasst – die Kander fliesst wie vor dem Durchstich von 1714 zur Aare,
   der Wohlensee ist wieder Aare. Orte an ihrer echten Lage. Wie die Karten entstehen:
   [tools/README.md](tools/README.md). Kartengrundlage © swisstopo.
+- Meilenstein 7 (0.7.0): Der Startbildschirm zeigt die Schweiz um 1300 mit den Wappen der Kantone
+  (Halbkantone zusammengefasst, wo es den Kanton noch nicht gab, das Wappen des Herrn). Zuerst wählst
+  du deinen Kanton, dann den Ort: Bern (Bern, Thun, Reutigen) oder neu Thurgau (Frauenfeld, Arbon,
+  Tobel) mit eigenen Rivalen (Bischof von Konstanz, Habsburg, Abt von St. Gallen), Strassen und
+  Geschichten. Gemeindegebiete ohne Exklaven und schmale Zungen.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

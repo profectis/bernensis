@@ -7,6 +7,8 @@ Die Skripte hier erzeugen sie.
 |---|---|
 | `swisstopo/convert.py` | Rohdaten von swisstopo → Raster und Linien in `tools/raw/model/` (Python, ohne Zusatzbibliotheken) |
 | `swisstopo/gpkg.py` | Kleiner GeoPackage-Leser (sqlite3 + WKB) für `convert.py` |
+| `swisstopo/cog.py` | Liest Ausschnitte aus dem swissALTIRegio-COG (BigTIFF, LZW) per HTTP-Range und legt die Kacheln in `tools/raw/download/cog/` ab |
+| `mapgen/areas.js` | Gebiete der Karten: je spielbarem Kanton eine Regionskarte (Ausschnitt, Beschriftungen, Hangschwellen), dazu die Schweizer Karte (`LAND`) |
 | `mapgen/swisstopo-model.js` | Quellmodell aus `tools/raw/model/` für den Generator (Höhe, Gewässer, Wald, Fels, Gemeinden) |
 | `mapgen/placeholder-geo.js` | Handgestaltete Platzhalter-Geografie (Aare, Thunersee, Kander, Stockhornkette …) in LV95-Koordinaten; liefert weiterhin die Beschriftungen |
 | `mapgen/generate.js` | Generator: Quellmodell → Terrain-Klassifikation → Kartenformat (`src/map/format.js`) |
@@ -21,8 +23,14 @@ Die Karten entstehen aus echten swisstopo-Daten. Einmalig die Rohdaten nach `too
 laden (nicht im Repo, siehe unten) und umwandeln (rund 40 s):
 
 ```
-python -I tools/swisstopo/convert.py
+python -I -X utf8 tools/swisstopo/convert.py            # alle Gebiete
+python -I -X utf8 tools/swisstopo/convert.py thurgau    # nur eines: bern | thurgau | schweiz
 ```
+
+Jedes Gebiet landet in `tools/raw/model/<gebiet>/`. Bern nutzt die 10-m-Kacheln (`.xyz.zip`),
+Thurgau und die Schweizer Karte lesen ihre Höhen aus dem COG `swissaltiregio_2056_5728.tif`
+(gröbere Stufen fürs ganze Gebiet, 10 m um die Startorte). `cog.py` lädt dabei nur die nötigen
+Kacheln (Thurgau und Schweiz zusammen rund 14 MB) und merkt sie sich.
 
 Dann die Karten erzeugen – mit Node:
 
@@ -61,8 +69,19 @@ Gemeinden) und nimmt moderne Eingriffe zurück, damit die Landschaft um 1300 sti
 - **Geröll** zählt erst ab 1000 m als Fels, darunter sind es heutige Kiesgruben.
 
 Gemeinden werden zu Regionen: Jeder Ort bekommt seine Gemeinde (Name bzw. `gemeinde` in
-`places.js`), Gemeinden ohne eigenen Ort fallen an den nächsten Ort im Kanton Bern (bis 7 km).
-Heutige Grenzen gelten als Näherung für die historischen.
+`places.js`), Gemeinden ohne eigenen Ort fallen an den nächsten Ort desselben Kantons (bis 7 km).
+Heutige Grenzen gelten als Näherung für die historischen. Danach glättet `cleanRegions`
+(`generate.js`) die Grenzen: Mehrheitsfilter, schmale Zungen abschneiden (Öffnung), Exklaven an
+die Nachbarn verteilen.
+
+Auf der Schweizer Karte (3 km je Tile, `level: "land"`) sind die Regionen die Kantone aus
+`src/data/cantons.js` (Halbkantone zusammengefasst); jeder bekommt einen Beschriftungspunkt
+(`x`, `y`, `r`, `tiles`) im Innern, an dem das Spiel Wappen und Namen zeichnet.
+
+**Neuer Kanton:** Eintrag in `src/data/cantons.js` (`playable: true`), Gebiet in
+`tools/mapgen/areas.js` und `tools/swisstopo/convert.py` (Ausschnitt, Flüsse, Kantonsnummer),
+Orte mit `canton` in `places.js`, Rivalen und Strassen mit `canton`; dann umwandeln und Karten
+erzeugen.
 
 Ändern sich die Karten grundlegend, `edition` im Manifest erhöhen (`generate.js`): Ältere
 Spielstände stellen ihre Orte dann auf der neuen Karte neu auf (`rebuildTown` in `town.js`).

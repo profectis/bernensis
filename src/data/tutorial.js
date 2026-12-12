@@ -51,7 +51,7 @@ export const TUTORIAL = [
     title: 'Dein Ziel',
     text: [
       'Lass {ort} wachsen: Wohnhäuser, Höfe oder Fischer für Nahrung, Holzfäller für Bau- und Brennholz. Bring deine Leute gut durch die Winter.',
-      'Mit einem Markt verdienst du Münzen. Schliesse Burgrechte mit den Nachbarorten und erwirb ihre Herrschaftsrechte, bis sie dir gehören – Ort um Ort, bis der ganze Kanton auf {ort} hört.',
+      'Mit einem Markt verdienst du Münzen. Schliesse Burgrechte mit den Nachbarorten und erwirb ihre Herrschaftsrechte, bis sie dir gehören – Ort um Ort, bis dein ganzer Kanton auf {ort} hört.',
     ],
   },
 ];
