@@ -1,1 +1,1 @@
-{"format":1,"edition":2,"overview":"kanton-bern.json","local":{"bern":"orte/bern.json","thun":"orte/thun.json","reutigen":"orte/reutigen.json"}}
+{"format":1,"edition":2,"overview":"kanton-bern.json","overviews":{"bern":"kanton-bern.json","thurgau":"kanton-thurgau.json"},"local":{"bern":"orte/bern.json","thun":"orte/thun.json","reutigen":"orte/reutigen.json","frauenfeld":"orte/frauenfeld.json","arbon":"orte/arbon.json","tobel":"orte/tobel.json"},"land":"schweiz.json"}
