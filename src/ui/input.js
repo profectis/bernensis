@@ -106,6 +106,7 @@ export class Input {
     if (e.code === 'Home') return 'center';
     if (e.code === 'KeyH' || e.code === 'F1') return 'help';
     if (e.code === 'KeyM') return 'minimap';
+    if (e.code === 'KeyL') return 'music';
     return null;
   }
 

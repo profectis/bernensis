@@ -1,5 +1,5 @@
 // Einstellungen des Browsers (nicht Teil des Spielstands): Grösse der Oberfläche, ob Wege
-// automatisch entstehen und wie gross die Minikarte ist. Gespeichert in localStorage unter 'bernensis.einstellungen'.
+// automatisch entstehen, wie gross die Minikarte ist und wie laut die Musik spielt. Gespeichert in localStorage unter 'bernensis.einstellungen'.
 
 const KEY = 'bernensis.einstellungen';
 
@@ -8,7 +8,11 @@ export const PATH_MODES = ['auto', 'manuell'];
 export const MINIMAP_SIZES = ['normal', 'klein', 'aus'];
 export const MINIMAP_PX = { normal: 180, klein: 110 }; // Breite in CSS-Pixeln (vor der UI-Grösse)
 
-const DEFAULTS = { ui: 'auto', paths: 'auto', minimap: 'normal' };
+import { MUSIC } from '../data/music.js';
+
+export const MUSIC_LEVELS = MUSIC.levels;
+
+const DEFAULTS = { ui: 'auto', paths: 'auto', minimap: 'normal', music: MUSIC.defaultLevel };
 
 export function loadSettings() {
   try {
@@ -17,6 +21,7 @@ export function loadSettings() {
       ui: UI_SCALES.includes(s.ui) ? s.ui : DEFAULTS.ui,
       paths: PATH_MODES.includes(s.paths) ? s.paths : DEFAULTS.paths,
       minimap: MINIMAP_SIZES.includes(s.minimap) ? s.minimap : DEFAULTS.minimap,
+      music: MUSIC_LEVELS.includes(s.music) ? s.music : DEFAULTS.music,
     };
   } catch {
     return { ...DEFAULTS };

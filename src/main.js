@@ -27,7 +27,8 @@ import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
-import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX } from './core/settings.js';
+import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
+import { Music } from './audio/music.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
 import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
@@ -121,6 +122,29 @@ function applyMinimap() {
   if (current) minimap.setMap(current.map, renderer);
 }
 
+// ---------------------------------------------------------------------------
+// Musik (src/audio/music.js): startet mit der ersten Eingabe, weil Browser Ton erst dann erlauben
+
+const music = new Music();
+music.level = settings.music;
+for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => music.unlock(), { capture: true });
+
+function setMusicLevel(level) {
+  settings.music = level;
+  saveSettings(settings);
+  music.setLevel(level);
+  music.unlock();
+}
+
+/** Stimmung für das nächste Stück: Titel, Tag, Abend/Nacht oder Winter. */
+function musicMood() {
+  if (!state || screens.startOpen) return 'titel';
+  const { month } = dateOf(state.day);
+  const climate = current?.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null;
+  if (snowyMonth(month, climate)) return 'winter';
+  return clock.dayPhase > daylight(month) - 0.08 ? 'abend' : 'tag';
+}
+
 function openSettings() {
   const $ = (id) => document.getElementById(id);
   const seg = (el, options, value, label, onPick) => {
@@ -159,6 +183,12 @@ function openSettings() {
       applyMinimap();
       render();
     });
+    $('settings-music-label').textContent = TEXT.settingsMusic;
+    seg($('settings-music'), MUSIC_LEVELS, settings.music, (o) => TEXT.musicLevels[o], (o) => {
+      setMusicLevel(o);
+      render();
+    });
+    $('settings-music-info').textContent = TEXT.musicInfo;
   };
   render();
   hud.toggleMenu(false);
@@ -1395,6 +1425,13 @@ function onAction(action) {
       saveSettings(settings);
       applyMinimap();
       break;
+    case 'music': {
+      // L: aus → leise → mittel → laut → aus
+      const level = MUSIC_LEVELS[(MUSIC_LEVELS.indexOf(settings.music) + 1) % MUSIC_LEVELS.length];
+      setMusicLevel(level);
+      hud.toast(TEXT.musicToast(TEXT.musicLevels[level]));
+      break;
+    }
     default:
       break;
   }
@@ -1554,6 +1591,7 @@ function frame(now) {
     saveTimer = 0;
     if (state && !screens.startOpen) doSave(true);
   }
+  music.setMood(musicMood());
   renderer.draw(camera, now / 1000, hover, atmosphere(dt));
   minimap.draw(camera);
   requestAnimationFrame(frame);
@@ -1606,4 +1644,5 @@ window.bernensis = {
   showEvent: (id) => showEvent(EVENTS.find((e) => e.id === id)),
   /** Auftrag zum Ausprobieren anbieten, z. B. bernensis.showQuest('rat_brunnen') */
   showQuest: (id) => showQuestOffer(forceOffer(state, id)),
+  music,
 };

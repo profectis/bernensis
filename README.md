@@ -58,10 +58,12 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   und ans Ufer, nachts ziehen Nachtwächter mit Laternen durch die Gassen. Das Wachthaus schützt
   Vorräte in seiner Nähe vor Dieben. Landstrassen verbinden die Orte.
 - Meilenstein 4: Startbildschirm mit Ortswahl (Bern leicht, Thun mittel, Reutigen schwer) und
-  Spielweise (Gemütlich, Normal, Rau), Story-Einleitung je Ort, Ereignisse mit Entscheidungen,
-  Aufträge und Bitten mit Frist und Lohn, Rivalen (Kyburg, Savoyen, Habsburg) je nach Spielweise
-  (Händler, Pilger, Wölfe, Hagel, Zehnt, Bär im Bremgartenwald, Wallfahrt in Reutigen …) und
-  Siedlungsstufen Dorf → Marktflecken → Stadt → Region (Bedingungen im Tooltip neben dem Titel).
+  Spielweise (Gemütlich, Normal, Rau), Story-Einleitung je Ort, Ereignisse mit Entscheidungen
+  (Händler, Pilger, Wölfe, Hagel, Zehnt, Bär im Bremgartenwald, Wallfahrt in Reutigen …),
+  Aufträge und Bitten mit Frist und Lohn und Siedlungsstufen Dorf → Marktflecken → Stadt → Region
+  (Bedingungen im Tooltip neben dem Titel).
+- Seit 0.5.5/0.5.6: Rivalen (Kyburg, Savoyen, Habsburg) je nach Spielweise, Wappen der Orte und
+  ruhige Hintergrundmusik mit Blockflöte, Laute, Bordun und Trommel (im Browser erzeugt, Taste L).
 - Meilenstein 5: Münzen (Berner Pfennig, gerechnet in Pfund und Schilling) aus dem Markt – er
   verkauft Überschuss und erhebt Zoll. Mit Einfluss und einem Geschenk schliesst du ein Burgrecht mit
   einem fremden Ort, dann kaufst du seine Herrschaftsrechte (Twing und Bann, Zehnt, Markt- und
