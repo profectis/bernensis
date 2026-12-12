@@ -83,6 +83,15 @@ export const REALM_TEXTS = {
     text: 'Mit dem letzten Recht ist {platz} an {ort} übergegangen. Die Leute schwören dir Treue, und das Land färbt sich in deinen Farben.',
   },
   takeoverMap: 'Die Ortskarte von {platz} ist jetzt bebaubar – ihre Einwohner zählen zu deinen.',
+  // Rivalen ({rivale}/{Rivale}: Name mit Artikel, z. B. „die Grafen von Kyburg")
+  rivalBurgrecht: {
+    title: 'Burgrecht mit {platz} – nicht mit dir',
+    text: 'Boten berichten: {Rivale} haben mit {platz} ein Burgrecht besiegelt. Nun kaufen sie dem Herrn ({herr}) ein Recht nach dem anderen ab.',
+  },
+  rivalTakeover: {
+    title: '{platz} ist verloren',
+    text: 'Mit dem letzten Recht ist {platz} an {rivale} gefallen. Ihre Vögte ziehen ein, und auf der Karte trägt der Ort nun fremde Farben.',
+  },
   victory: {
     title: 'Der ganze Kanton',
     text: [

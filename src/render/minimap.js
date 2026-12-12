@@ -29,13 +29,14 @@ export class Minimap {
         if (t.id === 'gebirge' && map.elevation[i] > 2050) key = 'C';
         const r = map.region[i];
         let rgb = RGB[key];
-        if (overview && (owned.has(r) || allied.has(r))) {
+        const rival = overview && !owned.has(r) && !allied.has(r) ? renderer.view.rivalRegions?.get(r) : null;
+        if (overview && (owned.has(r) || allied.has(r) || rival)) {
           const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
             const nx = x + dx;
             const ny = y + dy;
             return map.inBounds(nx, ny) && map.region[ny * W + nx] !== r;
           });
-          const mark = owned.has(r) ? 'O' : 'N';
+          const mark = owned.has(r) ? 'O' : allied.has(r) ? 'N' : rival.color;
           // Kantonsfärbung: Gebiet getönt, Rand voll
           rgb = edge ? RGB[mark] : rgb.map((c, k) => Math.round(c * 0.72 + RGB[mark][k] * 0.28));
         }

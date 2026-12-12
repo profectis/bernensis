@@ -21,6 +21,7 @@ import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './
 import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressOf, forceOffer, QUESTS_BY_ID } from './story/quests.js';
 import { GIVERS, QUEST_RULES } from './data/quests.js';
 import { QuestPanel } from './ui/quests.js';
+import { initRivals, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
@@ -178,8 +179,22 @@ function viewFor(map, mode, settlement) {
   const owned = state?.ownedPlaceIds ?? new Set(); // ohne Spielstand (Startbildschirm): keiner
   const ownedRegions = new Set([...owned].map((id) => map.regionIndexOf(id)).filter(Boolean));
   const alliedRegions = new Set((state?.realm.allies ?? []).map((id) => map.regionIndexOf(id)).filter(Boolean));
+  // Rivalen: Region → { color, owned } und Ort → Farbe (src/core/rivals.js)
+  const rivalRegions = new Map();
+  const rivalPlaces = new Map();
+  for (const [kind, table] of [['ally', state?.realm.rivalAllies], ['owned', state?.realm.rivalOwned]]) {
+    for (const [placeId, rivalId] of Object.entries(table ?? {})) {
+      const color = RIVALS_BY_ID[rivalId]?.color;
+      const r = map.regionIndexOf(placeId);
+      if (!color) continue;
+      if (r) rivalRegions.set(r, { color, owned: kind === 'owned' });
+      rivalPlaces.set(placeId, color);
+    }
+  }
   return {
     mode,
+    rivalRegions,
+    rivalPlaces,
     homeRegion: mode === 'local' ? map.regionIndexOf(map.placeId) : 0,
     ownedRegions,
     alliedRegions,
@@ -264,6 +279,8 @@ async function enter(s) {
   for (const id of s.ownedPlaceIds) {
     if (!s.towns[id] && manifest.local[id]) s.towns[id] = createTown(await loadMap(manifest.local[id]), PLACES_BY_ID[id], false);
   }
+  // Rivalen nach Spielweise (neues Spiel oder Stand vor 0.5.5)
+  if (!s.realm.rivals) initRivals(s);
   // Wohnstufen beim Spielbeginn (oder in älteren Ständen) ohne Wartezeit bestimmen
   if (!s.housingSettled) {
     settleHouses(s);
@@ -503,7 +520,9 @@ function refreshRealm(changedPlace = null) {
 }
 
 function doBurgrecht(id) {
+  const before = rivalAt(state, id);
   if (!makeBurgrecht(state, id, influence(state).total)) return;
+  if (before) hud.toast(TEXT.rivalLost(cap(before.rival.name), PLACES_BY_ID[id].name), 'good');
   const t = REALM_TEXTS.burgrecht;
   hud.toast(TEXT.burgrechtMade(PLACES_BY_ID[id].name), 'good');
   story({ title: realmText(t.title, id), text: [realmText(t.text, id)], art: PLACES_BY_ID[id].icon, choices: [{ label: TEXT.storyNext }] });
@@ -514,13 +533,32 @@ function doBurgrecht(id) {
 function doRight(kind, id, right) {
   const p = PLACES_BY_ID[id];
   const name = RIGHTS[right].name;
-  const ok = kind === 'buy' ? buyRight(state, id, right) : kind === 'pledge' ? pledgeRight(state, id, right) : buyOutPledge(state, id, right);
+  const ok = kind === 'buy' ? buyRight(state, id, right)
+    : kind === 'pledge' ? pledgeRight(state, id, right)
+      : kind === 'buyback' ? buyBackRight(state, id, right) : buyOutPledge(state, id, right);
   if (!ok) return;
   if (kind === 'pledge') hud.toast(TEXT.rightPledged(name, p.name, dateOf(heldRight(state, id, right).until).year), 'good');
   else hud.toast(TEXT.rightBought(name, p.name), 'good');
   for (const ev of checkTakeovers(state)) onEvent(ev);
   updateHud();
 }
+
+function onRivalEvent(ev) {
+  const rival = RIVALS_BY_ID[ev.rival];
+  const place = PLACES_BY_ID[ev.placeId];
+  const fill = (t) => realmText(t, ev.placeId, ev.right).replaceAll('{rivale}', rival.name).replaceAll('{Rivale}', cap(rival.name));
+  if (ev.id === 'rivalCourting') hud.toast(fill(TEXT.rivalCourting), 'bad');
+  else if (ev.id === 'rivalRight') hud.toast(fill(TEXT.rivalRight), 'bad');
+  else {
+    const t = REALM_TEXTS[ev.id];
+    hud.toast(fill(ev.id === 'rivalBurgrecht' ? TEXT.rivalBurgrechtToast : TEXT.rivalTakeoverToast), 'bad');
+    story({ title: fill(t.title), text: [fill(t.text), fill(TEXT.rivalHint)], art: place.icon, choices: [{ label: TEXT.storyNext }] });
+  }
+  refreshRealm();
+  if (selectedPlace === ev.placeId) updateInspector();
+}
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 async function onTakeover(id) {
   const p = PLACES_BY_ID[id];
@@ -548,6 +586,12 @@ function placePanel(id) {
   const lines = [{ text: TEXT.statusNames[status], cls: status === 'fremd' ? null : 'good' }];
   lines.push({ text: id === state.playerPlaceId ? TEXT.homePlace : TEXT.lord(p.lord ?? TEXT.lordDefault) });
   if (status !== 'eigen') lines.push({ text: TEXT.distance(fmt(distanceKm(state, p), 1)) });
+  const rv = status === 'eigen' ? null : rivalAt(state, id);
+  if (rv) {
+    const share = rv.kind === 'courting' ? Math.round(rv.share * 100) : 0;
+    lines.push({ text: TEXT.rivalStatus[rv.kind](cap(rv.rival.name), share), cls: 'bad' });
+    lines.push({ text: rv.rival.info, cls: 'hint' });
+  }
   const mark = (ok) => (ok ? '✓' : '✗');
   if (status === 'fremd') {
     const need = burgrechtNeeds(state, p);
@@ -555,6 +599,8 @@ function placePanel(id) {
     const okInf = inf >= need.influence;
     const okMoney = state.money >= need.gift;
     lines.push({ text: TEXT.burgrechtInfo, cls: 'hint' });
+    if (need.contest > 1) lines.push({ text: TEXT.rivalContest(Math.round((need.contest - 1) * 100)), cls: 'bad' });
+    else if (rv?.kind === 'courting') lines.push({ text: TEXT.rivalRace, cls: 'hint' });
     lines.push({ text: TEXT.burgrechtNeeds, cls: 'label' });
     lines.push({ text: `${mark(okInf)} ${TEXT.needInfluence(fmt(need.influence), fmt(inf))}`, cls: okInf ? 'good' : 'bad' });
     lines.push({ text: `${mark(okMoney)} ${TEXT.needMoney(TEXT.money(need.gift), TEXT.money(state.money))}`, cls: okMoney ? 'good' : 'bad' });
@@ -567,10 +613,15 @@ function placePanel(id) {
     for (const r of rights) {
       const def = RIGHTS[r];
       const held = heldRight(state, id, r);
-      const st = !held ? TEXT.rightStates.herr : held.held === 'kauf' ? TEXT.rightStates.kauf : TEXT.rightStates.pfand(dateOf(held.until).year);
-      lines.push({ text: TEXT.rightLine(def.name, st), cls: held ? 'right good' : 'right' });
+      const byRival = rivalRight(state, id, r);
+      const st = byRival ? TEXT.rightStates.rival(RIVALS_BY_ID[byRival].short)
+        : !held ? TEXT.rightStates.herr : held.held === 'kauf' ? TEXT.rightStates.kauf : TEXT.rightStates.pfand(dateOf(held.until).year);
+      lines.push({ text: TEXT.rightLine(def.name, st), cls: held ? 'right good' : byRival ? 'right bad' : 'right' });
       lines.push({ text: `${def.info} ${rightYieldText(p, r)}.`, cls: 'hint' });
-      if (!held) {
+      if (byRival) {
+        const price = buyBackPrice(p, r);
+        lines.push({ button: { text: TEXT.buyBackRight(def.name, TEXT.money(price)), disabled: state.money < price, onClick: () => doRight('buyback', id, r) } });
+      } else if (!held) {
         const price = rightPrice(p, r);
         const sum = pledgeSum(p, r);
         lines.push({ button: { text: TEXT.buyRight(def.name, TEXT.money(price)), disabled: state.money < price, onClick: () => doRight('buy', id, r) } });
@@ -810,6 +861,19 @@ function showQuestResult(ev) {
   });
 }
 
+/** Kurzer Stand der Rivalen für den Einfluss-Tooltip. */
+function rivalLines() {
+  const realm = state.realm;
+  const out = [];
+  for (const r of activeRivals(state)) {
+    const owned = Object.values(realm.rivalOwned).filter((x) => x === r.id).length;
+    const allies = Object.values(realm.rivalAllies).filter((x) => x === r.id).length;
+    const target = realm.rivals[r.id].target;
+    out.push({ text: TEXT.rivalSummary(r.short, owned, allies, target ? PLACES_BY_ID[target].name : null) });
+  }
+  return out.length ? [{ text: TEXT.rivalsHead, cls: 'label' }, ...out] : [];
+}
+
 function resourceTooltip(id) {
   const s = townStats(state);
   if (id === 'einwohner') {
@@ -847,6 +911,7 @@ function resourceTooltip(id) {
       { text: `${TEXT.resources.einfluss}: ${fmt(inf.total)}`, cls: 'head' },
       ...Object.entries(inf.parts).map(([k, n]) => ({ text: TEXT.influencePart(TEXT.influenceParts[k], fmt(n)) })),
       { text: TEXT.influenceHint, cls: 'hint' },
+      ...rivalLines(),
     ];
   }
   const net = s.production[id] - s.consumption[id];
@@ -1224,6 +1289,8 @@ function tooltipLines(map, h) {
     lines.push({ text: TEXT.kinds[p.kind] ?? p.kind });
     lines.push({ text: TEXT.statusNames[status], cls: status === 'fremd' ? null : 'good' });
     if (p.id !== state.playerPlaceId) lines.push({ text: TEXT.lord(p.lord ?? TEXT.lordDefault) });
+    const rv = status === 'eigen' ? null : rivalAt(state, p.id);
+    if (rv) lines.push({ text: TEXT.rivalStatus[rv.kind](cap(rv.rival.name), Math.round((rv.share ?? 0) * 100)), cls: 'bad' });
     if (current.mode === 'overview') {
       lines.push({ text: state.towns[p.id] ? TEXT.clickToOpen : TEXT.clickForDetails, cls: 'hint' });
     }
@@ -1394,6 +1461,11 @@ window.addEventListener('resize', onResize);
 const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft', 'housesDown']);
 const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented', 'housesUp']);
 function onEvent(ev) {
+  // Rivalen (src/core/rivals.js)
+  if (ev.id.startsWith('rival')) {
+    onRivalEvent(ev);
+    return;
+  }
   // Herrschaft: Dialoge bzw. Meldungen
   if (ev.id === 'takeover') {
     onTakeover(ev.placeId);

@@ -59,7 +59,7 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Vorräte in seiner Nähe vor Dieben. Landstrassen verbinden die Orte.
 - Meilenstein 4: Startbildschirm mit Ortswahl (Bern leicht, Thun mittel, Reutigen schwer) und
   Spielweise (Gemütlich, Normal, Rau), Story-Einleitung je Ort, Ereignisse mit Entscheidungen,
-  Aufträge und Bitten mit Frist und Lohn
+  Aufträge und Bitten mit Frist und Lohn, Rivalen (Kyburg, Savoyen, Habsburg) je nach Spielweise
   (Händler, Pilger, Wölfe, Hagel, Zehnt, Bär im Bremgartenwald, Wallfahrt in Reutigen …) und
   Siedlungsstufen Dorf → Marktflecken → Stadt → Region (Bedingungen im Tooltip neben dem Titel).
 - Meilenstein 5: Münzen (Berner Pfennig, gerechnet in Pfund und Schilling) aus dem Markt – er

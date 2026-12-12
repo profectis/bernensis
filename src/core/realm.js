@@ -3,7 +3,8 @@
 // BURGRECHT, PLEDGE, REALM_INFLUENCE), Rechte in rights.js, Herren und Rechte je Ort in places.js.
 //
 // state.realm = { allies: [placeId], rights: { 'ort:recht': { held: 'kauf' | 'pfand', paid, until } },
-//                 won: false, lastTrade: { sold: { r: n }, income: { … } } }
+//                 won: false, lastTrade: { sold: { r: n }, income: { … } },
+//                 rivals, rivalOwned, rivalAllies, rivalRights (Rivalen: src/core/rivals.js) }
 // state.money: Pfennig (Gleitkomma, angezeigt abgerundet)
 
 import { PLACES, PLACES_BY_ID } from '../data/places.js';
@@ -12,6 +13,7 @@ import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY } from '../
 import { DAYS_PER_YEAR } from './time.js';
 import { allBuildings } from './towns.js';
 import { tollFactor } from './housing.js';
+import { contestFactor, releaseToPlayer, rivalRight, clearRivalPlace, rivalsWeek } from './rivals.js';
 
 export const PFUND = MONEY.pfennigPerSchilling * MONEY.schillingPerPfund;
 
@@ -43,14 +45,19 @@ export function distanceKm(state, place) {
   return best;
 }
 
-/** Bedingungen für ein Burgrecht: { influence, gift (Pfennig), km }. */
+/**
+ * Bedingungen für ein Burgrecht: { influence, gift (Pfennig), km, contest }.
+ * contest > 1: Ein Rivale hält den Ort oder ist mit ihm verbündet – dann teurer.
+ */
 export function burgrechtNeeds(state, place) {
   const size = placeSize(place);
   const km = distanceKm(state, place);
+  const contest = contestFactor(state, place.id);
   return {
     km,
-    influence: Math.round((BURGRECHT.influenceBase + BURGRECHT.perSize * size + BURGRECHT.perKm * km) / 10) * 10,
-    gift: (BURGRECHT.giftBase + BURGRECHT.giftPerSize * size) * PFUND,
+    contest,
+    influence: Math.round(((BURGRECHT.influenceBase + BURGRECHT.perSize * size + BURGRECHT.perKm * km) * contest) / 10) * 10,
+    gift: Math.round((BURGRECHT.giftBase + BURGRECHT.giftPerSize * size) * contest) * PFUND,
   };
 }
 
@@ -60,6 +67,7 @@ export function makeBurgrecht(state, placeId, influenceTotal) {
   if (statusOf(state, placeId) !== 'fremd' || influenceTotal < need.influence || state.money < need.gift) return false;
   state.money -= need.gift;
   state.realm.allies.push(placeId);
+  releaseToPlayer(state, placeId); // ein Rivale verliert sein Bündnis bzw. sein Werben
   return true;
 }
 
@@ -70,7 +78,7 @@ export const pledgeSum = (place, right) => Math.round(rightPrice(place, right) *
 export function buyRight(state, placeId, right) {
   const place = PLACES_BY_ID[placeId];
   const price = rightPrice(place, right);
-  if (!isAlly(state, placeId) || heldRight(state, placeId, right) || state.money < price) return false;
+  if (!isAlly(state, placeId) || heldRight(state, placeId, right) || rivalRight(state, placeId, right) || state.money < price) return false;
   state.money -= price;
   state.realm.rights[key(placeId, right)] = { held: 'kauf', paid: price };
   return true;
@@ -79,7 +87,7 @@ export function buyRight(state, placeId, right) {
 export function pledgeRight(state, placeId, right) {
   const place = PLACES_BY_ID[placeId];
   const sum = pledgeSum(place, right);
-  if (!isAlly(state, placeId) || heldRight(state, placeId, right) || state.money < sum) return false;
+  if (!isAlly(state, placeId) || heldRight(state, placeId, right) || rivalRight(state, placeId, right) || state.money < sum) return false;
   state.money -= sum;
   state.realm.rights[key(placeId, right)] = { held: 'pfand', paid: sum, until: state.day + PLEDGE.years * DAYS_PER_YEAR };
   return true;
@@ -189,6 +197,7 @@ export function realmWeek(state, rnd = Math.random) {
       events.push({ id: 'pledgeFallen', placeId, right });
     }
   }
+  if (state.realm.rivals) events.push(...rivalsWeek(state, rnd));
   events.push(...checkTakeovers(state));
   return events;
 }
@@ -200,6 +209,7 @@ export function checkTakeovers(state) {
     if (isOwned(state, place.id) || !isAlly(state, place.id) || !allRightsBought(state, place)) continue;
     state.ownedPlaceIds.add(place.id);
     state.realm.allies = state.realm.allies.filter((id) => id !== place.id);
+    clearRivalPlace(state, place.id);
     events.push({ id: 'takeover', placeId: place.id });
   }
   if (!state.realm.won && PLACES.every((p) => isOwned(state, p.id))) {

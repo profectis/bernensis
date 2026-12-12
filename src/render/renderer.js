@@ -543,13 +543,18 @@ export class Renderer {
     const highlight = [];
     const own = [];
     const ally = [];
+    const rivals = []; // [x, y, horiz, Farbe, gehört dem Rivalen]
+    const rr = overview ? this.view.rivalRegions ?? new Map() : new Map();
 
     const edge = (a, b, rect) => {
       if (!a || !b || a === b) return;
       if (owned.has(a) || owned.has(b)) own.push(rect);
       else if (a === hoverRegion || b === hoverRegion) highlight.push(rect);
       else if (allied.has(a) || allied.has(b)) ally.push(rect);
-      else foreign.push(rect);
+      else if (rr.has(a) || rr.has(b)) {
+        const rv = rr.get(a) ?? rr.get(b);
+        rivals.push([...rect, rv.color, rv.owned]);
+      } else foreign.push(rect);
     };
 
     // Kantonsfärbung: eigene Gebiete leicht golden, verbündete leicht blau getönt (nur Übersicht)
@@ -561,7 +566,8 @@ export class Renderer {
         const r = x <= tx1 ? reg[i] : 0;
         if (x + 1 < W && x <= tx1) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0]);
         if (y + 1 < m.height && x <= tx1) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1]);
-        const kind = !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : 0;
+        const rv = overview && r ? this.view.rivalRegions?.get(r) : null;
+        const kind = !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : rv ? `${rv.color}${rv.owned ? 1 : 0}` : 0;
         if (run && run.kind !== kind) {
           tint.push(run);
           run = null;
@@ -571,9 +577,11 @@ export class Renderer {
       }
     }
     if (tint.length) {
-      ctx.globalAlpha = 0.2;
+      // eigene Gebiete golden, Burgrechte blau, Rivalen in ihrer Farbe (verbündet schwächer)
       for (const t of tint) {
-        ctx.fillStyle = hex(t.kind === 1 ? 'O' : 'L');
+        const rival = typeof t.kind === 'string';
+        ctx.globalAlpha = rival ? (t.kind.endsWith('1') ? 0.16 : 0.08) : 0.2;
+        ctx.fillStyle = hex(rival ? t.kind[0] : t.kind === 1 ? 'O' : 'L');
         ctx.fillRect(t.x * TILE, t.y * TILE, t.n * TILE, TILE);
       }
       ctx.globalAlpha = 1;
@@ -584,6 +592,17 @@ export class Renderer {
       for (let k = 0; k < TILE; k += 4) {
         if (horiz) ctx.fillRect(x + k, y, 2, 1);
         else ctx.fillRect(x, y + k, 1, 2);
+      }
+    }
+    // Rivalen: gehörende Gebiete mit durchgehender Grenze, Burgrechte gestrichelt
+    for (const [x, y, horiz, color, isOwned] of rivals) {
+      ctx.fillStyle = hex(color);
+      if (isOwned) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
+      else {
+        for (let k = 0; k < TILE; k += 4) {
+          if (horiz) ctx.fillRect(x + k, y - 1, 3, 2);
+          else ctx.fillRect(x - 1, y + k, 2, 3);
+        }
       }
     }
     ctx.fillStyle = hex('N');
@@ -758,7 +777,8 @@ export class Renderer {
       const place = PLACES_BY_ID[p.id];
       const own = this.view.ownedPlaces.has(p.id);
       const ally = this.view.alliedPlaces?.has(p.id);
-      const color = own ? 'O' : ally ? 'M' : place?.playable ? 'p' : 'u';
+      const rivalColor = this.view.rivalPlaces?.get(p.id);
+      const color = own ? 'O' : ally ? 'M' : rivalColor ? (rivalColor === 'r' ? 't' : rivalColor) : place?.playable ? 'p' : 'u';
       drawText(ctx, place?.name ?? p.id, sx, sy, { scale: s, align: 'center', color, outline: '0' });
     }
   }

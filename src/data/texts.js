@@ -196,7 +196,25 @@ export const TEXT = {
   needMoney: (m, have) => `Geschenk: ${m} (du hast ${have})`,
   burgrechtButton: (m) => `Burgrecht schliessen – Geschenk ${m}`,
   rightsHead: 'Herrschaftsrechte',
-  rightStates: { herr: 'beim Herrn', kauf: 'gehört dir', pfand: (year) => `dein Pfand bis ${year}` },
+  rightStates: { herr: 'beim Herrn', kauf: 'gehört dir', pfand: (year) => `dein Pfand bis ${year}`, rival: (name) => `bei ${name}` },
+  // Rivalen (src/data/rivals.js, src/core/rivals.js)
+  rivalsHead: 'Rivalen',
+  rivalStatus: {
+    owned: (name) => `Gehört ${name.replace(/^Die /, 'den ')}`,
+    ally: (name) => `Burgrecht mit ${name.replace(/^Die /, 'den ')}`,
+    courting: (name, pct) => `${name} werben um den Ort (${pct} %)`,
+  },
+  rivalSummary: (name, owned, allies, target) =>
+    `${name}: ${owned} ${owned === 1 ? 'Ort' : 'Orte'}, ${allies} ${allies === 1 ? 'Burgrecht' : 'Burgrechte'}${target ? ` · wirbt um ${target}` : ''}`,
+  rivalContest: (pct) => `Ein Rivale hält den Ort: Burgrecht und Geschenk kosten ${pct} % mehr.`,
+  rivalRace: 'Ein Rivale wirbt um den Ort – wer zuerst das Burgrecht schliesst, gewinnt ihn.',
+  buyBackRight: (name, price) => `${name} zurückkaufen (${price})`,
+  rivalLost: (rival, place) => `${rival} verlieren ihren Halt in ${place}.`,
+  rivalCourting: '{Rivale} werben um {platz}. Schliesse selbst ein Burgrecht, bevor es zu spät ist!',
+  rivalRight: '{Rivale} haben {recht} in {platz} gekauft.',
+  rivalBurgrechtToast: '{Rivale} haben ein Burgrecht mit {platz} geschlossen.',
+  rivalTakeoverToast: '{platz} gehört nun {rivale}.',
+  rivalHint: 'Du kannst den Ort zurückgewinnen: Ein Burgrecht kostet mehr, und Rechte des Rivalen kaufst du teurer zurück.',
   rightLine: (name, st) => `${name}: ${st}`,
   rightYield: (parts) => `Bringt ${parts} pro Woche`,
   rightInfluence: (n) => `Einfluss +${n}, solange es dir gehört`,
@@ -228,9 +246,9 @@ export const TEXT = {
   backToGame: 'Zurück zum Spiel',
   modes: { gemuetlich: 'Gemütlich', normal: 'Normal', rau: 'Rau' },
   modeInfo: {
-    gemuetlich: 'Die Leute essen und heizen weniger, Diebe und Unglück sind selten.',
-    normal: 'So, wie das Spiel gedacht ist.',
-    rau: 'Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger.',
+    gemuetlich: 'Die Leute essen und heizen weniger, Diebe und Unglück sind selten. Ein gemächlicher Rivale (Kyburg).',
+    normal: 'So, wie das Spiel gedacht ist. Zwei Rivalen (Kyburg, Savoyen) werben um die Orte.',
+    rau: 'Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger. Drei schnelle Rivalen, dazu Habsburg.',
   },
 
   // Story und Ereignisse (Inhalte in src/data/story.js)
