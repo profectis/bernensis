@@ -14,7 +14,7 @@ import { encodeLayer, MAP_FORMAT } from '../../src/map/format.js';
 import { TERRAIN } from '../../src/data/terrain.js';
 import { PLACES, PLACES_BY_ID } from '../../src/data/places.js';
 import { ROADS } from '../../src/data/roads.js';
-import { findPath, staircase } from '../../src/map/pathfind.js';
+import { layNetwork, roadChains } from './roads.js';
 import { GEO } from './placeholder-geo.js';
 
 const TERRAIN_IDS = TERRAIN.map((t) => t.id);
@@ -290,7 +290,7 @@ export function smoothTerrain(terrain, width, height, passes = 2) {
 // Strassen
 
 // Kosten je Tile für die Wegsuche: Wiesen bevorzugt, Brücken kurz, Seen umgehen
-const ROAD_COST = { wiese: 1, hang: 2.2, wald: 2.5, fels: 6, gebirge: 16, fluss: 5, see: 80 };
+const ROAD_COST = { wiese: 1, hang: 2.2, wald: 2.5, fels: 6, gebirge: 16, fluss: 5, see: Infinity };
 
 /** Erster Punkt auf der Strecke a (ausserhalb) → b (innerhalb), der in der Karte liegt. */
 function edgePoint(a, b, inside) {
@@ -350,49 +350,14 @@ function simplify(pts, tol) {
   return [...simplify(pts.slice(0, at + 1), tol).slice(0, -1), ...simplify(pts.slice(at), tol)];
 }
 
-/**
- * Strassen auf einer Karte anlegen. lines: [{ index, pts: [[x, y] Tile-Koordinaten] }], index = Strasse + 1.
- * Liefert die Ebene (Strassen-Nummer je Tile, 0 = keine) und die gefundenen Tile-Folgen.
- */
-function layRoads(terrain, width, height, lines) {
-  const N = width * height;
-  const road = new Uint8Array(N);
-  const base = new Float32Array(N);
-  for (let i = 0; i < N; i++) base[i] = ROAD_COST[TERRAIN_IDS[terrain[i]]] ?? 2;
-  const cost = (i) => (road[i] ? 0.6 : base[i]); // vorhandene Strassen mitbenutzen
-  const routes = [];
-  for (const line of lines) {
-    const { index, pts } = line;
-    for (const run of clipRuns(pts, width, height)) {
-      const tiles = [];
-      for (let k = 1; k < run.length; k++) {
-        const a = run[k - 1][1] * width + run[k - 1][0];
-        const b = run[k][1] * width + run[k][0];
-        const found = findPath(width, height, a, b, cost, N, true);
-        if (!found) continue;
-        const p = staircase(width, found, cost);
-        for (const i of p) if (!road[i]) road[i] = index;
-        tiles.push(...(tiles.length ? p.slice(1) : p));
-      }
-      if (tiles.length) routes.push({ index, tiles, line });
-    }
-  }
-  return { road, routes };
-}
-
-/** Strassen der Übersicht als Linienzüge in LV95, je Abschnitt zwischen zwei Orten. */
-function overviewLines(spec) {
-  const toTile = ([e, n]) => [(e - spec.e0) / spec.mpt - 0.5, (spec.n0 - n) / spec.mpt - 0.5];
-  const lines = [];
-  ROADS.forEach((r, k) => {
-    for (let s = 1; s < r.via.length; s++) {
-      const a = PLACES_BY_ID[r.via[s - 1]];
-      const b = PLACES_BY_ID[r.via[s]];
-      if (!a || !b) throw new Error(`Strasse ${r.id}: unbekannter Ort`);
-      lines.push({ index: k + 1, pts: [toTile(a.lv95), toTile(b.lv95)], from: a, to: b });
-    }
-  });
-  return lines;
+/** Abschnitte der Übersicht: aufeinanderfolgende Orte jeder Strasse (Reihenfolge = Wichtigkeit). */
+function overviewSegments(tileOf) {
+  return ROADS.flatMap((r, k) => r.via.slice(1).map((id, s) => {
+    const a = PLACES_BY_ID[r.via[s]];
+    const b = PLACES_BY_ID[id];
+    if (!a || !b) throw new Error(`Strasse ${r.id}: unbekannter Ort`);
+    return { a: tileOf(a.lv95), b: tileOf(b.lv95), index: k + 1 };
+  }));
 }
 
 // ---------------------------------------------------------------------------
@@ -437,22 +402,55 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
   const toTile = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
   const inside = ([x, y]) => x >= 0 && y >= 0 && x < width && y < height;
 
-  // Strassen
+  // Strassen (tools/mapgen/roads.js): auf der Übersicht zwischen den Orten aus roads.js,
+  // auf den Ortskarten entlang der Übersichts-Strassen in feiner Auflösung
   const lv95ToTile = ([e, n]) => [(e - e0) / mpt - 0.5, (n0 - n) / mpt - 0.5];
   const tileToLv95 = (i) => [e0 + ((i % width) + 0.5) * mpt, n0 - (Math.floor(i / width) + 0.5) * mpt];
-  let roads;
+  const base = new Float32Array(N);
+  const water = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    const t = TERRAIN_IDS[terrain[i]];
+    base[i] = ROAD_COST[t] ?? 2;
+    water[i] = t === 'fluss' ? 1 : 0;
+  }
+  let segments;
   if (roadLines) {
-    roads = layRoads(terrain, width, height, roadLines.map((l) => ({ index: l.index, pts: l.pts.map(lv95ToTile) })));
+    segments = [];
+    for (const l of roadLines) {
+      for (const run of clipRuns(l.pts.map(lv95ToTile), width, height)) {
+        for (let k = 1; k < run.length; k++) {
+          segments.push({ a: run[k - 1][1] * width + run[k - 1][0], b: run[k][1] * width + run[k][0], index: l.index });
+        }
+      }
+    }
   } else {
-    const lines = overviewLines(spec);
-    roads = layRoads(terrain, width, height, lines);
-    // Für die Ortskarten: Abschnitte vereinfachen, Enden genau auf die Orte legen
-    out.roadLines = roads.routes.map((r) => {
-      const pts = simplify(r.tiles.map(tileToLv95), mpt * 1.2);
-      pts[0] = r.line.from.lv95;
-      pts[pts.length - 1] = r.line.to.lv95;
-      return { index: r.index, pts };
-    });
+    const tileOf = (lv) => {
+      const [x, y] = toTile(lv);
+      return y * width + x;
+    };
+    segments = overviewSegments(tileOf);
+  }
+  const ends = new Set(); // Strassen dürfen nur an Orten enden (oder am Kartenrand)
+  for (const p of PLACES) {
+    const [x, y] = toTile(p.lv95);
+    if (inside([x, y])) ends.add(y * width + x);
+  }
+  const road = layNetwork({ width, height, base, water, segments, ends, faceMax: roadLines ? 300 : 40 });
+  if (!roadLines) {
+    // Für die Ortskarten: das Netz als Ketten zwischen Orten und Abzweigungen, vereinfacht
+    const placeAt = new Map();
+    for (const p of PLACES) {
+      const [x, y] = toTile(p.lv95);
+      if (inside([x, y])) placeAt.set(y * width + x, p.lv95);
+    }
+    out.roadLines = roadChains(road, width, height, new Set(placeAt.keys()))
+      .map((tiles) => {
+        const pts = simplify(tiles.map(tileToLv95), mpt * 0.8);
+        pts[0] = placeAt.get(tiles[0]) ?? pts[0];
+        pts[pts.length - 1] = placeAt.get(tiles[tiles.length - 1]) ?? pts[pts.length - 1];
+        return { index: road[tiles[Math.floor(tiles.length / 2)]], pts };
+      })
+      .sort((p, q) => p.index - q.index);
   }
 
   const places = [];
@@ -481,7 +479,7 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
       terrain: encodeLayer(terrain, 'rle8'),
       elevation: encodeLayer(elevation, 'u16le'),
       region: encodeLayer(region, 'rle16'),
-      road: encodeLayer(roads.road, 'rle8'),
+      road: encodeLayer(road, 'rle8'),
     },
     regions: PLACES.map((p) => ({ id: p.id, name: p.name })),
     roads: ROADS.map((r) => ({ id: r.id, name: r.name })), // Index im Layer = Position + 1

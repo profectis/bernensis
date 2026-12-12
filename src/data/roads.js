@@ -16,9 +16,9 @@ export const ROADS = [
   { id: 'laengenberg', name: 'Weg über den Längenberg', via: ['belp', 'riggisberg'] },
   { id: 'schwarzenburg', name: 'Weg nach Schwarzenburg', via: ['bern', 'koeniz', 'schwarzenburg'] },
   // Richtung Emmental und Norden
-  { id: 'emmental', name: 'Weg Richtung Emmental', via: ['bern', 'worb', 'konolfingen', 'oberdiessbach', 'wichtrach'] },
+  { id: 'emmental', name: 'Weg Richtung Emmental', via: ['bern', 'worb', 'konolfingen', 'oberdiessbach'] },
   { id: 'bolligen', name: 'Weg nach Bolligen', via: ['bern', 'bolligen'] },
   { id: 'bremgarten', name: 'Weg nach Bremgarten', via: ['bern', 'bremgarten'] },
-  { id: 'uetendorf', name: 'Weg nach Uetendorf', via: ['kiesen', 'uetendorf', 'thierachern'] },
+  { id: 'uetendorf', name: 'Weg nach Uetendorf', via: ['thun', 'uetendorf'] },
   { id: 'gerzensee', name: 'Weg nach Gerzensee', via: ['muensingen', 'gerzensee'] },
 ];

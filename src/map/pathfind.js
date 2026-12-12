@@ -3,8 +3,10 @@
 // wenn kein Weg innerhalb von maxNodes Schritten gefunden wird.
 // diagonal: auch schräg gehen (ohne Ecken abzuschneiden) – natürlichere Linien für Strassen;
 // das Ergebnis ist dann nur 8-verbunden (siehe staircase()).
+// water(i): Tiles, die nur auf geraden Brücken gequert werden – dort geht es in der Richtung
+// weiter, in der man hineingekommen ist, und schräg darf man weder hinein noch hinaus.
 
-export function findPath(width, height, start, goal, cost, maxNodes = 8000, diagonal = false) {
+export function findPath(width, height, start, goal, cost, maxNodes = 8000, diagonal = false, water = null) {
   if (start === goal) return [start];
   const gx = goal % width;
   const gy = Math.floor(goal / width);
@@ -32,16 +34,22 @@ export function findPath(width, height, start, goal, cost, maxNodes = 8000, diag
     const x = i % width;
     const y = Math.floor(i / width);
     const gi = g.get(i);
+    const from = prev.get(i);
+    const onBridge = water && from !== undefined && water(i);
     for (const [dx, dy] of dirs) {
       const nx = x + dx;
       const ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
       const j = ny * width + nx;
+      if (onBridge && j - i !== i - from) continue; // Brücken laufen gerade
       let c = j === goal ? 1 : cost(j);
       if (c === Infinity) continue;
       if (dx && dy) {
-        // schräg nur, wenn beide Nachbarn passierbar sind
-        if (cost(y * width + nx) === Infinity || cost(ny * width + x) === Infinity) continue;
+        // schräg nur, wenn beide Nachbarn passierbar sind (und kein Wasser im Spiel ist)
+        const p = y * width + nx;
+        const q = ny * width + x;
+        if (cost(p) === Infinity || cost(q) === Infinity) continue;
+        if (water && (water(i) || water(j) || water(p) || water(q))) continue;
         c *= Math.SQRT2;
       }
       const ng = gi + c;

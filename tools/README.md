@@ -29,10 +29,20 @@ python tools/build-maps-ohne-node.py
 
 ## Landstrassen
 
-Die Verbindungen stehen in `src/data/roads.js` (Orte in Reihenfolge). Der Generator sucht auf der
-Übersicht einen Weg durchs Gelände (Wiesen bevorzugt, Flüsse auf kurzen Brücken, Seen umgehen),
-vereinfacht ihn und führt ihn auf jeder Ortskarte in 20-m-Auflösung nach. Ergebnis ist die Ebene
-`road` (Index in `roads[]`). Nach Änderungen an `roads.js` die Karten neu erzeugen.
+Die Verbindungen stehen in `src/data/roads.js` (Orte in Reihenfolge, wichtigste Strasse zuerst).
+`tools/mapgen/roads.js` legt daraus ein zusammenhängendes Netz:
+
+1. Jeder Abschnitt zwischen zwei Orten wird durchs Gelände gesucht (Wiesen bevorzugt). Vorhandene
+   Strassen werden mitbenutzt, Felder direkt daneben sind teuer – so entstehen keine Parallelspuren.
+   Flüsse werden nur auf geraden Brücken (waagrecht oder senkrecht) gequert, Seen umgangen.
+2. Aufräumen: Behalten wird nur, was ein Abschnitt auf kürzestem Weg im Netz braucht; 2×2-Klumpen
+   werden ausgedünnt, kleine Ringe aufgelöst und Sackgassen entfernt, die nicht an einem Ort oder
+   am Kartenrand enden.
+3. Auf den Ortskarten wird das Netz der Übersicht (als Ketten zwischen Orten und Abzweigungen)
+   in 20-m-Auflösung gleich nachgeführt.
+
+Ergebnis ist die Ebene `road` (Index in `roads[]`). Nach Änderungen an `roads.js` die Karten neu
+erzeugen.
 
 ## Gewässernetz
 
