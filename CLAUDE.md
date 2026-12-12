@@ -70,21 +70,24 @@ Zwei Ebenen, beide im **selben Datenformat**:
   "layers": {
     "terrain":   "<RLE- oder base64-kodierte Indizes in terrainTypes>",
     "elevation": "<optional, base64 Uint16, Meter>",
-    "region":    "<Index in regions[], 0 = keine>"
+    "region":    "<Index in regions[], 0 = keine>",
+    "road":      "<optional, Index in roads[], 0 = keine Strasse>"
   },
   "regions": [ { "id": "bern", "name": "Bern" }, { "id": "thun", "name": "Thun" } ],
+  "roads":   [ { "id": "bern-thun", "name": "Landstrasse Bern–Thun" } ],
   "places":  [ { "id": "bern", "x": 60, "y": 40 } ]
 }
 ```
 
-Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`).
+Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`). Landstrassen zwischen den Orten stehen als Daten in `src/data/roads.js` (Orte in Reihenfolge); der Generator legt sie auf der Übersicht durchs Gelände und führt sie auf den Ortskarten fein nach. Im Spiel zählen sie als Wege (Anschluss für Gebäude, Leute laufen darauf).
 
-Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/buildings/settlement.js` aus `settlement` in `src/data/places.js` erzeugt. Daraus und aus `start` (Einwohner, Vorräte, Betriebe) legt `src/buildings/town.js` beim Spielbeginn den Ort des Spielers an; Platzierungsregeln stehen als Daten in `src/data/buildings.js` (`needs`), geprüft in `src/buildings/placement.js`. Wege entstehen automatisch zum nächsten Weg (Flüsse auf Brücken), Höfe legen Äcker an. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
+Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/buildings/settlement.js` aus `settlement` in `src/data/places.js` erzeugt. Daraus und aus `start` (Einwohner, Vorräte, Betriebe) legt `src/buildings/town.js` beim Spielbeginn den Ort des Spielers an; Platzierungsregeln stehen als Daten in `src/data/buildings.js` (`needs`), geprüft in `src/buildings/placement.js`. Wege entstehen automatisch zum nächsten Weg (Flüsse auf Brücken), Höfe legen Äcker an. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (heutige Strassen, Siedlungen, Stauseen) werden ignoriert – historische Wege später z. B. aus dem IVS (Inventar historischer Verkehrswege). Rohdaten werden nie live geladen und nie committet.
 
 ## Spielmechanik (Version 1)
 
 - **Ressourcen:** Bauholz, Brennholz, Stein, Nahrung, Einwohner; Lagerplatz begrenzt (Lagerhaus erweitert, Überschuss verdirbt). Münzen ab M5.
-- **Gebäude:** Wohnhaus, Hof, Fischerhütte, Holzfäller (Bauholz/Brennholz pro Gebäude einstellbar), Steinbruch, Lagerhaus, Markt, Kirche/Kapelle.
+- **Gebäude:** Wohnhaus, Hof, Fischerhütte, Holzfäller (Bauholz/Brennholz pro Gebäude einstellbar), Steinbruch, Lagerhaus, Markt, Kirche/Kapelle, Wachthaus.
+- **Diebe und Wachen:** Jede Woche versuchen es Diebe mit einer Wahrscheinlichkeit, die mit der Einwohnerzahl steigt, bei einer Vorratsstelle (Lagerhaus oder Wohnhaus, gewichtet nach Lagerplatz). Liegt sie im Umkreis einer Wache (Wachthaus, Wehrturm, Burg: `guards` in `buildings.js`), werden sie meist vertrieben, sonst fehlt ein Teil einer Ressource. Zahlen in `THEFT` (`balance.js`), Rechnung in `src/buildings/security.js`; die Abdeckung wird aus den Gebäudepositionen berechnet, nicht gespeichert.
 - **Terrain:** Wiese, Wald, Fels, Fluss, See (+ Hang/Gebirge aus Höhendaten). Platzierungsregeln, z. B. Holzfäller nahe Wald, Steinbruch nahe Fels.
 - **Jahreszeiten** (Wirtschaft seit M2): Höfe ernten vor allem im Spätsommer, im Winter nichts; Fischer fangen das ganze Jahr (im Winter etwas weniger); Brennholz zum Heizen steigt im Winter stark. Ortsklima in `places.js` (`climate`, z. B. Reutigen: härtere Winter). Tooltips sagen voraus, bis wann Nahrung und Brennholz reichen.
 - **Bevölkerung** wächst bei freiem Wohnraum, Brennholz und genug Nahrung im Jahresmittel; bei Hunger oder Kälte ziehen Leute weg.
@@ -117,6 +120,7 @@ Umsetzung (seit M3):
 - **Jahreszeiten-Aussehen** in `src/render/seasons.js`: Farbtausch nach der Schattierung (`look.remap`, z. B. Grün → Schnee), Laubbaum-Varianten (Blüten, Herbstlaub, kahl), Wachstumsstufen der drei Zelgen. Wechselt das Aussehen, werden Sprites neu erzeugt und die Chunks Bild für Bild neu gezeichnet.
 - **Schnee** liegt in den Monaten aus `SEASONAL.schnee` (`balance.js`) bzw. `climate.snow` des Ortes. Dächer und Höfe tragen beim Zeichnen eine Schneestufe (`PixelBuffer.set(…, snow)`), die nur im Winter greift.
 - **Stimmung** in `src/render/effects.js`: Tageslicht als Multiplikationsfarbe (Tageslauf in Echtzeit, `DAY_CYCLE` in `balance.js`, unabhängig von den Tages-Ticks), Fensterlicht und Rauch an den Stellen, die `house()`/`hipRoof()` als Fenster bzw. Kamin vermerken, Schneefall in Schneemonaten. Ohne Brennholz bleiben die Kamine kalt.
+- **Leute** in `src/render/people.js` (reine Darstellung): Am Morgen gehen Bauern, Holzfäller, Fischer und Steinbrecher aus den Häusern zur Arbeit (Wegsuche `src/map/pathfind.js`), abends heim; tagsüber Spaziergänger zu Markt, Kirche und Nachbarn; nachts Nachtwächter mit Laternen im Umkreis der Wachen. Wie viele unterwegs sind, folgt Einwohnern, besetzten Arbeitsplätzen und Jahreszeit.
 
 ## Meilensteine
 

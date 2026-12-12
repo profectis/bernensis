@@ -28,7 +28,7 @@ Dann im Browser <http://localhost:8000> öffnen.
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
 | Klick auf Bern, Thun oder Reutigen | Ortskarte öffnen |
-| `1` – `8` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle) |
+| `1` – `9` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus) |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück) |
 | Linksklick | Bauen bzw. abreissen |
@@ -54,6 +54,8 @@ Bis zur Startauswahl (M4) beginnt ein neues Spiel in Bern. Zum Ausprobieren der 
 - Meilenstein 3: sichtbare Jahreszeiten – Blüten im Frühling, reifes Korn und Garben im Sommer,
   Herbstlaub, kahle Bäume, Schnee auf Wiesen, Dächern und Voralpen (in Reutigen länger),
   Schneefall; Tag und Nacht mit Abendrot und warm leuchtenden Fenstern, Rauch aus den Kaminen
-  (im Winter stärker, ohne Brennholz keiner).
+  (im Winter stärker, ohne Brennholz keiner). Leute gehen tagsüber zur Arbeit auf Äcker, in den Wald
+  und ans Ufer, nachts ziehen Nachtwächter mit Laternen durch die Gassen. Das Wachthaus schützt
+  Vorräte in seiner Nähe vor Dieben. Landstrassen verbinden die Orte.
 
 Planung und Eckdaten: [CLAUDE.md](CLAUDE.md). Kartendaten erzeugen: [tools/README.md](tools/README.md).
