@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bernensis</title>
+<link rel="stylesheet" href="src/ui/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<header id="hud">
+  <div class="panel" id="hud-left">
+    <span id="hud-title"></span>
+    <span id="hud-year"></span>
+  </div>
+  <div class="panel" id="hud-center">
+    <span id="hud-view"></span>
+    <span id="hud-scale"></span>
+  </div>
+  <div id="hud-right">
+    <button class="btn" id="btn-back" hidden></button>
+    <button class="btn" id="btn-help"></button>
+  </div>
+</header>
+
+<canvas id="minimap"></canvas>
+<div class="panel small" id="attribution"></div>
+<div class="panel" id="tooltip" hidden></div>
+
+<div id="help" class="overlay" hidden>
+  <div class="panel dialog">
+    <h2 id="help-title"></h2>
+    <table id="help-rows"></table>
+    <p id="help-note" class="small"></p>
+    <button class="btn" id="help-close"></button>
+  </div>
+</div>
+
+<div id="loading" class="panel"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
