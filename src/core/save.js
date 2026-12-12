@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -44,6 +44,8 @@ const MIGRATIONS = {
     const s = { ...data.state, resources: { ...data.state.resources, brot: 0 } };
     return { ...data, version: 5, state: s };
   },
+  // 5 → 6: Aufträge und Bitten
+  5: (data) => ({ ...data, version: 6, state: { ...data.state, quests: { active: [], seen: {}, last: null, done: 0, failed: 0 } } }),
 };
 
 function toJSON(state) {

@@ -21,7 +21,11 @@ function eligible(ev, state, d, stats) {
   if (ev.places && !ev.places.includes(state.playerPlaceId)) return false;
   const seen = state.story.seen[ev.id];
   if (seen !== undefined && (ev.once || state.day - seen < (ev.cooldownYears ?? 1) * DAYS_PER_YEAR)) return false;
-  const w = ev.when ?? {};
+  return whenMet(ev.when, state, d, stats);
+}
+
+/** Bedingungen `when` (Ereignisse und Aufträge): alle müssen gelten. */
+export function whenMet(w = {}, state, d, stats) {
   if (w.months && !w.months.includes(d.month)) return false;
   if (w.minYear && d.year < w.minYear) return false;
   if (w.minPopulation && state.population < w.minPopulation) return false;
@@ -30,6 +34,9 @@ function eligible(ev, state, d, stats) {
   if (w.buildings && !w.buildings.every((g) => hasAny(state, g))) return false;
   if (w.flag && !state.story.flags[w.flag]) return false;
   if (w.notFlag && state.story.flags[w.notFlag]) return false;
+  if (w.lacking && hasAny(state, w.lacking)) return false;
+  if (w.hasMoney && !hasAny(state, ['markt'])) return false;
+  if (w.minThefts && (state.stats.thefts ?? 0) < w.minThefts) return false;
   return true;
 }
 

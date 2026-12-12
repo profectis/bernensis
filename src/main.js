@@ -11,13 +11,16 @@ import { Hud } from './ui/hud.js';
 import { BuildBar } from './ui/buildbar.js';
 import { Inspector } from './ui/inspect.js';
 import { createState } from './core/state.js';
-import { Clock, dateOf } from './core/time.js';
+import { Clock, dateOf, DAYS_PER_MONTH } from './core/time.js';
 import { Effects, lightAt, daylight } from './render/effects.js';
 import { snowyMonth } from './render/seasons.js';
 import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
 import { saveGame, loadGame, savePreview } from './core/save.js';
 import { advanceStage, stageOf, nextStageOf, stageChecks } from './core/stages.js';
 import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './story/events.js';
+import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressOf, forceOffer, QUESTS_BY_ID } from './story/quests.js';
+import { GIVERS, QUEST_RULES } from './data/quests.js';
+import { QuestPanel } from './ui/quests.js';
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
@@ -78,6 +81,11 @@ const hud = new Hud({
 });
 
 const inspector = new Inspector({ onClose: () => select(null) });
+const questPanel = new QuestPanel(hud, (a) => {
+  const ev = deliverQuest(state, a);
+  if (ev) showQuestResult(ev);
+  updateHud();
+});
 const screens = new Screens();
 let titleTarget = null; // Kamera-Ziel auf dem Startbildschirm
 let storyResume = null; // Geschwindigkeit vor einem Story-Dialog
@@ -337,6 +345,7 @@ async function showTitle() {
     resume = TEXT.resumeSave(PLACES_BY_ID[saved.placeId].name, `${TEXT.months[d.month]} ${d.year}`);
   }
   hud.hideTooltip();
+  questPanel.render([]);
   screens.showStart({
     places: PLACES.filter((p) => p.playable).map((p) => ({
       id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty,
@@ -674,7 +683,113 @@ function updateHud() {
   hud.setStage(TEXT.stages[stageOf(state).id]);
   hud.setSpeed(state.speed);
   buildbar.update((t) => canAfford(state, BUILDINGS[t].cost));
+  questPanel.render(screens.startOpen ? [] : questEntries());
   updateInspector();
+}
+
+// ---------------------------------------------------------------------------
+// Aufträge und Bitten (src/story/quests.js)
+
+const dueText = (day, short = false) => {
+  const d = dateOf(day - 1);
+  return (short ? TEXT.questDueShort : TEXT.questDue)(TEXT.months[d.month], d.year);
+};
+
+/** Ziel als Satz, z. B. „Liefere 45 Brennholz". */
+function goalText(q, amounts) {
+  const g = q.goal;
+  const list = (o, name) => Object.entries(o).map(([k, n]) => TEXT.amount(k === 'money' ? TEXT.money(n) : fmt(n), k === 'money' ? '' : name(k)).trim()).join(', ');
+  if (g.deliver) return TEXT.questGoals.deliver(list(amounts, (r) => TEXT.resources[r]));
+  if (g.build) return TEXT.questGoals.build(list(amounts, (t) => BUILDINGS[t].name));
+  if (g.population) return TEXT.questGoals.population(amounts.population);
+  if (g.houses) return TEXT.questGoals.houses(amounts.houses, HOUSE_LEVELS[g.houses.level].name);
+  return '';
+}
+
+function rewardText(reward) {
+  return effectSummary(resolveEffects(state, reward)) || TEXT.noEffect;
+}
+
+function questEntries() {
+  return state.quests.active.map((a) => {
+    const q = QUESTS_BY_ID[a.id];
+    const p = progressOf(state, a);
+    const label = (part) => {
+      if (part.key === 'money') return TEXT.resources.muenzen;
+      if (part.key === 'population') return TEXT.questPart.population;
+      if (part.key === 'houses') return TEXT.questPart.houses(HOUSE_LEVELS[part.level].name);
+      return TEXT.resources[part.key] ?? BUILDINGS[part.key]?.name ?? part.key;
+    };
+    const show = (part, n) => (part.key === 'money' ? TEXT.money(n) : fmt(n));
+    return {
+      ref: a,
+      giver: GIVERS[q.giver].name,
+      title: q.title,
+      parts: p.parts.map((part) => ({ label: label(part), have: show(part, Math.min(part.have, part.need)), need: show(part, part.need), done: part.have >= part.need })),
+      due: dueText(a.due, true),
+      urgent: a.due - state.day <= 28,
+      deliver: p.deliver,
+      ready: p.ready,
+      tooltip: [
+        { text: q.title, cls: 'head' },
+        { text: fillText(q.text, state) },
+        { text: TEXT.questGoal(goalText(q, a.amounts)) },
+        { text: dueText(a.due) },
+        { text: TEXT.questReward(rewardText(a.reward)), cls: 'good' },
+        { text: p.deliver ? TEXT.questDeliverHint : TEXT.questAutoHint, cls: 'hint' },
+      ],
+    };
+  });
+}
+
+function showQuestOffer(offer) {
+  const q = offer.quest;
+  const refuse = resolveEffects(state, { influence: QUEST_RULES.refuseInfluence, ...q.refuse });
+  const full = state.quests.active.length >= QUEST_RULES.maxActive;
+  story({
+    title: q.title,
+    text: [
+      fillText(q.text, state),
+      `${TEXT.questGoal(goalText(q, offer.amounts))}. ${dueText(state.day + offer.months * DAYS_PER_MONTH)}.`,
+    ],
+    art: PLACES_BY_ID[state.playerPlaceId].icon,
+    choices: [
+      {
+        label: TEXT.questAccept,
+        detail: full ? TEXT.questFull : TEXT.questReward(rewardText(offer.reward)),
+        disabled: full,
+        onChoose: () => {
+          acceptQuest(state, offer);
+          updateHud();
+        },
+      },
+      {
+        label: TEXT.questRefuse,
+        detail: TEXT.questRefuseDetail(effectSummary(refuse)),
+        onChoose: () => {
+          const d = refuseQuest(state, offer);
+          const text = effectSummary(d);
+          if (text) hud.toast(text, 'bad');
+          updateHud();
+        },
+      },
+    ],
+  });
+}
+
+function showQuestResult(ev) {
+  const what = effectSummary(ev.delta);
+  if (ev.id === 'questFailed') {
+    hud.toast(TEXT.questFailed(ev.quest.title, what), 'bad');
+    return;
+  }
+  hud.toast(`${TEXT.questDone}: ${ev.quest.title}`, 'good');
+  story({
+    title: `${TEXT.questDone}: ${ev.quest.title}`,
+    text: [fillText(ev.quest.thanks, state), TEXT.questReward(what || TEXT.noEffect)],
+    art: PLACES_BY_ID[state.playerPlaceId].icon,
+    choices: [{ label: TEXT.storyNext }],
+  });
 }
 
 function resourceTooltip(id) {
@@ -1323,9 +1438,14 @@ function frame(now) {
     if (state.day % BALANCE.daysPerWeek === 0) {
       const stage = advanceStage(state, influence(state).total);
       if (stage) showStage(stage);
+      for (const q of questWeek(state)) showQuestResult(q);
     }
     const ev = storyTick(state);
     if (ev) showEvent(ev);
+    else {
+      const offer = questTick(state);
+      if (offer) showQuestOffer(offer);
+    }
     if (screens.storyOpen) break; // Rest des Bildes ruht, bis der Dialog geschlossen ist
   }
   if (ticks) updateHud();
@@ -1390,4 +1510,6 @@ window.bernensis = {
   screens,
   /** Ereignis zum Ausprobieren auslösen, z. B. bernensis.showEvent('haendler') */
   showEvent: (id) => showEvent(EVENTS.find((e) => e.id === id)),
+  /** Auftrag zum Ausprobieren anbieten, z. B. bernensis.showQuest('rat_brunnen') */
+  showQuest: (id) => showQuestOffer(forceOffer(state, id)),
 };

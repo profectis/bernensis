@@ -119,6 +119,30 @@ export const TEXT = {
   demolished: (name) => `${name} abgerissen.`,
   ownPlaceOnly: 'Bauen kannst du nur in deinem eigenen Ort.',
 
+  // Aufträge und Bitten (src/data/quests.js, src/ui/quests.js)
+  questsHead: 'Aufträge',
+  questDeliver: 'Abgeben',
+  questOfferHead: (giver) => `${giver} bittet um etwas`,
+  questGoal: (what) => `Auftrag: ${what}`,
+  questDue: (month, year) => `Frist: bis Ende ${month} ${year}`,
+  questDueShort: (month, year) => `bis ${month} ${year}`,
+  questReward: (what) => `Lohn: ${what}`,
+  questAccept: 'Annehmen',
+  questRefuse: 'Ablehnen',
+  questRefuseDetail: (what) => what || 'Keine Folgen',
+  questFull: 'Annehmen geht nicht: Es laufen schon zwei Aufträge.',
+  questDone: 'Auftrag erfüllt',
+  questFailed: (title, what) => `Frist verpasst: ${title}. ${what}`,
+  questGoals: {
+    deliver: (parts) => `Liefere ${parts}`,
+    build: (parts) => `Baue ${parts}`,
+    population: (n) => `${n} Einwohner mehr`,
+    houses: (n, level) => `${n} Häuser mehr auf der Stufe ${level} oder höher`,
+  },
+  questPart: { population: 'Neue Einwohner', houses: (level) => `Häuser (${level}+)` },
+  questDeliverHint: 'Liegt alles im Lager, gibst du es mit „Abgeben" ab.',
+  questAutoHint: 'Ist das Ziel erreicht, gilt der Auftrag von selbst als erfüllt.',
+
   // Meldungen aus der Wochen-Rechnung (src/core/economy.js)
   events: {
     hunger: 'Die Nahrung ist aufgebraucht – Leute ziehen weg! Baue Höfe oder Fischerhütten.',

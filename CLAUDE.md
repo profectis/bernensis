@@ -128,6 +128,7 @@ Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ere
 Umsetzung (seit M4):
 - **Startbildschirm** (`src/ui/screens.js`) über der Übersichtskarte: Ortswahl mit Schwierigkeit, Spielweise, Weiterspielen. Im Spiel öffnet „Neues Spiel" im Menü ihn wieder (mit „Zurück zum Spiel"). Testhilfe `?ort=thun` startet sofort ohne Einleitung.
 - **Story-Daten** in `src/data/story.js`: `INTROS` (Einleitungen), `START_INFO`, `STAGE_TEXTS`, `EVENTS`. Ein Ereignis hat Bedingungen (`when`: Monate, Jahr, Einwohner, freie Wohnplätze, Gebäude, Merker), Häufigkeit, Abklingzeit und Wahlmöglichkeiten mit Kosten und Folgen (Ressourcen fest oder anteilig, je Gebäude, Einwohner, Ansehen, Merker). Neue Ereignisse = neuer Eintrag, kein Code.
+- **Aufträge und Bitten** (seit 0.5.4) als Daten in `src/data/quests.js` (`QUESTS`, `GIVERS`, `QUEST_RULES`): Auftraggeber, Bedingungen wie bei Ereignissen, Ziel (`deliver` per Knopf abgeben, `build`, `population`, `houses`), Frist, Lohn, Strafe. Angebot am Monatsanfang, wenn kein Ereignis kam; Fortschritt und Fristen wöchentlich in `src/story/quests.js`; Liste links unter dem HUD (`src/ui/quests.js`). Liefermengen und Geldlohn wachsen mit den Einwohnern. `state.quests`, Spielstand-Version 6. Testhilfe `bernensis.showQuest(id)`.
 - **Auslösung** in `src/story/events.js`: am Monatsanfang mit `STORY.monthlyChance` (`balance.js`), mit Mindestabstand; Unglücke gewichtet nach Spielweise. Dialoge pausieren das Spiel. Ansehen aus Ereignissen zählt zum Einfluss.
 
 ## Grafik & Stimmung

@@ -6,6 +6,7 @@ import { RESOURCES } from '../data/balance.js';
 import { START_DAY } from './time.js';
 import { storyState } from '../story/events.js';
 import { realmState } from './realm.js';
+import { questState } from '../story/quests.js';
 import { MONEY } from '../data/balance.js';
 
 /** Neuer Spielstand; difficulty: Spielweise (DIFFICULTY in balance.js). */
@@ -28,6 +29,7 @@ export function createState(placeId, difficulty = 'normal') {
     towns: {},
     money: MONEY.start, // Pfennig
     realm: realmState(), // Burgrecht, Rechte, Pfänder
+    quests: questState(), // Aufträge und Bitten (src/story/quests.js)
     warnings: {}, // zuletzt gemeldete Engpässe, damit Meldungen nicht dauernd erscheinen
     shortage: {}, // Engpässe der laufenden Woche (hunger, cold)
     stats: { goodWinters: 0, winterTrouble: false, thefts: 0, theftsPrevented: 0 },
