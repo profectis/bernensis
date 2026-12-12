@@ -250,6 +250,7 @@ export const TEXT = {
     ['M', 'Minikarte ein/aus'],
     ['H', 'Diese Hilfe'],
   ],
-  helpNote: 'Version 1 · Meilenstein 5: Münzen, Burgrecht, Herrschaftsrechte und Übernahme.',
+  version: (v) => `Version ${v.number} vom ${v.date.split('-').reverse().join('.')} · ${v.note}`,
+  guideLink: 'Spielanleitung',
   close: 'Schliessen',
 };

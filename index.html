@@ -43,7 +43,11 @@
     <h2 id="help-title"></h2>
     <table id="help-rows"></table>
     <p id="help-note" class="small"></p>
-    <button class="btn" id="help-close"></button>
+    <div class="help-actions">
+      <button class="btn" id="help-tutorial"></button>
+      <a class="btn" id="help-guide" href="anleitung.html" target="_blank" rel="noopener"></a>
+      <button class="btn" id="help-close"></button>
+    </div>
   </div>
 </div>
 
@@ -74,6 +78,22 @@
     <div class="start-actions">
       <span id="start-note" class="small"></span>
       <button class="btn wide gold" id="start-go"></button>
+    </div>
+    <p class="start-foot small"><span id="start-version"></span> · <a id="start-guide" href="anleitung.html" target="_blank" rel="noopener"></a></p>
+  </div>
+</div>
+
+<div id="tutorial" hidden>
+  <svg id="tut-dim" xmlns="http://www.w3.org/2000/svg"><defs><mask id="tut-mask"></mask></defs><rect id="tut-shade" x="0" y="0" width="100%" height="100%" mask="url(#tut-mask)"></rect></svg>
+  <div id="tut-frames"></div>
+  <div class="panel" id="tut-box">
+    <div class="tut-head"><h3 id="tut-title"></h3><span id="tut-step" class="small"></span></div>
+    <div id="tut-text"></div>
+    <div class="tut-buttons">
+      <button class="btn" id="tut-skip"></button>
+      <span class="grow"></span>
+      <button class="btn" id="tut-back"></button>
+      <button class="btn gold" id="tut-next"></button>
     </div>
   </div>
 </div>

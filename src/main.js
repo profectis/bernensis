@@ -24,6 +24,7 @@ import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE } from './data/balance.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
 import { RIGHTS } from './data/rights.js';
+import { TUTORIAL } from './data/tutorial.js';
 import { allBuildings } from './core/towns.js';
 import {
   statusOf, distanceKm, burgrechtNeeds, makeBurgrecht, rightsOf, heldRight, rightPrice, pledgeSum,
@@ -69,6 +70,7 @@ const hud = new Hud({
   },
   onLoad: () => doLoad(),
   onNew: () => doNew(),
+  onTutorial: () => startTutorial(),
   resourceTooltip: (id) => resourceTooltip(id),
 });
 
@@ -331,9 +333,35 @@ function showIntro() {
       onChoose: () => {
         state.introSeen = true;
         doSave(true);
+        // Beim ersten Spiel in diesem Browser: kurzer Rundgang über die Oberfläche
+        if (!localStorage.getItem(TUTORIAL_KEY)) setTimeout(startTutorial, 0);
       },
     }],
   });
+}
+
+const TUTORIAL_KEY = 'bernensis.rundgang';
+
+/** Rundgang (src/data/tutorial.js) auf der eigenen Ortskarte zeigen; das Spiel ruht so lange. */
+async function startTutorial() {
+  if (!state || screens.tutorialOpen) return;
+  if (!current?.own) await openPlace(state.playerPlaceId);
+  select(null);
+  setTool(null);
+  hud.hideTooltip();
+  if (storyResume === null) {
+    storyResume = state.speed;
+    state.speed = 0;
+    hud.setSpeed(0);
+  }
+  const fill = (t) => fillText(t, state);
+  const steps = TUTORIAL.map((s) => ({ ...s, title: fill(s.title), text: Array.isArray(s.text) ? s.text.map(fill) : fill(s.text) }));
+  await screens.tutorial(steps);
+  try {
+    localStorage.setItem(TUTORIAL_KEY, '1');
+  } catch {
+    // ohne Speicher: Rundgang erscheint beim nächsten Mal wieder
+  }
 }
 
 /** Folgen einer Wahl als kurze Zeile: „−20 Bauholz · +30 Nahrung · +10 Einfluss". */

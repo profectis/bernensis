@@ -1,15 +1,17 @@
 // HUD und Oberflächen-Elemente (DOM). Texte stammen aus src/data/texts.js.
 
 import { TEXT } from '../data/texts.js';
+import { VERSION } from '../data/version.js';
+import { TUTORIAL_TEXT } from '../data/tutorial.js';
 import { iconUrls } from '../render/sprites/icons.js';
 
 const $ = (id) => document.getElementById(id);
 
 export class Hud {
   /**
-   * handlers: { onBack, onHelp, onSpeed(i), onMenu, onSave, onLoad, onNew, resourceTooltip(id) → lines }
+   * handlers: { onBack, onHelp, onSpeed(i), onMenu, onSave, onLoad, onNew, onTutorial, resourceTooltip(id) → lines }
    */
-  constructor({ onBack, onHelp, onSpeed, onMenu, onSave, onLoad, onNew, resourceTooltip }) {
+  constructor({ onBack, onHelp, onSpeed, onMenu, onSave, onLoad, onNew, onTutorial, resourceTooltip }) {
     document.title = TEXT.pageTitle;
     $('hud-title').textContent = TEXT.title;
     $('btn-back').textContent = TEXT.back;
@@ -30,7 +32,13 @@ export class Hud {
       tr.append(a, b);
       table.appendChild(tr);
     }
-    $('help-note').textContent = TEXT.helpNote;
+    $('help-note').textContent = TEXT.version(VERSION);
+    $('help-guide').textContent = TEXT.guideLink;
+    $('help-tutorial').textContent = TUTORIAL_TEXT.restart;
+    $('help-tutorial').addEventListener('click', () => {
+      this.toggleHelp(false);
+      onTutorial?.();
+    });
     $('help-close').textContent = TEXT.close;
     $('help-close').addEventListener('click', () => this.toggleHelp(false));
     $('help').addEventListener('click', (e) => {
@@ -74,7 +82,7 @@ export class Hud {
     $('menu-save').textContent = TEXT.save;
     $('menu-load').textContent = TEXT.load;
     $('menu-close').textContent = TEXT.resume;
-    $('menu-note').textContent = TEXT.autosaveNote;
+    $('menu-note').textContent = `${TEXT.autosaveNote} ${TEXT.version(VERSION)}`;
     $('menu-save').addEventListener('click', onSave);
     $('menu-load').addEventListener('click', onLoad);
     $('menu-close').addEventListener('click', () => this.toggleMenu(false));
