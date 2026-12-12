@@ -8,6 +8,8 @@
 //   seats      Orte, die ihm beim Spielbeginn gehören (ausser dem Startort des Spielers)
 //   arms       Wappen (src/render/sprites/arms.js)
 //   info       ein Satz für das Orts-Fenster
+//   canton     Kanton (src/data/cantons.js), ohne Angabe Bern – mit dem Kanton des Startorts spielen
+//              dessen Rivalen in der Reihenfolge hier
 
 export const RIVALS = [
   {
@@ -36,6 +38,37 @@ export const RIVALS = [
     seats: ['muensingen'],
     arms: 'habsburg',
     info: 'Habsburg sammelt Herrschaften im ganzen Land, sein Arm reicht bis ins Aaretal.',
+  },
+  // --- Thurgau ---
+  {
+    id: 'konstanz',
+    canton: 'thurgau',
+    name: 'der Bischof von Konstanz',
+    short: 'Konstanz',
+    color: 'P',
+    seats: ['bischofszell', 'arbon'],
+    arms: 'konstanz',
+    info: 'Der Bischof jenseits des Sees hält Bischofszell und Arbon und will das Land am Bodensee.',
+  },
+  {
+    id: 'habsburg-thurgau',
+    canton: 'thurgau',
+    name: 'die Herzöge von Habsburg',
+    short: 'Habsburg',
+    color: 'r',
+    seats: ['diessenhofen', 'frauenfeld'],
+    arms: 'habsburg',
+    info: 'Als Landgrafen im Thurgau sammeln die Habsburger Gerichte und Vogteien.',
+  },
+  {
+    id: 'stgallen',
+    canton: 'thurgau',
+    name: 'der Abt von St. Gallen',
+    short: 'St. Gallen',
+    color: 'F',
+    seats: ['romanshorn'],
+    arms: 'abtei-stgallen',
+    info: 'Der Fürstabt hat Höfe bis an den See und streckt die Hand nach dem Oberthurgau aus.',
   },
 ];
 

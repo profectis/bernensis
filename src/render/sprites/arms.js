@@ -65,6 +65,8 @@ function shield(draw) {
 
 const STAR = (c) => ['.' + c + '.', c + c + c, '.' + c + '.'];
 const LION = (c) => ['.' + c + c + '.', c + c + '..', '.' + c + c + c, '.' + c + c + '.', c + '..' + c];
+const BEAR = (c) => ['.' + c + c + '..', c + c + c + c + '.', '.' + c + c + 'P.', '.' + c + c + c + c, '.' + c + c + c + '.', '.' + c + c + c + '.', '.' + c + '.' + c + '.', c + c + '.' + c + c];
+const CROZIER = (c) => ['.' + c + c + c + '.', c + '...' + c, c + '..' + c + '.', '.' + c + c + '..', '..' + c + '..', '.' + c + c + c + '.', '..' + c + '..', '..' + c + '..', '..' + c + '..', '.' + c + c + c + '.'];
 const CASTLE = (c) => [c + '...' + c, c + c + '.' + c + c, c + c + c + c + c, c + c + '.' + c + c];
 
 export const ARMS = {
@@ -230,6 +232,78 @@ export const ARMS = {
   habsburg: shield((a) => {
     a.fill('O');
     a.stamp(['.NN.', ...LION('P')], 2, 1);
+  }),
+  // --- Thurgau ---
+  // Frauenfeld: in Silber ein roter Löwe, von einer rot gekleideten Frau an goldener Kette gehalten
+  frauenfeld: shield((a) => {
+    a.stamp(['.O....', 'PPP...', '.P..PP', 'PPPOPP', '.P.PPP', '.P..PP', 'PPP.P.', 'PPPP.P'], 0, 1);
+  }),
+  // Arbon: in Silber auf grünem Berg ein roter Baum mit gekreuzten Ästen und schwarzem Vogelnest
+  arbon: shield((a) => {
+    a.stamp(['.0.0.', '.000.', 'P.P.P', '.PPP.', 'P.P.P', '..P..', '..P..'], 2, 0);
+    a.trimount('c');
+    a.stamp(['ccccc'], 2, 7);
+  }),
+  // Tobel: Kreuz der Johanniter-Kommende (1228)
+  tobel: shield((a) => {
+    a.fill('P');
+    a.cross('D', 3);
+  }),
+  // Bistum Konstanz: in Silber ein rotes Kreuz
+  konstanz: shield((a) => a.cross('P', 3)),
+  // Fürstabtei St. Gallen: in Gold ein aufrechter schwarzer Bär
+  'abtei-stgallen': shield((a) => {
+    a.fill('O');
+    a.stamp(BEAR('0'), 2, 1);
+  }),
+  // --- Kantone (Schweizer Karte); wo es den Kanton um 1300 noch nicht gab, Land bzw. Herr ---
+  zuerich: shield((a) => {
+    a.fill('N');
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 9; x++) if (x * 11 >= y * 9) a.set(x, y, 'D');
+  }),
+  luzern: shield((a) => a.perPale('N', 'D')),
+  uri: shield((a) => {
+    a.fill('O');
+    a.stamp(['0.....0', '00...00', '.00000.', '.0P0P0.', '..000..', '..000..', '..0P0..', '...P...'], 1, 1);
+  }),
+  // Schwyz: das Banner war um 1300 noch ganz rot (das Kreuz kam später)
+  schwyz: shield((a) => a.fill('P')),
+  unterwalden: shield((a) => a.chief('P', 5)),
+  glarus: shield((a) => {
+    a.fill('P');
+    a.stamp(['.OO..', '.DD.0', '.00.0', '0000O', '.00.0', '.00.0', '.00.0', '0000.'], 2, 1);
+  }),
+  zug: shield((a) => a.stamp(['DDDDDDDDD', 'NNNNNNNNN', 'NNNNNNNNN', 'NNNNNNNNN'], 0, 4)),
+  freiburg: shield((a) => a.chief('0', 5)),
+  solothurn: shield((a) => a.chief('P', 5)),
+  basel: shield((a) => a.stamp(CROZIER('0'), 2, 0)),
+  'fuerstbistum-basel': shield((a) => a.stamp(CROZIER('P'), 2, 0)),
+  schaffhausen: shield((a) => {
+    a.fill('O');
+    a.stamp(['...00.', '..0000', '.0000.', '0000..', '.000..', '.0..0.', '0....0'], 1, 2);
+  }),
+  appenzell: shield((a) => a.stamp(BEAR('0'), 2, 1)),
+  // Graubünden: Steinbock des Gotteshausbunds (Bistum Chur)
+  gotteshausbund: shield((a) => a.stamp(['.0...', '0.0..', '..00.', '.000.', '.0000', '.000.', '.000.', '.0.0.', '0..0.'], 2, 1)),
+  thurgau: shield((a) => {
+    a.fill('c');
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 9; x++) if (x * 11 + y * 9 < 99) a.set(x, y, 'D');
+    a.stamp(['O..O', 'OOO.', 'O.O.'], 1, 2);
+    a.stamp(['O..O', 'OOO.', 'O.O.'], 4, 6);
+  }),
+  tessin: shield((a) => a.perPale('P', 'N')),
+  // Wallis: das ältere Banner des Bischofs von Sitten, noch ohne Sterne
+  wallis: shield((a) => a.perPale('D', 'P')),
+  // Neuenburg: Grafen von Neuenburg – in Gold ein roter Pfahl mit drei silbernen Sparren
+  neuenburg: shield((a) => {
+    a.fill('O');
+    a.pale('P', 3);
+    for (const y of [1, 4, 7]) a.stamp(['.D.', 'D.D'], 3, y);
+  }),
+  genf: shield((a) => {
+    a.perPale('O', 'P');
+    a.stamp(['..0', '.00', '000', '.00', '0.0', '..0'], 1, 2);
+    a.stamp(['OO', 'OO', '.O', '.O', 'OO', '.O'], 6, 2);
   }),
 };
 

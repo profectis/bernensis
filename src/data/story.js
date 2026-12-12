@@ -43,6 +43,30 @@ export const INTROS = {
       'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
     ],
   },
+  frauenfeld: {
+    title: 'Frauenfeld, im Frühjahr 1300',
+    text: [
+      'Über der Murg steht die Burg, um die die Kyburger ein kleines Städtchen gebaut haben. Seit ihr Geschlecht 1264 erlosch, gehören Burg und Stadt den Habsburgern, den Landgrafen im Thurgau.',
+      'Die Sage erzählt von einer Kyburger Tochter, die den Löwen ihres Vaters an die Kette legte – so steht es im Wappen. Rundum liegen fruchtbare Äcker an Thur und Murg.',
+      'Mache Frauenfeld zum Herz des Thurgaus – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  arbon: {
+    title: 'Arbon, im Frühjahr 1300',
+    text: [
+      'Wo die Römer am Bodensee ihr Kastell Arbor Felix bauten, steht heute die Burg des Bischofs von Konstanz. Das Städtchen lebt vom Fisch, vom See und vom Handel mit Leinwand.',
+      'Doch der Bischof sitzt jenseits des Sees, und der Abt von St. Gallen schaut begehrlich herüber.',
+      'Mache Arbon stark, bevor es andere tun.',
+    ],
+  },
+  tobel: {
+    title: 'Tobel, im Frühjahr 1300',
+    text: [
+      'In einem stillen Tal im Hinterthurgau haben die Grafen von Toggenburg vor siebzig Jahren den Johannitern ein Haus gestiftet. Die Kommende Tobel liegt am Jakobsweg und nimmt Pilger auf.',
+      'Ringsum ist hügeliges Land mit kargen Böden und langen Wintern, die Höfe sind klein.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -50,6 +74,9 @@ export const START_INFO = {
   bern: 'Viel Ackerland und Handel, grosser Anfangsbestand. Die Bürger sind anspruchsvoll.',
   thun: 'Fischerei und Handel am See, die Burg schützt. Weniger Ackerland.',
   reutigen: 'Holz und Stein im Überfluss, aber wenig Ackerland und harte Winter.',
+  frauenfeld: 'Habsburgische Stadt mit viel Ackerland an Thur und Murg, grosser Anfangsbestand.',
+  arbon: 'Fischerei und Handel am Bodensee, die Burg schützt. Kaum Wald.',
+  tobel: 'Kleines Dorf der Johanniter im Hügelland: karge Böden, kalte Winter, wenig Stein.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -91,6 +118,16 @@ export const REALM_TEXTS = {
   rivalTakeover: {
     title: '{platz} ist verloren',
     text: 'Mit dem letzten Recht ist {platz} an {rivale} gefallen. Ihre Vögte ziehen ein, und auf der Karte trägt der Ort nun fremde Farben.',
+  },
+  // Siegtext je Kanton (ohne Eintrag: victory)
+  victoryByCanton: {
+    thurgau: {
+      title: 'Der ganze Thurgau',
+      text: [
+        'Von Diessenhofen am Rhein bis Fischingen im Murgtal, vom Untersee bis Arbon hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das Land zwischen Thur und Bodensee.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
   },
   victory: {
     title: 'Der ganze Kanton',
@@ -352,6 +389,88 @@ export const EVENTS = [
     choices: [
       { label: 'Mit Brot und Holz empfangen', cost: { nahrung: 10, brennholz: 10 }, effects: { influence: 15 } },
       { label: 'Kühl empfangen', effects: { influence: -5 } },
+    ],
+  },
+
+  // --- Frauenfeld ---
+  {
+    id: 'landgericht',
+    title: 'Landgericht der Habsburger',
+    places: ['frauenfeld'],
+    text: 'Der habsburgische Landrichter hält Gericht vor den Toren von {ort}. Viel Volk strömt herbei – und alle wollen essen.',
+    when: { months: [4, 5, 9] },
+    cooldownYears: 2,
+    choices: [
+      { label: 'Markt halten und bewirten', cost: { nahrung: 15 }, effects: { influence: 10, money: 60 } },
+      { label: 'Nur zuschauen', effects: { influence: 2 } },
+    ],
+  },
+  {
+    id: 'murg',
+    title: 'Die Murg tritt über die Ufer',
+    places: ['frauenfeld', 'tobel'],
+    text: 'Nach tagelangem Regen reisst die Murg Holz und Zäune mit sich.',
+    when: { months: [4, 5, 6] },
+    bad: true,
+    cooldownYears: 2,
+    effects: { share: { holz: -0.1, brennholz: -0.08 } },
+  },
+  // --- Arbon ---
+  {
+    id: 'felchen',
+    title: 'Felchen im Netz',
+    places: ['arbon'],
+    text: 'Die Fischer kehren mit vollen Netzen heim: Die Felchen ziehen in grossen Schwärmen vor Arbon.',
+    when: { months: [5, 6, 7], buildings: [['fischer']] },
+    cooldownYears: 2,
+    effects: { perBuilding: { fischer: { nahrung: 14 } } },
+  },
+  {
+    id: 'seesturm',
+    title: 'Sturm auf dem Bodensee',
+    places: ['arbon'],
+    text: 'Ein Föhnsturm peitscht den See auf. Am Ufer gelagertes Holz treibt davon, ein Boot ist verloren.',
+    when: { months: [2, 3, 9, 10] },
+    bad: true,
+    cooldownYears: 2,
+    effects: { share: { holz: -0.1 } },
+  },
+  {
+    id: 'leinwand',
+    title: 'Leinwand aus St. Gallen',
+    places: ['arbon'],
+    text: 'Säumer aus St. Gallen bringen Ballen Leinwand an den See und suchen ein Schiff nach Konstanz.',
+    when: { months: SPRING_SUMMER },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Schiffe stellen', cost: { holz: 8 }, effects: { money: 120, influence: 4 } },
+      { label: 'Zoll verlangen', effects: { money: 50, influence: -3 } },
+    ],
+  },
+  // --- Tobel ---
+  {
+    id: 'jakobspilger',
+    title: 'Pilger nach Santiago',
+    places: ['tobel'],
+    text: 'Eine Gruppe Pilger mit Muschel und Stab bittet in der Kommende um Herberge. Sie bieten an, beim Holzschlagen zu helfen.',
+    when: { months: [4, 5, 6, 7, 8] },
+    cooldownYears: 1,
+    weight: 3,
+    choices: [
+      { label: 'Die Pilger bewirten', cost: { nahrung: 8 }, effects: { influence: 12, resources: { holz: 10 }, money: 36 } },
+      { label: 'Nur einen Segen erbitten', effects: { influence: 3 } },
+    ],
+  },
+  {
+    id: 'komtur',
+    title: 'Der Komtur kommt',
+    places: ['tobel'],
+    text: 'Der Komtur der Johanniter reitet ins Dorf und will den Zehnten sehen. Die Ritter brauchen Vorräte für ihr Spital.',
+    when: { months: [9, 10] },
+    cooldownYears: 2,
+    choices: [
+      { label: 'Reichlich geben', cost: { nahrung: 15 }, effects: { influence: 12 } },
+      { label: 'Nur das Nötigste', effects: { influence: -4 } },
     ],
   },
 ];

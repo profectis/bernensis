@@ -21,4 +21,16 @@ export const ROADS = [
   { id: 'bremgarten', name: 'Weg nach Bremgarten', via: ['bern', 'bremgarten'] },
   { id: 'uetendorf', name: 'Weg nach Uetendorf', via: ['thun', 'uetendorf'] },
   { id: 'gerzensee', name: 'Weg nach Gerzensee', via: ['muensingen', 'gerzensee'] },
+
+  // --- Thurgau ---
+  // Alte Römerstrasse Vitudurum – Ad Fines (Pfyn) – Arbor Felix (Arbon)
+  { id: 'roemerstrasse', name: 'Landstrasse Frauenfeld–Arbon', via: ['frauenfeld', 'pfyn', 'weinfelden', 'buerglen', 'sulgen', 'amriswil', 'arbon'] },
+  { id: 'hinterthurgau', name: 'Weg in den Hinterthurgau', via: ['frauenfeld', 'matzingen', 'lommis', 'tobel', 'affeltrangen', 'weinfelden'] },
+  { id: 'murgtal', name: 'Weg durchs Murgtal', via: ['matzingen', 'waengi', 'sirnach', 'fischingen'] },
+  { id: 'bischofszell', name: 'Weg nach Bischofszell', via: ['sulgen', 'bischofszell'] },
+  { id: 'konstanz', name: 'Weg nach Konstanz', via: ['weinfelden', 'berg', 'kreuzlingen'] },
+  { id: 'untersee', name: 'Weg am Untersee', via: ['kreuzlingen', 'taegerwilen', 'ermatingen', 'steckborn', 'mammern', 'eschenz'] },
+  { id: 'seeufer', name: 'Weg am Bodensee', via: ['kreuzlingen', 'altnau', 'guettingen', 'uttwil', 'romanshorn', 'arbon'] },
+  { id: 'diessenhofen', name: 'Weg nach Diessenhofen', via: ['frauenfeld', 'herdern', 'basadingen', 'diessenhofen'] },
+  { id: 'thur', name: 'Weg an der Thur', via: ['frauenfeld', 'ittingen', 'uesslingen'] },
 ];
