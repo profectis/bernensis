@@ -2,8 +2,12 @@
 // size: Ausdehnung in Tiles [Breite, Höhe] auf der Ortskarte.
 // buildable: erscheint in der Bauleiste (Reihenfolge = Tastenkürzel 1, 2, 3 …).
 // cost: Baukosten; workers: Arbeitsplätze; produces: Menge pro Woche bei voller Leistung.
+// season: Jahresverlauf der Produktion (src/data/balance.js → SEASONAL).
+// firewood: Holzfäller – Anteil Brennholz an der Produktion, pro Gebäude einstellbar (modes).
 // housing: Wohnraum (Einwohner); growth: Zuzug-Bonus (Anteil) für den ganzen Ort.
+// storage: zusätzlicher Lagerplatz je Ressource.
 // serves: Wohnhäuser im Umkreis `radius` erhalten `housing` zusätzlichen Wohnraum.
+// influence: Einfluss-Punkte (statt der Punkte pro Gebäude, siehe INFLUENCE in balance.js).
 // needs: Platzierungsregel, siehe src/buildings/placement.js
 //   { terrain: [...] }              alle Tiles des Baus auf diesen Terrain-Arten
 //   { near: { terrain: Gewicht }, radius, full }
@@ -20,15 +24,22 @@ export const BUILDINGS = {
   },
   hof: {
     name: 'Hof', size: [2, 2], buildable: true,
-    cost: { holz: 20 }, workers: 4, produces: { nahrung: 6 },
+    cost: { holz: 20 }, workers: 4, produces: { nahrung: 8 }, season: 'ernte',
     needs: { terrain: ['wiese', 'hang'], fields: 8, radius: 3, fieldTerrain: { wiese: 1, hang: 0.5 } },
-    info: 'Bestellt bis zu 8 Äcker auf freiem Land in der Nähe. Äcker am Hang bringen nur halb so viel.',
+    info: 'Bestellt bis zu 8 Äcker in der Nähe. Die Ernte kommt vor allem im Spätsommer, im Winter ruhen die Felder. Äcker am Hang bringen nur halb so viel.',
+  },
+  fischer: {
+    name: 'Fischerhütte', size: [1, 1], buildable: true,
+    cost: { holz: 10 }, workers: 2, produces: { nahrung: 3 }, season: 'fischfang',
+    needs: { near: { fluss: 1, see: 1 }, radius: 2, full: 5 },
+    info: 'Fängt weniger als ein Hof, aber das ganze Jahr – auch im Winter. Muss am Wasser stehen.',
   },
   holzfaeller: {
     name: 'Holzfäller', size: [1, 1], buildable: true,
-    cost: { holz: 12 }, workers: 2, produces: { holz: 4 },
+    cost: { holz: 12 }, workers: 2, produces: { holz: 5 },
+    firewood: { modes: [0, 0.5, 1], default: 0.5 },
     needs: { near: { wald: 1 }, radius: 4, full: 14 },
-    info: 'Braucht Wald in der Nähe.',
+    info: 'Schlägt Bauholz und Brennholz – das Verhältnis stellst du per Klick auf das Gebäude ein. Braucht Wald in der Nähe.',
   },
   steinbruch: {
     name: 'Steinbruch', size: [1, 1], buildable: true,
@@ -37,22 +48,27 @@ export const BUILDINGS = {
     needs: { near: { fels: 1, gebirge: 1, hang: 0.2, fluss: 0.15 }, radius: 3, full: 6 },
     info: 'Braucht Fels, einen Hang (Sandstein) oder ein Flussufer (Bollensteine) in der Nähe. Fels ergibt am meisten.',
   },
+  lagerhaus: {
+    name: 'Lagerhaus', size: [2, 1], buildable: true,
+    cost: { holz: 30 }, storage: 250,
+    info: 'Mehr Platz für Vorräte: +250 für jede Ressource. Was nicht ins Lager passt, verdirbt.',
+  },
   markt: {
     name: 'Markt', size: [2, 2], buildable: true,
-    cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 8, housing: 2 },
+    cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 8, housing: 2 }, influence: 20,
     needs: { path: true },
     info: 'Häuser im Umkreis von 8 Feldern fassen 2 Einwohner mehr. Muss an einem Weg liegen.',
   },
   kapelle: {
     name: 'Kapelle', size: [2, 1], buildable: true,
-    cost: { holz: 30, stein: 40 }, growth: 0.25,
-    info: 'Zieht Leute an: mehr Zuzug in den Ort.',
+    cost: { holz: 30, stein: 40 }, growth: 0.25, influence: 25,
+    info: 'Zieht Leute an: mehr Zuzug und mehr Einfluss.',
   },
 
   // Nur als Anfangsbestand, nicht baubar
-  turm: { name: 'Wehrturm', size: [1, 1] },
-  kirche: { name: 'Kirche', size: [3, 2], growth: 0.4 },
-  schloss: { name: 'Burg', size: [2, 2], growth: 0.2 },
+  turm: { name: 'Wehrturm', size: [1, 1], influence: 10 },
+  kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40 },
+  schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50 },
 };
 
 export const BUILD_ORDER = Object.keys(BUILDINGS).filter((id) => BUILDINGS[id].buildable);

@@ -6,6 +6,8 @@
 //   Anzahl Häuser und besondere Bauten (Typen aus src/data/buildings.js).
 // start: Anfangsbestand beim Spielbeginn – Einwohner, Vorräte und Betriebe, die
 //   rund um den Ortskern an passenden Stellen angelegt werden.
+// climate: Abweichungen vom Mittelland – heating (Faktor auf Brennholz im Winter),
+//   harvest (Faktor auf die Ernte der Höfe).
 // Neue Orte = neuer Eintrag hier; Story-Texte folgen in M4 in eigenen Daten-Dateien.
 
 export const PLACES = [
@@ -20,7 +22,7 @@ export const PLACES = [
         { type: 'turm', name: 'Wehrturm (später Zytglogge)' },
       ],
     },
-    start: { population: 140, holz: 80, stein: 40, nahrung: 150, buildings: { hof: 3, holzfaeller: 1 } },
+    start: { population: 140, holz: 80, brennholz: 80, stein: 40, nahrung: 150, buildings: { hof: 3, holzfaeller: 2 } },
   },
   {
     id: 'thun', name: 'Thun', kind: 'burg', icon: 'thun',
@@ -30,7 +32,7 @@ export const PLACES = [
       layout: 'burg', houses: 16,
       landmarks: [{ type: 'schloss', name: 'Schloss Thun' }],
     },
-    start: { population: 50, holz: 60, stein: 30, nahrung: 80, buildings: { hof: 1, holzfaeller: 1 } },
+    start: { population: 50, holz: 60, brennholz: 50, stein: 30, nahrung: 80, buildings: { hof: 1, fischer: 1, holzfaeller: 1 } },
   },
   {
     id: 'reutigen', name: 'Reutigen', kind: 'dorf', icon: 'reutigen',
@@ -41,7 +43,8 @@ export const PLACES = [
       layout: 'dorf', houses: 6,
       landmarks: [{ type: 'kapelle', name: 'Marien-Wallfahrtskapelle' }],
     },
-    start: { population: 22, holz: 50, stein: 20, nahrung: 50, buildings: { hof: 1, holzfaeller: 1 } },
+    start: { population: 22, holz: 50, brennholz: 30, stein: 20, nahrung: 40, buildings: { hof: 1, holzfaeller: 1 } },
+    climate: { heating: 1.4, harvest: 0.85 }, // Nordhang der Stockhornkette: lange, harte Winter
   },
 
   // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.

@@ -1,19 +1,34 @@
-// Wirtschaft des eigenen Ortes: Produktion, Verbrauch und Bevölkerung pro Wochen-Tick.
-// Rechnet nur mit dem gespeicherten Zustand (Leistung und Äcker stehen an den Gebäuden),
-// läuft also auch, während die Übersichtskarte offen ist.
+// Wirtschaft des eigenen Ortes: Produktion, Verbrauch, Lager und Bevölkerung.
+// Vorräte ändern sich täglich, die Bevölkerung wöchentlich. Gerechnet wird nur mit dem
+// gespeicherten Zustand (Leistung und Äcker stehen an den Gebäuden), das Spiel läuft also
+// auch weiter, während die Übersichtskarte offen ist.
 
-import { BALANCE, RESOURCES } from '../data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, INFLUENCE } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { PLACES_BY_ID } from '../data/places.js';
+import { dateOf, DAYS_PER_MONTH } from './time.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const SEASONAL_MEAN = Object.fromEntries(Object.entries(SEASONAL).map(([k, v]) => [k, mean(v)]));
 
-/** Kennzahlen des Ortes (Wohnraum, Arbeit, Produktion und Verbrauch pro Woche). */
-export function townStats(state) {
+/** Anteil Brennholz eines Holzfällers (am Gebäude einstellbar). */
+export const firewoodShare = (b) => b.firewood ?? BUILDINGS[b.type].firewood?.default ?? 0;
+
+/**
+ * Kennzahlen des Ortes in einem Monat (Standard: aktueller Monat). Mengen pro Woche.
+ * yearlyFood: Nahrung im Jahresmittel – entscheidet über Zuzug, damit der Ort im Sommer
+ * nicht über das hinauswächst, was er durch den Winter bringt.
+ */
+export function townStats(state, month = dateOf(state.day).month) {
   const pop = state.population;
+  const climate = PLACES_BY_ID[state.playerPlaceId]?.climate ?? {};
   let housing = 0;
   let jobs = 0;
   let growthBonus = 0;
+  let capacity = BALANCE.storageBase;
   const production = zero();
+  let yearlyFood = 0;
   const buildings = state.town?.buildings ?? [];
 
   for (const b of buildings) {
@@ -21,19 +36,36 @@ export function townStats(state) {
     if (def.housing) housing += def.housing + (b.served ?? 0);
     if (def.workers) jobs += def.workers;
     if (def.growth) growthBonus += def.growth;
+    if (def.storage) capacity += def.storage;
   }
   const workforce = Math.floor(pop * BALANCE.workforceShare);
   const employment = jobs ? Math.min(1, workforce / jobs) : 1;
+
   for (const b of buildings) {
     const def = BUILDINGS[b.type];
     if (!def.produces) continue;
-    for (const [r, amount] of Object.entries(def.produces)) production[r] += amount * (b.eff ?? 1) * employment;
+    const local = def.season === 'ernte' ? climate.harvest ?? 1 : 1;
+    const now = def.season ? SEASONAL[def.season][month] * local : 1;
+    const avg = def.season ? SEASONAL_MEAN[def.season] * local : 1;
+    const base = (b.eff ?? 1) * employment;
+    for (const [r, n] of Object.entries(def.produces)) {
+      if (def.firewood) {
+        const fw = firewoodShare(b);
+        production.holz += n * base * now * (1 - fw);
+        production.brennholz += n * base * now * fw;
+      } else {
+        production[r] += n * base * now;
+      }
+      if (r === 'nahrung') yearlyFood += n * base * avg;
+    }
   }
+
   const consumption = zero();
   consumption.nahrung = pop * BALANCE.foodPerPerson;
-  consumption.holz = pop * BALANCE.woodPerPerson;
+  const heating = BALANCE.heatingWood * SEASONAL.heizen[month] * (climate.heating ?? 1);
+  consumption.brennholz = pop * (BALANCE.cookingWood + heating);
 
-  return { housing, jobs, workforce, employment, production, consumption, growthBonus };
+  return { housing, jobs, workforce, employment, production, consumption, yearlyFood, capacity, growthBonus };
 }
 
 /** Kann der Spieler sich die Kosten leisten? */
@@ -46,35 +78,65 @@ export function pay(state, cost = {}, factor = 1) {
 }
 
 /**
- * Eine Woche weiterrechnen. Gibt Ereignisse zurück: [{ id, ... }] –
+ * Einen Tag weiterrechnen. Gibt Ereignisse zurück: [{ id, ... }] –
  * Texte dazu stehen in src/data/texts.js (TEXT.events).
  */
-export function weekTick(state) {
+export function dayTick(state) {
   const events = [];
-  const s = townStats(state);
+  const before = dateOf(state.day);
+  const s = townStats(state, before.month);
   const res = state.resources;
-  const hungry = res.nahrung + s.production.nahrung < s.consumption.nahrung;
-  const cold = res.holz + s.production.holz < s.consumption.holz;
+  const k = 1 / BALANCE.daysPerWeek;
 
-  for (const r of RESOURCES) res[r] = Math.max(0, res[r] + s.production[r] - s.consumption[r]);
+  for (const r of RESOURCES) {
+    const next = res[r] + (s.production[r] - s.consumption[r]) * k;
+    res[r] = Math.max(0, Math.min(Math.max(s.capacity, res[r]), next));
+  }
+  if (res.nahrung <= 0 && s.consumption.nahrung > s.production.nahrung) state.shortage.hunger = true;
+  if (res.brennholz <= 0 && s.consumption.brennholz > s.production.brennholz) state.shortage.cold = true;
+  if (before.season === 'winter' && (state.shortage.hunger || state.shortage.cold)) state.stats.winterTrouble = true;
 
+  state.day++;
+  const now = dateOf(state.day);
+  if (state.day % BALANCE.daysPerWeek === 0) weekStep(state, s, events);
+  if (now.dayOfMonth === 1) {
+    if (now.month === 0) events.push({ id: 'newYear', year: now.year });
+    if (now.season !== before.season) events.push({ id: `season_${now.season}` });
+    if (now.season === 'fruehling' && before.season === 'winter') {
+      if (!state.stats.winterTrouble) {
+        state.stats.goodWinters++;
+        events.push({ id: 'goodWinter' });
+      }
+      state.stats.winterTrouble = false;
+    }
+  }
+  return events;
+}
+
+/** Wöchentlich: Zuzug und Wegzug, Warnungen. */
+function weekStep(state, s, events) {
+  const res = state.resources;
+  const { hunger = false, cold = false } = state.shortage;
   const warn = (id, active) => {
     if (active && !state.warnings[id]) events.push({ id });
     state.warnings[id] = active;
   };
-  warn('hunger', hungry);
-  warn('noWood', cold);
+  warn('hunger', hunger);
+  warn('cold', cold);
 
   const free = s.housing - state.population;
-  const surplus = s.production.nahrung - s.consumption.nahrung;
-  if (hungry) {
-    state.population -= Math.max(1, Math.round(state.population * BALANCE.leaveShare));
+  if (hunger) {
+    state.population -= Math.max(1, Math.round(state.population * BALANCE.hungerLeaveShare));
+    state.growthAcc = 0;
+  } else if (cold) {
+    state.population -= Math.max(1, Math.round(state.population * BALANCE.coldLeaveShare));
     state.growthAcc = 0;
   } else if (free < 0) {
     // Zu wenig Wohnraum (z. B. nach dem Abreissen): ein Teil zieht weg
     state.population -= Math.ceil(-free * 0.25);
-  } else if (free > 0 && !cold && surplus >= 0 && res.nahrung >= s.consumption.nahrung * BALANCE.foodReserveWeeks) {
-    // Zuzug nur, solange die Höfe mehr erzeugen, als gegessen wird
+  } else if (free > 0 && res.brennholz > 0
+    && s.yearlyFood >= s.consumption.nahrung * BALANCE.growthFoodMargin
+    && res.nahrung >= s.consumption.nahrung * BALANCE.foodReserveWeeks) {
     const rate = (BALANCE.growthBase + Math.min(free, BALANCE.growthFreeHomesMax) * BALANCE.growthPerFreeHome)
       * (1 + s.growthBonus);
     state.growthAcc += rate;
@@ -84,8 +146,40 @@ export function weekTick(state) {
   }
   state.population = Math.max(0, state.population);
   warn('full', state.population >= s.housing && s.housing > 0);
+  warn('storageFull', RESOURCES.some((r) => res[r] >= s.capacity && s.production[r] > s.consumption[r]));
+  state.shortage = {};
+}
 
-  state.week++;
-  if (state.week % BALANCE.weeksPerYear === 0) events.push({ id: 'newYear' });
-  return events;
+/**
+ * Vorschau ohne Zuzug: In welchem Monat gehen Nahrung bzw. Brennholz aus?
+ * Ergebnis je Ressource: { month, year } oder null (reicht mindestens ein Jahr).
+ */
+export function forecast(state) {
+  const d = dateOf(state.day);
+  const res = { ...state.resources };
+  const out = { nahrung: null, brennholz: null };
+  for (let i = 0; i < 12; i++) {
+    const m = d.month + i;
+    const s = townStats(state, m % 12);
+    const weeks = i === 0 ? (DAYS_PER_MONTH - d.dayOfMonth + 1) / BALANCE.daysPerWeek : BALANCE.weeksPerMonth;
+    for (const r of Object.keys(out)) {
+      if (out[r]) continue;
+      res[r] = Math.min(s.capacity, res[r] + (s.production[r] - s.consumption[r]) * weeks);
+      if (res[r] <= 0) out[r] = { month: m % 12, year: d.year + Math.floor(m / 12) };
+    }
+  }
+  return out;
+}
+
+/** Einfluss-Index und seine Teile. */
+export function influence(state) {
+  let buildings = 0;
+  for (const b of state.town?.buildings ?? []) buildings += BUILDINGS[b.type].influence ?? INFLUENCE.perBuilding;
+  const parts = {
+    einwohner: state.population * INFLUENCE.perPerson,
+    gebaeude: buildings,
+    jahre: Math.max(0, dateOf(state.day).yearsPlayed) * INFLUENCE.perYear,
+    winter: state.stats.goodWinters * INFLUENCE.perGoodWinter,
+  };
+  return { total: Object.values(parts).reduce((a, b) => a + b, 0), parts };
 }

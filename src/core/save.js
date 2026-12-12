@@ -2,10 +2,22 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
-const MIGRATIONS = {};
+const MIGRATIONS = {
+  // 1 → 2: Tage statt Wochen, Brennholz als eigene Ressource, Jahreszeiten und Einfluss
+  1: (data) => {
+    const s = { ...data.state };
+    s.day = (s.week ?? 0) * 7;
+    delete s.week;
+    s.resources = { ...s.resources, brennholz: s.resources.brennholz ?? 60 };
+    s.shortage = {};
+    s.stats = { goodWinters: 0, winterTrouble: false };
+    s.speed = Math.min(s.speed ?? 1, 1);
+    return { ...data, version: 2, state: s };
+  },
+};
 
 function toJSON(state) {
   return { ...state, ownedPlaceIds: [...state.ownedPlaceIds] };

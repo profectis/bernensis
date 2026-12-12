@@ -1,23 +1,53 @@
-// Spielzahlen (Balancing). Ein Tick ist eine Woche; 48 Wochen sind ein Jahr.
+// Spielzahlen (Balancing). Ein Tick ist ein Tag; 7 Tage sind eine Woche, 4 Wochen ein Monat,
+// 12 Monate ein Jahr. Mengen in Gebäudedaten und Texten gelten pro Woche.
 
-export const RESOURCES = ['holz', 'stein', 'nahrung'];
+export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung'];
 
 export const BALANCE = {
   startYear: 1300,
-  weeksPerYear: 48,
-  secondsPerWeek: 1, // bei Geschwindigkeit 1×
-  speeds: [0, 1, 2, 4],
+  startMonth: 2, // März: Zeit, um vor dem ersten Winter Vorräte anzulegen
+  daysPerWeek: 7,
+  weeksPerMonth: 4,
+  secondsPerMonth: 60, // Echtzeit bei Geschwindigkeit 1× → ein Jahr dauert 12 Minuten
+  speeds: [0, 1, 3, 8],
 
   workforceShare: 0.5, // Anteil der Einwohner, die arbeiten (ohne Kinder und Alte)
   foodPerPerson: 0.1, // Nahrung pro Einwohner und Woche
-  woodPerPerson: 0.02, // Holz zum Kochen pro Einwohner und Woche (Heizen im Winter folgt in M3)
+  cookingWood: 0.01, // Brennholz zum Kochen pro Einwohner und Woche (ganzjährig)
+  heatingWood: 0.05, // Brennholz zum Heizen pro Einwohner und Woche im tiefsten Winter
 
-  growthBase: 0.4, // Zuzug pro Woche, wenn Wohnraum und Nahrung reichen
+  storageBase: 200, // Lagerplatz je Ressource ohne Lagerhaus (Keller, Dachböden)
+
+  growthBase: 0.4, // Zuzug pro Woche, wenn Wohnraum, Nahrung und Brennholz reichen
   growthPerFreeHome: 0.04, // zusätzlicher Zuzug pro freiem Wohnplatz (höchstens 30 zählen)
   growthFreeHomesMax: 30,
+  growthFoodMargin: 1.05, // Jahresmittel der Nahrung muss den Verbrauch so weit übersteigen
   foodReserveWeeks: 2, // so viele Wochen Vorrat braucht es für Zuzug
-  leaveShare: 0.03, // Anteil, der bei Hunger pro Woche wegzieht
+  hungerLeaveShare: 0.03, // Anteil, der bei Hunger pro Woche wegzieht
+  coldLeaveShare: 0.02, // Anteil, der wegzieht, wenn im Winter das Brennholz fehlt
   demolishRefund: 0.5, // Anteil der Baukosten beim Abreissen
 
   autosaveSeconds: 60,
+};
+
+// Monat (0 = Januar) → Jahreszeit
+export const SEASON_OF_MONTH = [
+  'winter', 'winter', 'fruehling', 'fruehling', 'fruehling', 'sommer',
+  'sommer', 'sommer', 'herbst', 'herbst', 'herbst', 'winter',
+];
+
+// Jahresverlauf je Monat (Januar … Dezember) als Faktor auf Produktion bzw. Verbrauch
+export const SEASONAL = {
+  ernte: [0, 0, 0.3, 0.6, 1, 1.2, 1.4, 1.6, 1.4, 0.8, 0.3, 0], // Höfe: im Winter ruhen die Felder
+  fischfang: [0.7, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.7], // Fischer: auch im Winter, etwas weniger
+  heizen: [1, 0.9, 0.6, 0.3, 0.1, 0, 0, 0, 0.1, 0.4, 0.7, 1],
+};
+
+// Einfluss: Index für Grösse und Beständigkeit des Ortes – später Grundlage, um Rechte
+// anderer Orte zu erwerben. Punkte je Einheit.
+export const INFLUENCE = {
+  perPerson: 1,
+  perBuilding: 2, // jedes Gebäude ohne eigenen Wert (besondere Bauten: influence in buildings.js)
+  perYear: 10, // jedes vollendete Jahr
+  perGoodWinter: 20, // jeder Winter ohne Hunger und Kälte
 };
