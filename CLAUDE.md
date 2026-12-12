@@ -79,7 +79,7 @@ Zwei Ebenen, beide im **selben Datenformat**:
 
 Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`).
 
-Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/buildings/settlement.js` aus `settlement` in `src/data/places.js` erzeugt – Grundlage für den Anfangsbestand in M2. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
+Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/buildings/settlement.js` aus `settlement` in `src/data/places.js` erzeugt. Daraus und aus `start` (Einwohner, Vorräte, Betriebe) legt `src/buildings/town.js` beim Spielbeginn den Ort des Spielers an; Platzierungsregeln stehen als Daten in `src/data/buildings.js` (`needs`), geprüft in `src/buildings/placement.js`. Wege entstehen automatisch zum nächsten Weg (Flüsse auf Brücken), Höfe legen Äcker an. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
 
 ## Spielmechanik (Version 1)
 
@@ -89,6 +89,8 @@ Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/bui
 - **Jahreszeiten:** Im Winter wächst keine Nahrung, Holzverbrauch zum Heizen steigt.
 - **Bevölkerung** wächst bei genug Nahrung und Wohnraum.
 - **Stufen:** Dorf → Marktflecken → Stadt → Region.
+- **Zeit:** 1 Tick = 1 Woche, 48 Wochen = 1 Jahr; Geschwindigkeit Pause/1×/2×/4×. Alle Zahlen in `src/data/balance.js`, Gebäudewerte in `src/data/buildings.js`; die Rechnung in `src/core/economy.js`.
+- **Spielstand:** `localStorage` (Schlüssel `bernensis.spielstand`) mit Versionsnummer; ändert sich das Format, `SAVE_VERSION` erhöhen und eine Umwandlung in `MIGRATIONS` (`src/core/save.js`) ergänzen.
 
 ### Übernahme: „Herrschaftsrechte erwerben" (Vorschlag)
 
@@ -114,7 +116,7 @@ Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter:
 | # | Inhalt | Ergebnis |
 |---|---|---|
 | **M1** ✓ | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
-| **M2** | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
+| **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
 | **M3** | Jahreszeiten & Stimmung | Jahres- und Tageszyklus, Winter-Effekte (keine Ernte, Heizholz), Schnee-Palette, Rauch, leuchtende Fenster am Abend |
 | **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
 | **M5** | Übernahme | Münzen/Ansehen, Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
