@@ -194,7 +194,8 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
     for (const r of rivers) {
       const near = nearestOnPolyline(r.points, e, n);
       const half = Math.max(r.width / 2, 0.71 * metersPerTile);
-      if (near.d + 18 * fbm(e / 450, n / 450, 8, 2) < half) return 'fluss';
+      // Ufer leicht wellig, aber nie so stark, dass ein schmaler Fluss verschwindet
+      if (near.d + Math.min(18, 0.3 * half) * fbm(e / 450, n / 450, 8, 2) < half) return 'fluss';
     }
     return null;
   }
@@ -231,7 +232,10 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
     return bestD < 9000 ? best : 0;
   }
 
-  return { heightAt, waterAt, forestAt, regionAt, attribution: geo.attribution, labels: geo.labels };
+  /** Mittellinien der Flüsse (LV95), damit sie auf jeder Karte lückenlos gezeichnet werden. */
+  const riverLines = () => rivers.map((r) => r.points.map((p) => [p[0], p[1]]));
+
+  return { heightAt, waterAt, forestAt, regionAt, riverLines, attribution: geo.attribution, labels: geo.labels };
 }
 
 // ---------------------------------------------------------------------------
@@ -282,6 +286,30 @@ export function smoothTerrain(terrain, width, height, passes = 2) {
         }
         terrain[y * width + x] = best;
       }
+    }
+  }
+}
+
+/** Polylinie (LV95) als 4-verbundene Kette von Fluss-Tiles eintragen; Seen bleiben Seen. */
+function burnLine(terrain, width, height, line, e0, n0, mpt) {
+  const tileOf = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
+  const mark = (x, y) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    const i = y * width + x;
+    if (terrain[i] !== T.see) terrain[i] = T.fluss;
+  };
+  let last = null;
+  for (let k = 0; k + 1 < line.length; k++) {
+    const [a, b] = [line[k], line[k + 1]];
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (mpt / 3)));
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      const [x, y] = tileOf([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      if (last && last[0] === x && last[1] === y) continue;
+      // Diagonaler Schritt: Ecke füllen, damit der Fluss 4-verbunden bleibt
+      if (last && last[0] !== x && last[1] !== y) mark(x, last[1]);
+      mark(x, y);
+      last = [x, y];
     }
   }
 }
@@ -396,6 +424,10 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
       region[i] = water === 'see' ? 0 : model.regionAt(e, n);
     }
   }
+
+  // Flüsse lückenlos: Mittellinie als 4-verbundene Tile-Kette einbrennen (sonst können schmale
+  // Flüsse auf feinen Karten zwischen den Tile-Mittelpunkten durchfallen)
+  for (const line of model.riverLines?.() ?? []) burnLine(terrain, width, height, line, e0, n0, mpt);
 
   smoothTerrain(terrain, width, height);
 
