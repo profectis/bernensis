@@ -105,6 +105,7 @@ export class Renderer {
 
   /**
    * view: { mode: 'overview' | 'local', homeRegion, ownedRegions: Set<int>, ownedPlaces: Set<id>,
+   *         alliedRegions?: Set<int>, alliedPlaces?: Set<id> (Burgrecht),
    *         settlement?: { objects, occupied, path, field? } }
    */
   setMap(map, view) {
@@ -534,25 +535,47 @@ export class Renderer {
     const W = m.width;
     const reg = m.region;
     const owned = this.view.ownedRegions;
-    const hoverRegion = this.view.mode === 'overview' ? hover?.region ?? 0 : 0;
+    const allied = this.view.alliedRegions ?? new Set();
+    const overview = this.view.mode === 'overview';
+    const hoverRegion = overview ? hover?.region ?? 0 : 0;
     const foreign = [];
     const highlight = [];
     const own = [];
+    const ally = [];
 
     const edge = (a, b, rect) => {
       if (!a || !b || a === b) return;
       if (owned.has(a) || owned.has(b)) own.push(rect);
       else if (a === hoverRegion || b === hoverRegion) highlight.push(rect);
+      else if (allied.has(a) || allied.has(b)) ally.push(rect);
       else foreign.push(rect);
     };
 
+    // Kantonsfärbung: eigene Gebiete leicht golden, verbündete leicht blau getönt (nur Übersicht)
+    const tint = [];
     for (let y = ty0; y <= ty1; y++) {
-      for (let x = tx0; x <= tx1; x++) {
+      let run = null;
+      for (let x = tx0; x <= tx1 + 1; x++) {
         const i = y * W + x;
-        const r = reg[i];
-        if (x + 1 < W) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0]);
-        if (y + 1 < m.height) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1]);
+        const r = x <= tx1 ? reg[i] : 0;
+        if (x + 1 < W && x <= tx1) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0]);
+        if (y + 1 < m.height && x <= tx1) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1]);
+        const kind = !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : 0;
+        if (run && run.kind !== kind) {
+          tint.push(run);
+          run = null;
+        }
+        if (kind && !run) run = { kind, x, y, n: 0 };
+        if (run) run.n++;
       }
+    }
+    if (tint.length) {
+      ctx.globalAlpha = 0.2;
+      for (const t of tint) {
+        ctx.fillStyle = hex(t.kind === 1 ? 'O' : 'L');
+        ctx.fillRect(t.x * TILE, t.y * TILE, t.n * TILE, TILE);
+      }
+      ctx.globalAlpha = 1;
     }
 
     ctx.fillStyle = hex('v');
@@ -562,6 +585,8 @@ export class Renderer {
         else ctx.fillRect(x, y + k, 1, 2);
       }
     }
+    ctx.fillStyle = hex('N');
+    for (const [x, y, horiz] of ally) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
     ctx.fillStyle = hex('D');
     for (const [x, y, horiz] of highlight) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
     for (const [x, y, horiz] of own) {
@@ -720,7 +745,8 @@ export class Renderer {
       if (!onScreen(sx, sy)) continue;
       const place = PLACES_BY_ID[p.id];
       const own = this.view.ownedPlaces.has(p.id);
-      const color = own ? 'O' : place?.playable ? 'p' : 'u';
+      const ally = this.view.alliedPlaces?.has(p.id);
+      const color = own ? 'O' : ally ? 'M' : place?.playable ? 'p' : 'u';
       drawText(ctx, place?.name ?? p.id, sx, sy, { scale: s, align: 'center', color, outline: '0' });
     }
   }

@@ -19,6 +19,8 @@ export class Minimap {
     const bctx = base.getContext('2d');
     const img = bctx.createImageData(W, H);
     const owned = renderer.view.ownedRegions;
+    const allied = renderer.view.alliedRegions ?? new Set();
+    const overview = renderer.view.mode === 'overview';
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
@@ -26,15 +28,18 @@ export class Minimap {
         let key = shadeKey(t.color, Math.max(-2, Math.min(1, renderer.shade[i])));
         if (t.id === 'gebirge' && map.elevation[i] > 2050) key = 'C';
         const r = map.region[i];
-        if (renderer.view.mode === 'overview' && owned.has(r)) {
+        let rgb = RGB[key];
+        if (overview && (owned.has(r) || allied.has(r))) {
           const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
             const nx = x + dx;
             const ny = y + dy;
             return map.inBounds(nx, ny) && map.region[ny * W + nx] !== r;
           });
-          if (edge) key = 'O';
+          const mark = owned.has(r) ? 'O' : 'N';
+          // Kantonsfärbung: Gebiet getönt, Rand voll
+          rgb = edge ? RGB[mark] : rgb.map((c, k) => Math.round(c * 0.72 + RGB[mark][k] * 0.28));
         }
-        img.data.set([...RGB[key], 255], i * 4);
+        img.data.set([...rgb, 255], i * 4);
       }
     }
     bctx.putImageData(img, 0, 0);
