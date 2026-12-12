@@ -314,6 +314,163 @@ function burnLine(terrain, width, height, line, e0, n0, mpt) {
   }
 }
 
+const toTileOf = ([e, n], e0, n0, mpt) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
+
+/**
+ * Gemeindegebiete vereinfachen (Seen bleiben 0):
+ *   1. Mehrheitsfilter: ein Tile wechselt zur Region, die mindestens 5 seiner 8 Nachbarn hat
+ *   2. Öffnen mit Radius r: Zungen und Fortsätze schmaler als 2r + 1 Tiles fallen an den Nachbarn
+ *   3. Exklaven: je Region bleibt nur das zusammenhängende Stück mit dem Ort (sonst das grösste)
+ * Abgetrennte Tiles übernehmen die häufigste angrenzende Region.
+ */
+export function cleanRegions(region, terrain, width, height, anchors, r = 1) {
+  const N = width * height;
+  const fixed = (i) => terrain[i] === T.see;
+  const neighbours8 = (i) => {
+    const x = i % width;
+    const y = (i - x) / width;
+    const out = [];
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        if ((dx || dy) && x + dx >= 0 && y + dy >= 0 && x + dx < width && y + dy < height) out.push(i + dy * width + dx);
+      }
+    }
+    return out;
+  };
+  const anchorTiles = new Set(anchors.values());
+  const majorityOf = (i, exclude) => {
+    const count = new Map();
+    for (const j of neighbours8(i)) {
+      const v = region[j];
+      if (v !== exclude && !fixed(j)) count.set(v, (count.get(v) ?? 0) + 1);
+    }
+    let best = null;
+    let bestN = 0;
+    for (const [v, n] of count) {
+      if (n > bestN || (n === bestN && v !== 0 && best === 0)) {
+        best = v;
+        bestN = n;
+      }
+    }
+    return [best, bestN];
+  };
+
+  // 1. Mehrheitsfilter
+  for (let pass = 0; pass < 2; pass++) {
+    const next = region.slice();
+    for (let i = 0; i < N; i++) {
+      if (fixed(i) || anchorTiles.has(i)) continue;
+      const [v, n] = majorityOf(i, region[i]);
+      if (v !== null && n >= 5) next[i] = v;
+    }
+    region.set(next);
+  }
+
+  // 2. Öffnen (Erosion, dann Dilatation) je Region
+  const ids = [...new Set(region)].filter((v) => v);
+  const cut = new Uint8Array(N);
+  for (const id of ids) {
+    const inside = (i) => region[i] === id || fixed(i); // Seeufer zählt nicht als Engstelle
+    const core = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      if (region[i] !== id) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      let ok = true;
+      for (let dy = -r; dy <= r && ok; dy++) {
+        for (let dx = -r; dx <= r && ok; dx++) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= width || yy >= height) continue; // Kartenrand schneidet nicht
+          if (!inside(yy * width + xx)) ok = false;
+        }
+      }
+      if (ok) core[i] = 1;
+    }
+    for (let i = 0; i < N; i++) {
+      if (region[i] !== id || anchorTiles.has(i)) continue;
+      const x = i % width;
+      const y = (i - x) / width;
+      let kept = false;
+      for (let dy = -r; dy <= r && !kept; dy++) {
+        for (let dx = -r; dx <= r && !kept; dx++) {
+          const xx = x + dx;
+          const yy = y + dy;
+          if (xx >= 0 && yy >= 0 && xx < width && yy < height && core[yy * width + xx]) kept = true;
+        }
+      }
+      if (!kept) cut[i] = 1;
+    }
+  }
+
+  // 3. Exklaven: Zusammenhangskomponenten (4-verbunden) je Region
+  for (let rep = 0; rep < 2; rep++) {
+    const comp = new Int32Array(N).fill(-1);
+    const comps = [];
+    for (let s = 0; s < N; s++) {
+      if (comp[s] >= 0 || !region[s] || cut[s]) continue;
+      const id = region[s];
+      const tiles = [s];
+      comp[s] = comps.length;
+      for (let k = 0; k < tiles.length; k++) {
+        const i = tiles[k];
+        const x = i % width;
+        for (const j of [i - width, i + width, x > 0 ? i - 1 : -1, x < width - 1 ? i + 1 : -1]) {
+          if (j >= 0 && j < N && comp[j] < 0 && region[j] === id && !cut[j]) {
+            comp[j] = comps.length;
+            tiles.push(j);
+          }
+        }
+      }
+      comps.push({ id, tiles });
+    }
+    const keep = new Map(); // Region → Index der behaltenen Komponente: die mit dem Ort, sonst die grösste
+    comps.forEach((c, k) => {
+      const prev = keep.get(c.id);
+      if (prev === undefined || c.tiles.length > comps[prev].tiles.length) keep.set(c.id, k);
+    });
+    for (const [id, a] of anchors) if (comp[a] >= 0 && comps[comp[a]].id === id) keep.set(id, comp[a]);
+    comps.forEach((c, k) => {
+      if (keep.get(c.id) !== k) for (const i of c.tiles) cut[i] = 1;
+    });
+
+    // Abgetrennte Tiles von aussen nach innen an die angrenzende Region geben
+    let open = [];
+    for (let i = 0; i < N; i++) if (cut[i]) open.push(i);
+    for (let round = 0; open.length && round < 200; round++) {
+      const rest = [];
+      const assign = [];
+      for (const i of open) {
+        const count = new Map();
+        for (const j of neighbours8(i)) {
+          if (cut[j] || fixed(j)) continue;
+          const side = j === i - 1 || j === i + 1 || j === i - width || j === i + width; // Seiten zählen doppelt
+          count.set(region[j], (count.get(region[j]) ?? 0) + (side ? 2 : 1));
+        }
+        if (!count.size) {
+          rest.push(i);
+          continue;
+        }
+        let best = 0;
+        let bestN = -1;
+        for (const [v, n] of count) {
+          if (n > bestN || (n === bestN && v !== 0 && best === 0)) {
+            best = v;
+            bestN = n;
+          }
+        }
+        assign.push([i, best]);
+      }
+      if (!assign.length) break;
+      for (const [i, v] of assign) {
+        region[i] = v;
+        cut[i] = 0;
+      }
+      open = rest;
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Strassen
 
@@ -432,6 +589,14 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
   for (const line of model.riverLines?.(mpt) ?? []) burnLine(terrain, width, height, line, e0, n0, mpt);
 
   smoothTerrain(terrain, width, height);
+
+  // Gemeindegebiete aufräumen: Grenzen glätten, schmale Zungen abschneiden, Exklaven auflösen
+  const anchors = new Map();
+  for (const p of PLACES) {
+    const [x, y] = toTileOf(p.lv95, e0, n0, mpt);
+    if (x >= 0 && y >= 0 && x < width && y < height) anchors.set(PLACES.indexOf(p) + 1, y * width + x);
+  }
+  cleanRegions(region, terrain, width, height, anchors, level === 'local' ? 2 : 1);
 
   const toTile = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
   const inside = ([x, y]) => x >= 0 && y >= 0 && x < width && y < height;
