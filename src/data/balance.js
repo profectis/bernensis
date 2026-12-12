@@ -53,6 +53,20 @@ export const DAY_CYCLE = {
   startPhase: 0.08,
 };
 
+// Diebe: jede Woche versuchen sie es mit dieser Wahrscheinlichkeit (mal Grössenfaktor) bei einer
+// Vorratsstelle (Lagerhaus oder Wohnhaus, gewichtet nach Lagerplatz). Liegt sie im Umkreis einer
+// Wache, werden sie mit `catchChance` (mal Anteil besetzter Arbeitsplätze) vertrieben, sonst
+// stehlen sie einen Anteil `share` einer Ressource.
+export const THEFT = {
+  weekly: 0.06,
+  sizeRef: 120, // bei so vielen Einwohnern gilt die volle Wahrscheinlichkeit
+  sizeMin: 0.25, // auch kleine Dörfer haben ab und zu Besuch
+  sizeMax: 2,
+  catchChance: 0.9,
+  share: [0.08, 0.16],
+  minStock: 5, // weniger lohnt sich nicht
+};
+
 // Einfluss: Index für Grösse und Beständigkeit des Ortes – später Grundlage, um Rechte
 // anderer Orte zu erwerben. Punkte je Einheit.
 export const INFLUENCE = {

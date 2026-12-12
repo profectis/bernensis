@@ -7,9 +7,10 @@
 import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
-import { buildBuildingSprites, buildPathPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
+import { buildBuildingSprites, buildPathPieces, buildRoadPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
 import { LOOKS, lookFor, fieldStage, FIELD_KINDS } from './seasons.js';
 import { Effects, seedOf } from './effects.js';
+import { People } from './people.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
 import { drawText } from './font.js';
@@ -42,6 +43,7 @@ export class Renderer {
     this.icons = buildPlaceIcons();
     this.bridges = buildBridgePieces();
     this.effects = new Effects();
+    this.people = new People();
     this.fieldTiles = new Map(); // 'stufe:art' → Canvas
     this.month = 5;
     this.climate = null;
@@ -82,6 +84,7 @@ export class Renderer {
     this.decor = buildDecorSprites(look);
     this.buildings = buildBuildingSprites(look);
     this.pathPieces = buildPathPieces(look);
+    this.roadPieces = buildRoadPieces(look);
     this.lookGen++; // vorhandene Chunks gelten als veraltet
   }
 
@@ -150,6 +153,7 @@ export class Renderer {
     }
     this.blocked = blocked;
     this.fieldKind = fieldKind;
+    this.people.setSettlement(m, settlement);
   }
 
   prepareTiles() {
@@ -442,8 +446,12 @@ export class Renderer {
     const visible = this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
     this.drawPlaces(ctx);
 
-    // Stimmung: Rauch, Schneefall, Tageslicht, Fenster
+    // Stimmung: Leute, Rauch, Schneefall, Tageslicht, Fenster
     const fx = this.effects;
+    if (env && this.settlement) {
+      this.people.update(env.paused ? 0 : env.dt, env);
+      this.people.draw(ctx, tx0, ty0, tx1, ty1);
+    }
     if (env) {
       const chimneys = [];
       for (const o of visible) {
@@ -469,6 +477,7 @@ export class Renderer {
         }
       }
       fx.drawLights(ctx, windows, env.light, time);
+      if (this.settlement) fx.drawLanterns(ctx, this.people.lanterns(env.phase, env.daylight), env.light, time);
       if (this.view.mode === 'overview') {
         fx.drawPlaceGlow(ctx, this.visiblePlaces().map((p) => {
           const r = this.placeRect(p);
@@ -564,10 +573,22 @@ export class Renderer {
   }
 
   drawPaths(ctx, tx0, ty0, tx1, ty1) {
-    const s = this.settlement;
-    if (!s) return;
     const m = this.map;
     const W = m.width;
+    if (this.view.mode === 'overview') {
+      // Landstrassen zwischen den Orten
+      const road = (x, y) => m.inBounds(x, y) && m.road[y * W + x];
+      for (let y = ty0; y <= ty1; y++) {
+        for (let x = tx0; x <= tx1; x++) {
+          if (!m.road[y * W + x]) continue;
+          const mask = (road(x, y - 1) ? 1 : 0) | (road(x + 1, y) ? 2 : 0) | (road(x, y + 1) ? 4 : 0) | (road(x - 1, y) ? 8 : 0);
+          ctx.drawImage(this.roadPieces[mask], x * TILE, y * TILE);
+        }
+      }
+      return;
+    }
+    const s = this.settlement;
+    if (!s) return;
     const link = (x, y) => m.inBounds(x, y) && s.path[y * W + x];
     for (let y = ty0; y <= ty1; y++) {
       for (let x = tx0; x <= tx1; x++) {

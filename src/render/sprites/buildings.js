@@ -227,11 +227,33 @@ function buildFisher(look) {
   return pb.toCanvas(0, look);
 }
 
+function buildWatchHouse(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'o', G);
+  speckle(pb, 'o', [['n', 7], ['p', 10]], 17);
+  // Wachtturm aus Stein mit Ziegeldach, Fenster nach Süden
+  tower(pb, 2, 1, 9, 'ziegel');
+  pb.windows.push([4, 10], [7, 10]);
+  // Feuerkorb – nachts brennt er, der Rauch zieht ab
+  pb.stamp(['.s.', 'sFs', '.r.'], 11, 9);
+  pb.set(12, 10, 'E');
+  pb.chimneys.push([12, 9]);
+  pb.windows.push([11, 11]);
+  // Gestell mit Hellebarden
+  for (const x of [12, 14]) {
+    pb.rect(x, 2, 1, 5, 'l');
+    pb.set(x, 1, 'u');
+  }
+  pb.rect(11, 4, 5, 1, 'k');
+  return pb.toCanvas(0, look);
+}
+
 /** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
 export function buildBuildingSprites(look = null) {
   return {
     lagerhaus: [buildStorehouse(look)],
     fischer: [buildFisher(look)],
+    wache: [buildWatchHouse(look)],
     hof: [buildFarm(look)],
     holzfaeller: [buildWoodcutter(look)],
     steinbruch: [buildQuarry(look)],
@@ -265,6 +287,30 @@ export function buildPathPieces(look = null) {
       const r = ((x * 73856093) ^ (y * 19349663) ^ (mask * 83492791)) >>> 0;
       if (r % 7 === 0) pb.set(x, y, light);
       else if (r % 11 === 0) pb.set(x, y, dark);
+    }
+    pieces.push(pb.toCanvas());
+  }
+  return pieces;
+}
+
+/** Schmale Landstrassen für die Übersichtskarte (1 Tile = 200 m), gleiche Masken wie die Wege. */
+export function buildRoadPieces(look = null) {
+  const [base, edge] = look?.snow ? ['u', 't'] : ['n', 'm'];
+  const pieces = [];
+  for (let mask = 0; mask < 16; mask++) {
+    const pb = new PixelBuffer(TILE, TILE);
+    const a = 7;
+    const b = 8;
+    const seg = (x, y, w, h) => pb.rect(x, y, w, h, base);
+    seg(a, a, 2, 2);
+    if (mask & 1) seg(a, 0, 2, a);
+    if (mask & 2) seg(b, a, TILE - b, 2);
+    if (mask & 4) seg(a, b, 2, TILE - b);
+    if (mask & 8) seg(0, a, a, 2);
+    for (let i = 0; i < TILE * TILE; i += 5) {
+      const x = i % TILE;
+      const y = Math.floor(i / TILE);
+      if (pb.get(x, y) === base && (x + y) % 3 === 0) pb.set(x, y, edge);
     }
     pieces.push(pb.toCanvas());
   }

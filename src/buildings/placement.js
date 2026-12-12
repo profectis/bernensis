@@ -117,6 +117,7 @@ export function checkPlacement(map, idx, type, x, y) {
     const touches = tilesAround(map, rect, 1).some(({ i, d }) => d <= 1 && idx.path[i]);
     if (!touches) return { ...result, reason: 'needsPath' };
   }
-  if (def.serves) result.area = tilesAround(map, rect, def.serves.radius).map(({ i }) => i);
+  const range = def.serves?.radius ?? def.guards?.radius;
+  if (range) result.area = tilesAround(map, rect, range).map(({ i }) => i);
   return { ...result, ok: true };
 }

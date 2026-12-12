@@ -7,6 +7,7 @@ import { BALANCE, RESOURCES, SEASONAL, INFLUENCE } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { PLACES_BY_ID } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH } from './time.js';
+import { theftRoll } from '../buildings/security.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -148,6 +149,14 @@ function weekStep(state, s, events) {
   warn('full', state.population >= s.housing && s.housing > 0);
   warn('storageFull', RESOURCES.some((r) => res[r] >= s.capacity && s.production[r] > s.consumption[r]));
   state.shortage = {};
+
+  // Diebe (src/buildings/security.js)
+  const theft = theftRoll(state, s.employment);
+  if (theft) {
+    const key = theft.id === 'theft' ? 'thefts' : 'theftsPrevented';
+    state.stats[key] = (state.stats[key] ?? 0) + 1;
+    events.push(theft);
+  }
 }
 
 /**

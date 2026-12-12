@@ -19,6 +19,6 @@ export function createState(placeId) {
     town: null,
     warnings: {}, // zuletzt gemeldete Engpässe, damit Meldungen nicht dauernd erscheinen
     shortage: {}, // Engpässe der laufenden Woche (hunger, cold)
-    stats: { goodWinters: 0, winterTrouble: false },
+    stats: { goodWinters: 0, winterTrouble: false, thefts: 0, theftsPrevented: 0 },
   };
 }

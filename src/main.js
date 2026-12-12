@@ -12,7 +12,7 @@ import { BuildBar } from './ui/buildbar.js';
 import { Inspector } from './ui/inspect.js';
 import { createState } from './core/state.js';
 import { Clock, dateOf } from './core/time.js';
-import { Effects, lightAt } from './render/effects.js';
+import { Effects, lightAt, daylight } from './render/effects.js';
 import { snowyMonth } from './render/seasons.js';
 import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
 import { saveGame, loadGame } from './core/save.js';
@@ -21,6 +21,7 @@ import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL } from './data/balance.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
 import { createTown, indexTown, addBuilding, removeBuilding } from './buildings/town.js';
+import { coverage, isGuarded } from './buildings/security.js';
 import { checkPlacement } from './buildings/placement.js';
 import { TEXT } from './data/texts.js';
 
@@ -283,6 +284,8 @@ function resourceTooltip(id) {
   if (id === 'nahrung') lines.push({ text: TEXT.foodHint(fmt(BALANCE.foodPerPerson, 1)), cls: 'hint' });
   if (id === 'brennholz') lines.push({ text: TEXT.heatingHint(fmt(BALANCE.heatingWood + BALANCE.cookingWood, 2)), cls: 'hint' });
   if (id === 'holz') lines.push({ text: TEXT.buildHint, cls: 'hint' });
+  const safe = Math.round(coverage(state.town.buildings) * 100);
+  lines.push({ text: TEXT.protectedShare(safe), cls: safe >= 75 ? 'good' : 'bad' });
   return lines;
 }
 
@@ -312,6 +315,13 @@ function buildingFacts(def, b = null, stats = null) {
     if (b?.served) lines.push({ text: TEXT.servedInfo(b.served), cls: 'good' });
   }
   if (def.storage) lines.push({ text: TEXT.storageInfo(def.storage) });
+  if (def.guards) lines.push({ text: TEXT.guardsInfo(def.guards.radius, def.guards.watchmen) });
+  if (b && def.guards) lines.push({ text: TEXT.coverageInfo(Math.round(coverage(state.town.buildings) * 100)) });
+  if (b && def.storage) {
+    lines.push(isGuarded(b, state.town.buildings)
+      ? { text: TEXT.guardedYes, cls: 'good' }
+      : { text: TEXT.guardedNo, cls: 'bad' });
+  }
   if (def.workers) lines.push({ text: TEXT.workers(def.workers) });
   if (def.produces) {
     const factor = b ? (b.eff ?? 1) * (stats?.employment ?? 1) : 1;
@@ -417,7 +427,7 @@ function computePreview(tx, ty) {
   const p = checkPlacement(map, townIdx, tool, tx - Math.floor((w - 1) / 2), ty - Math.floor((h - 1) / 2));
   const poor = missing(def.cost);
   const needs = def.needs ?? {};
-  const areaKind = needs.fields ? 'field' : needs.near ? 'near' : def.serves ? 'serves' : null;
+  const areaKind = needs.fields ? 'field' : needs.near ? 'near' : def.serves || def.guards ? 'serves' : null;
   return { ...p, type: tool, ok: p.ok && !poor, placeable: p.ok, poor, areaKind, variant: tool === 'haus' ? 1 : 0 };
 }
 
@@ -542,7 +552,8 @@ function tooltipLines(map, h) {
   const onField = current.settlement?.field?.[i];
 
   const t = map.terrainAt(tx, ty);
-  const ground = onPath ? `${TEXT.path} · ${t.name}` : onField ? `${TEXT.field} · ${t.name}` : t.name;
+  const road = map.roadAt(tx, ty);
+  const ground = road ? `${road.name} · ${t.name}` : onPath ? `${TEXT.path} · ${t.name}` : onField ? `${TEXT.field} · ${t.name}` : t.name;
   lines.push({ text: ground, cls: 'head' });
   lines.push({ text: TEXT.heightAsl(map.elevationAt(tx, ty)) });
   const region = map.regionAt(tx, ty);
@@ -660,10 +671,14 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 
-const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull']);
+const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft']);
+const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented']);
 function onEvent(ev) {
-  const text = ev.id === 'newYear' ? TEXT.events.newYear(ev.year) : TEXT.events[ev.id];
-  hud.toast(text, BAD_EVENTS.has(ev.id) ? 'bad' : ev.id === 'goodWinter' ? 'good' : null);
+  let text = TEXT.events[ev.id];
+  if (ev.id === 'newYear') text = text(ev.year);
+  else if (ev.id === 'theft') text = text(ev, TEXT.resources[ev.resource]);
+  hud.toast(text, BAD_EVENTS.has(ev.id) ? 'bad' : GOOD_EVENTS.has(ev.id) ? 'good' : null);
+  if (ev.id === 'theft') updateHud();
 }
 
 /** Jahreszeit, Licht, Rauch und Schneefall für das aktuelle Bild. */
@@ -675,8 +690,13 @@ function atmosphere(dt) {
   // Rauch: Kochfeuer das ganze Jahr, im Winter wird geheizt – ohne Brennholz bleiben die Kamine kalt
   const heat = Math.min(1, SEASONAL.heizen[month] * (climate?.heating ?? 1));
   const cold = current.own && state.resources.brennholz < 1;
+  const s = current.own ? townStats(state, month) : null;
   return {
     dt,
+    paused: !BALANCE.speeds[state.speed],
+    phase: clock.dayPhase,
+    daylight: daylight(month),
+    town: { month, employment: s?.employment, population: s ? state.population : null },
     light: lightAt(clock.dayPhase, month, snowy),
     smoke: cold ? 0.04 : 0.2 + 0.8 * heat,
     snowfall: snowy ? Effects.snowfall(state.day) : 0,

@@ -160,6 +160,21 @@ export class Effects {
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  /** Laternen der Nachtwächter: kleiner, flackernder Lichtkreis. */
+  drawLanterns(ctx, points, light, time) {
+    if (light.glow <= 0.2 || !points.length) return;
+    for (const [x, y] of points) {
+      const flicker = 0.85 + 0.15 * Math.sin(time * 9 + x);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = Math.min(1, light.glow * flicker);
+      ctx.drawImage(this.glow, x - 4.5, y - 2.7, 9, 5.4);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(this.window, x, y, 1, 1);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   /** Lichtschein über ganzen Orten (Übersichtskarte). */
   drawPlaceGlow(ctx, points, light) {
     if (light.glow <= 0.02) return;

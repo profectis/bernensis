@@ -7,6 +7,8 @@
 // housing: Wohnraum (Einwohner); growth: Zuzug-Bonus (Anteil) für den ganzen Ort.
 // storage: zusätzlicher Lagerplatz je Ressource.
 // serves: Wohnhäuser im Umkreis `radius` erhalten `housing` zusätzlichen Wohnraum.
+// guards: Wache – Vorräte in Lager- und Wohnhäusern im Umkreis `radius` sind vor Dieben geschützt;
+//   `watchmen` Nachtwächter gehen nachts mit Laternen durch die Gassen (siehe THEFT in balance.js).
 // influence: Einfluss-Punkte (statt der Punkte pro Gebäude, siehe INFLUENCE in balance.js).
 // needs: Platzierungsregel, siehe src/buildings/placement.js
 //   { terrain: [...] }              alle Tiles des Baus auf diesen Terrain-Arten
@@ -53,6 +55,11 @@ export const BUILDINGS = {
     cost: { holz: 30 }, storage: 250,
     info: 'Mehr Platz für Vorräte: +250 für jede Ressource. Was nicht ins Lager passt, verdirbt.',
   },
+  wache: {
+    name: 'Wachthaus', size: [1, 1], buildable: true,
+    cost: { holz: 20, stein: 10 }, workers: 2, guards: { radius: 9, watchmen: 2 },
+    info: 'Nachtwächter ziehen mit Laternen durch die Gassen und schützen Lagerhäuser und Wohnhäuser im Umkreis von 9 Feldern vor Dieben.',
+  },
   markt: {
     name: 'Markt', size: [2, 2], buildable: true,
     cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 8, housing: 2 }, influence: 20,
@@ -66,9 +73,10 @@ export const BUILDINGS = {
   },
 
   // Nur als Anfangsbestand, nicht baubar
-  turm: { name: 'Wehrturm', size: [1, 1], influence: 10 },
+  turm: { name: 'Wehrturm', size: [1, 1], influence: 10, guards: { radius: 6, watchmen: 1 } },
   kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40 },
-  schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50 },
+  schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50, guards: { radius: 10, watchmen: 2 } },
 };
 
-export const BUILD_ORDER = Object.keys(BUILDINGS).filter((id) => BUILDINGS[id].buildable);
+// Bauleiste: neue Gebäude hinten anhängen, damit die Tastenkürzel gleich bleiben
+export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache'];
