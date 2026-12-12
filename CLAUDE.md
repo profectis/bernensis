@@ -93,7 +93,8 @@ Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/bui
 - **Bevölkerung** wächst bei freiem Wohnraum, Brennholz und genug Nahrung im Jahresmittel; bei Hunger oder Kälte ziehen Leute weg.
 - **Einfluss:** Index aus Einwohnern, Gebäuden (besondere Bauten zählen mehr), vollendeten Jahren und Wintern ohne Not (`INFLUENCE` in `balance.js`). Grundlage, um in M5 Rechte anderer Orte zu erwerben.
 - **Währung (beschlossen für M5):** Berner Pfennig als Münze, gerechnet in Pfund und Schilling (1 Pfund = 20 Schilling = 240 Pfennig). Einnahmen entstehen erst mit dem Handel am Markt; Rechte kosten Pfund, Einfluss entscheidet, wer überhaupt verkauft.
-- **Stufen:** Dorf → Marktflecken → Stadt → Region.
+- **Stufen:** Dorf → Marktflecken → Stadt → Region. Bedingungen (Einwohner, Einfluss, Gebäudegruppen, eigene Orte) und Boni (Zuzug, Einfluss) in `STAGES` (`balance.js`), geprüft wöchentlich in `src/core/stages.js`; eine erreichte Stufe bleibt. Region braucht einen zweiten Ort (ab M5).
+- **Spielweise** (Startbildschirm): Gemütlich / Normal / Rau – Faktoren auf Verbrauch, Diebe und Unglücks-Ereignisse in `DIFFICULTY` (`balance.js`), zusätzlich zur Schwierigkeit des Startorts.
 - **Zeit:** 1 Tick = 1 Tag, 7 Tage = 1 Woche, 4 Wochen = 1 Monat; ein Jahr dauert bei 1× 12 Minuten; Geschwindigkeit Pause/1×/3×/8×. Spielbeginn im März. Alle Zahlen in `src/data/balance.js`, Gebäudewerte in `src/data/buildings.js`; die Rechnung in `src/core/economy.js`.
 - **Spielstand:** `localStorage` (Schlüssel `bernensis.spielstand`) mit Versionsnummer; ändert sich das Format, `SAVE_VERSION` erhöhen und eine Umwandlung in `MIGRATIONS` (`src/core/save.js`) ergänzen.
 
@@ -112,6 +113,11 @@ Friedlich und historisch passend – Bern hat sein Territorium weitgehend durch 
 
 Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ereignisse (Texte in `src/data/`).
 
+Umsetzung (seit M4):
+- **Startbildschirm** (`src/ui/screens.js`) über der Übersichtskarte: Ortswahl mit Schwierigkeit, Spielweise, Weiterspielen. Im Spiel öffnet „Neues Spiel" im Menü ihn wieder (mit „Zurück zum Spiel"). Testhilfe `?ort=thun` startet sofort ohne Einleitung.
+- **Story-Daten** in `src/data/story.js`: `INTROS` (Einleitungen), `START_INFO`, `STAGE_TEXTS`, `EVENTS`. Ein Ereignis hat Bedingungen (`when`: Monate, Jahr, Einwohner, freie Wohnplätze, Gebäude, Merker), Häufigkeit, Abklingzeit und Wahlmöglichkeiten mit Kosten und Folgen (Ressourcen fest oder anteilig, je Gebäude, Einwohner, Ansehen, Merker). Neue Ereignisse = neuer Eintrag, kein Code.
+- **Auslösung** in `src/story/events.js`: am Monatsanfang mit `STORY.monthlyChance` (`balance.js`), mit Mindestabstand; Unglücke gewichtet nach Spielweise. Dialoge pausieren das Spiel. Ansehen aus Ereignissen zählt zum Einfluss.
+
 ## Grafik & Stimmung
 
 Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter: Schnee, kühles Blau – die Häuser leuchten trotzdem warm.
@@ -129,7 +135,7 @@ Umsetzung (seit M3):
 | **M1** ✓ | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
 | **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
 | **M3** ✓ | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
-| **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
+| **M4** ✓ | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
 | **M5** | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
 
