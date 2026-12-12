@@ -9,13 +9,14 @@ import { TILE } from './render/sprites/terrain.js';
 import { Input } from './ui/input.js';
 import { Hud } from './ui/hud.js';
 import { BuildBar } from './ui/buildbar.js';
+import { Inspector } from './ui/inspect.js';
 import { createState } from './core/state.js';
 import { Clock, dateOf } from './core/time.js';
-import { townStats, weekTick, canAfford, pay } from './core/economy.js';
+import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
 import { saveGame, loadGame } from './core/save.js';
 import { PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
-import { BALANCE, RESOURCES } from './data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL } from './data/balance.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
 import { createTown, indexTown, addBuilding, removeBuilding } from './buildings/town.js';
 import { checkPlacement } from './buildings/placement.js';
@@ -57,6 +58,8 @@ const hud = new Hud({
   onNew: () => doNew(),
   resourceTooltip: (id) => resourceTooltip(id),
 });
+
+const inspector = new Inspector({ onClose: () => select(null) });
 
 const buildbar = new BuildBar({
   sprites: renderer.buildings,
@@ -103,6 +106,7 @@ function activate(map, mode) {
   hud.setView(map);
   buildbar.show(own);
   if (!own) setTool(null);
+  select(null);
   hover = null;
   hud.hideTooltip();
 }
@@ -151,6 +155,7 @@ async function enter(s) {
   }
   state = s;
   tool = null;
+  select(null);
   current = null;
   overviewCamera = null;
   resumeSpeed = state.speed || 1;
@@ -216,21 +221,24 @@ function updateHud() {
   const s = townStats(state);
   const res = state.resources;
   const low = new Set();
+  const full = new Set();
+  const fc = forecast(state);
   for (const r of RESOURCES) {
     const net = s.production[r] - s.consumption[r];
-    if (net < 0 && res[r] < -net * 8) low.add(r);
+    if (net < 0 && res[r] < -net * 4) low.add(r);
+    if (res[r] >= s.capacity) full.add(r);
   }
-  if (state.warnings.hunger) low.add('einwohner');
-  hud.setResources({
-    holz: fmt(Math.floor(res.holz)),
-    stein: fmt(Math.floor(res.stein)),
-    nahrung: fmt(Math.floor(res.nahrung)),
-    einwohner: `${fmt(state.population)} / ${fmt(s.housing)}`,
-  }, low);
-  const d = dateOf(state.week);
-  hud.setDate(`${TEXT.months[d.month]} ${d.year}`);
+  for (const r of ['nahrung', 'brennholz']) if (fc[r]) low.add(r);
+  if (state.warnings.hunger || state.warnings.cold) low.add('einwohner');
+  const values = Object.fromEntries(RESOURCES.map((r) => [r, fmt(Math.floor(res[r]))]));
+  values.einwohner = `${fmt(state.population)} / ${fmt(s.housing)}`;
+  values.einfluss = fmt(influence(state).total);
+  hud.setResources(values, low, full);
+  const d = dateOf(state.day);
+  hud.setDate(`${TEXT.date(d, TEXT.months[d.month])} · ${TEXT.seasons[d.season]}`);
   hud.setSpeed(state.speed);
   buildbar.update((t) => canAfford(state, BUILDINGS[t].cost));
+  updateInspector();
 }
 
 function resourceTooltip(id) {
@@ -241,20 +249,38 @@ function resourceTooltip(id) {
       { text: TEXT.housing(fmt(state.population), fmt(s.housing)) },
       { text: TEXT.workforce(fmt(s.workforce), fmt(s.jobs)) },
       { text: TEXT.employment(Math.round(s.employment * 100)), cls: s.employment < 1 ? 'bad' : null },
-      ...(s.production.nahrung < s.consumption.nahrung && state.population < s.housing
+      ...(s.yearlyFood < s.consumption.nahrung * BALANCE.growthFoodMargin && state.population < s.housing
         ? [{ text: TEXT.noGrowthFood, cls: 'bad' }] : []),
       { text: TEXT.popHint, cls: 'hint' },
     ];
   }
+  if (id === 'einfluss') {
+    const inf = influence(state);
+    return [
+      { text: `${TEXT.resources.einfluss}: ${fmt(inf.total)}`, cls: 'head' },
+      ...Object.entries(inf.parts).map(([k, n]) => ({ text: TEXT.influencePart(TEXT.influenceParts[k], fmt(n)) })),
+      { text: TEXT.influenceHint, cls: 'hint' },
+    ];
+  }
   const net = s.production[id] - s.consumption[id];
+  const have = state.resources[id];
   const lines = [
-    { text: `${TEXT.resources[id]}: ${fmt(Math.floor(state.resources[id]))}`, cls: 'head' },
+    { text: `${TEXT.resources[id]}: ${fmt(Math.floor(have))}`, cls: 'head' },
+    { text: TEXT.stock(fmt(Math.floor(have)), fmt(s.capacity)), cls: have >= s.capacity ? 'bad' : null },
     { text: TEXT.production(fmt(s.production[id], 1)) },
   ];
   if (s.consumption[id]) lines.push({ text: TEXT.consumption(fmt(s.consumption[id], 1)) });
   lines.push({ text: TEXT.balance(`${net >= 0 ? '+' : '−'}${fmt(Math.abs(net), 1)}`), cls: net < 0 ? 'bad' : 'good' });
+  if (have >= s.capacity && net > 0) lines.push({ text: TEXT.storageFullLine, cls: 'bad' });
+  if (id === 'nahrung' || id === 'brennholz') {
+    const until = forecast(state)[id];
+    lines.push(until
+      ? { text: TEXT.lastsUntil(TEXT.months[until.month], until.year), cls: 'bad' }
+      : { text: TEXT.lastsYear, cls: 'good' });
+  }
   if (id === 'nahrung') lines.push({ text: TEXT.foodHint(fmt(BALANCE.foodPerPerson, 1)), cls: 'hint' });
-  if (id === 'holz') lines.push({ text: TEXT.woodHint(fmt(BALANCE.woodPerPerson, 2)), cls: 'hint' });
+  if (id === 'brennholz') lines.push({ text: TEXT.heatingHint(fmt(BALANCE.heatingWood + BALANCE.cookingWood, 2)), cls: 'hint' });
+  if (id === 'holz') lines.push({ text: TEXT.buildHint, cls: 'hint' });
   return lines;
 }
 
@@ -276,20 +302,91 @@ function describeTool(t) {
   return lines;
 }
 
+/** Kennzahlen eines Gebäudetyps – mit b (und stats) für ein bestimmtes Gebäude. */
 function buildingFacts(def, b = null, stats = null) {
   const lines = [];
   if (def.housing) {
     lines.push({ text: TEXT.housingInfo(def.housing + (b?.served ?? 0)) });
     if (b?.served) lines.push({ text: TEXT.servedInfo(b.served), cls: 'good' });
   }
+  if (def.storage) lines.push({ text: TEXT.storageInfo(def.storage) });
   if (def.workers) lines.push({ text: TEXT.workers(def.workers) });
   if (def.produces) {
     const factor = b ? (b.eff ?? 1) * (stats?.employment ?? 1) : 1;
-    const parts = Object.entries(def.produces)
-      .map(([r, n]) => TEXT.amount(fmt(n * factor, 1), TEXT.resources[r])).join(', ');
+    const out = {};
+    for (const [r, n] of Object.entries(def.produces)) {
+      if (def.firewood) {
+        const fw = b ? firewoodShare(b) : def.firewood.default;
+        if (fw < 1) out.holz = n * factor * (1 - fw);
+        if (fw > 0) out.brennholz = n * factor * fw;
+      } else {
+        out[r] = n * factor;
+      }
+    }
+    const parts = Object.entries(out).map(([r, n]) => TEXT.amount(fmt(n, 1), TEXT.resources[r])).join(', ');
     lines.push({ text: TEXT.producesPerWeek(parts) });
+    if (def.season) {
+      const d = dateOf(state.day);
+      const f = SEASONAL[def.season][d.month];
+      lines.push({ text: TEXT.seasonFactor(TEXT.seasons[d.season], Math.round(f * 100)), cls: f < 0.5 ? 'bad' : null });
+    }
   }
   return lines;
+}
+
+// ---------------------------------------------------------------------------
+// Gebäude-Info
+
+let selected = null; // angeklicktes Gebäude im eigenen Ort
+
+function select(b) {
+  selected = b;
+  renderer.selected = b;
+  if (!b) inspector.hide();
+  updateInspector();
+}
+
+function updateInspector() {
+  if (!selected || !current?.own || !state.town.buildings.includes(selected)) {
+    if (selected) select(null);
+    return;
+  }
+  const b = selected;
+  const def = BUILDINGS[b.type];
+  const lines = [];
+  if (b.fields) lines.push({ text: TEXT.fields(b.fields.length, def.needs.fields) });
+  if (b.eff !== undefined) lines.push({ text: TEXT.efficiency(Math.round(b.eff * 100)), cls: b.eff < 1 ? 'bad' : 'good' });
+  lines.push(...buildingFacts(def, b, townStats(state)));
+  if (def.info && !b.name) lines.push({ text: def.info, cls: 'hint' });
+  const content = {
+    id: `${b.type}@${b.x},${b.y}`,
+    title: b.name ?? def.name,
+    subtitle: b.name ? def.name : null,
+    lines,
+  };
+  if (def.firewood) {
+    content.choice = {
+      label: TEXT.firewoodLabel,
+      options: def.firewood.modes.map((m, k) => ({
+        text: TEXT.firewoodModes[k],
+        active: firewoodShare(b) === m,
+        onClick: () => {
+          b.firewood = m;
+          updateHud();
+        },
+      })),
+    };
+  }
+  if (def.buildable) {
+    content.action = {
+      text: TEXT.demolishButton,
+      onClick: () => {
+        demolish(b);
+        select(null);
+      },
+    };
+  }
+  inspector.show(content);
 }
 
 // ---------------------------------------------------------------------------
@@ -322,20 +419,32 @@ function computePreview(tx, ty) {
   return { ...p, type: tool, ok: p.ok && !poor, placeable: p.ok, poor, areaKind, variant: tool === 'haus' ? 1 : 0 };
 }
 
+function demolish(b) {
+  const def = BUILDINGS[b.type];
+  if (!def.buildable) {
+    hud.toast(TEXT.cannotDemolish, 'bad');
+    return;
+  }
+  townIdx = removeBuilding(current.map, state.town, b);
+  pay(state, def.cost, -BALANCE.demolishRefund);
+  hud.toast(TEXT.demolished(def.name));
+  afterTownChange();
+}
+
+function afterTownChange() {
+  current.settlement = townView();
+  renderer.setSettlement(current.settlement);
+  updateHud();
+  if (hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+}
+
 function applyTool() {
   const p = hover?.preview;
   if (!p) return;
   const map = current.map;
   if (p.demolish) {
-    const b = p.demolish;
-    const def = BUILDINGS[b.type];
-    if (!def.buildable) {
-      hud.toast(TEXT.cannotDemolish, 'bad');
-      return;
-    }
-    townIdx = removeBuilding(map, state.town, b);
-    pay(state, def.cost, -BALANCE.demolishRefund);
-    hud.toast(TEXT.demolished(def.name));
+    demolish(p.demolish);
+    return;
   } else {
     if (!p.ok) {
       hud.toast(p.placeable ? TEXT.tooPoor(TEXT.resources[p.poor]) : TEXT.reasons[p.reason], 'bad');
@@ -344,10 +453,7 @@ function applyTool() {
     pay(state, BUILDINGS[p.type].cost);
     townIdx = addBuilding(map, state.town, p.type, p.rect.x, p.rect.y).idx;
   }
-  current.settlement = townView();
-  renderer.setSettlement(current.settlement);
-  updateHud();
-  updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+  afterTownChange();
 }
 
 // ---------------------------------------------------------------------------
@@ -477,6 +583,7 @@ function onAction(action) {
       break;
     case 'back':
       if (tool) setTool(null);
+      else if (selected) select(null);
       else showOverview();
       break;
     case 'center':
@@ -514,12 +621,15 @@ const input = new Input(canvas, {
     updateHover(sx, sy);
     if (current?.own && tool) {
       applyTool();
+    } else if (current?.own) {
+      select(objectAt(current.settlement, current.map, ...(hover?.tile ?? [-1, -1])));
     } else if (current?.mode === 'overview' && hover?.place && PLACES_BY_ID[hover.place.id]?.playable) {
       openPlace(hover.place.id);
     }
   },
   onRightClick: () => {
     if (tool) setTool(null);
+    else if (selected) select(null);
     else if (current?.mode === 'local') showOverview();
   },
   onAction,
@@ -548,9 +658,10 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 
+const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull']);
 function onEvent(ev) {
-  if (ev.id === 'newYear') hud.toast(TEXT.events.newYear(dateOf(state.week).year), 'good');
-  else hud.toast(TEXT.events[ev.id], ev.id === 'full' ? null : 'bad');
+  const text = ev.id === 'newYear' ? TEXT.events.newYear(ev.year) : TEXT.events[ev.id];
+  hud.toast(text, BAD_EVENTS.has(ev.id) ? 'bad' : ev.id === 'goodWinter' ? 'good' : null);
 }
 
 let last = performance.now();
@@ -558,7 +669,7 @@ function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   const ticks = clock.update(dt, state.speed);
-  for (let k = 0; k < ticks; k++) for (const ev of weekTick(state)) onEvent(ev);
+  for (let k = 0; k < ticks; k++) for (const ev of dayTick(state)) onEvent(ev);
   if (ticks) updateHud();
   if ((input.update(dt) || ticks) && hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
   saveTimer += dt;

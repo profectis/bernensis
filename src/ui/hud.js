@@ -42,7 +42,7 @@ export class Hud {
     // Ressourcen
     const icons = iconUrls();
     this.res = {};
-    for (const id of ['holz', 'stein', 'nahrung', 'einwohner']) {
+    for (const id of ['holz', 'brennholz', 'stein', 'nahrung', 'einwohner', 'einfluss']) {
       const el = document.createElement('span');
       el.className = 'res';
       const img = document.createElement('img');
@@ -99,11 +99,12 @@ export class Hud {
     el.addEventListener('mouseleave', () => this.hideTooltip());
   }
 
-  /** values: { holz, stein, nahrung, einwohner } als Text; low: Set der knappen Ressourcen. */
-  setResources(values, low) {
+  /** values: Ressource → Text; low: Set der knappen, full: Set der vollen Ressourcen. */
+  setResources(values, low, full = new Set()) {
     for (const [id, { el, val }] of Object.entries(this.res)) {
       val.textContent = values[id];
       el.classList.toggle('low', low.has(id));
+      el.classList.toggle('full', full.has(id));
     }
   }
 
