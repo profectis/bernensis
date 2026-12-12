@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bernensis – Spielanleitung</title>
+<style>
+  :root { --ink: #1e1712; --wood-dark: #3a2a21; --wood: #5a3e2a; --parchment: #e8d19f; --straw: #cca563; --gold: #e2b43b; }
+  body { margin: 0; background: var(--wood-dark); color: var(--parchment); font: 16px/1.55 "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { color: var(--gold); letter-spacing: 0.06em; margin: 0; font-size: 34px; }
+  h2 { color: var(--gold); margin: 34px 0 8px; font-size: 22px; border-bottom: 2px solid var(--wood); padding-bottom: 4px; }
+  h3 { color: var(--straw); margin: 20px 0 4px; font-size: 17px; }
+  .sub { color: var(--straw); font-style: italic; margin: 4px 0 0; }
+  .version { font-size: 13px; opacity: 0.7; margin-top: 6px; }
+  a { color: var(--gold); }
+  .play { display: inline-block; margin-top: 18px; padding: 8px 18px; background: var(--wood); color: var(--gold); text-decoration: none; border: 2px solid var(--gold); font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  td, th { text-align: left; padding: 5px 10px 5px 0; vertical-align: top; border-bottom: 1px solid var(--wood); }
+  th { color: var(--straw); font-weight: normal; font-style: italic; }
+  td:first-child { white-space: nowrap; color: var(--straw); }
+  .box { background: var(--wood); padding: 10px 16px; margin: 14px 0; border-left: 4px solid var(--gold); }
+  ol li, ul li { margin: 4px 0; }
+  kbd { background: var(--ink); border: 1px solid var(--straw); padding: 0 5px; font-family: inherit; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Bernensis</h1>
+  <p class="sub">Ein gemütliches Aufbauspiel im alten Kanton Bern, anno 1300 – Spielanleitung für Testerinnen und Tester</p>
+  <p class="version" id="version"></p>
+  <a class="play" href="./">▶ Spiel starten</a>
+
+  <div class="box">
+    <strong>Kurz gesagt:</strong> Du führst einen Ort – Bern, Thun oder Reutigen – durch die Jahre: Häuser bauen,
+    Nahrung und Holz sammeln, gut durch den Winter kommen. Mit wachsendem Einfluss und Münzen schliesst du Bündnisse
+    mit den Nachbarorten und kaufst ihnen ihre Herrschaftsrechte ab, bis der ganze Kanton dir gehört. Keine Kriege,
+    keine Eile.
+  </div>
+
+  <h2>Bevor du loslegst</h2>
+  <ul>
+    <li>Gespielt wird im <strong>Browser am Computer</strong> (Chrome, Edge oder Firefox) mit Maus. Handy und Tablet gehen (noch) nicht.</li>
+    <li>Der Spielstand wird <strong>in deinem Browser</strong> gespeichert – automatisch jede Minute und beim Schliessen. Im privaten Fenster oder nach dem Löschen der Browserdaten ist er weg.</li>
+    <li>Beim ersten Spiel führt dich ein <strong>kurzer Rundgang</strong> durch die Oberfläche. Du kannst ihn jederzeit über die Hilfe (<kbd>H</kbd>) wiederholen.</li>
+    <li>Das ist eine <strong>Testversion</strong>: Die Karte ist noch ein vereinfachter Platzhalter, Zahlen und Texte können sich ändern.</li>
+  </ul>
+
+  <h2>Der Start</h2>
+  <p>Auf dem Startbildschirm wählst du deinen Ort und die Spielweise:</p>
+  <table>
+    <tr><td>Bern – leicht</td><td>Stadt mit Markt und viel Ackerland, grosser Anfangsbestand. Die Bürger sind anspruchsvoll.</td></tr>
+    <tr><td>Thun – mittel</td><td>Burgstädtchen am Ausfluss der Aare: Fischerei, Handel, weniger Ackerland.</td></tr>
+    <tr><td>Reutigen – schwer</td><td>Kleines Dorf am Fuss der Stockhornkette: viel Holz und Stein, wenig Acker, harte Winter.</td></tr>
+  </table>
+  <p><strong>Spielweise:</strong> <em>Gemütlich</em> (weniger Verbrauch, Diebe und Unglücke), <em>Normal</em> oder <em>Rau</em>.
+    Für den ersten Versuch empfiehlt sich Bern oder Thun auf Gemütlich bzw. Normal.</p>
+
+  <h2>Die Oberfläche</h2>
+  <table>
+    <tr><td>Oben links</td><td>Vorräte (Bauholz, Brennholz, Stein, Nahrung), Einwohner / Wohnraum, Einfluss und Münzen. Mit der Maus darüberfahren zeigt Ertrag, Verbrauch und wie lange es reicht. Daneben Siedlungsstufe und Datum.</td></tr>
+    <tr><td>Oben rechts</td><td>Pause und Geschwindigkeit (1×, 3×, 8×), Übersicht, Menü (Speichern, Laden, Neues Spiel) und Hilfe.</td></tr>
+    <tr><td>Unten</td><td>Baumenü mit allen Gebäuden.</td></tr>
+    <tr><td>Unten links</td><td>Minikarte.</td></tr>
+  </table>
+
+  <h3>Maus und Tasten</h3>
+  <table>
+    <tr><td>Ziehen (linke oder mittlere Taste)</td><td>Karte verschieben (auch <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Pfeile)</td></tr>
+    <tr><td>Mausrad, <kbd>+</kbd> <kbd>−</kbd></td><td>Zoomen</td></tr>
+    <tr><td><kbd>1</kbd> – <kbd>9</kbd></td><td>Gebäude wählen, dann Linksklick zum Bauen</td></tr>
+    <tr><td><kbd>X</kbd></td><td>Abreissen (halbe Kosten zurück)</td></tr>
+    <tr><td>Rechtsklick, <kbd>Esc</kbd></td><td>Abbrechen bzw. zurück zur Übersicht</td></tr>
+    <tr><td><kbd>Leertaste</kbd></td><td>Pause</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>S</kbd></td><td>Speichern</td></tr>
+    <tr><td><kbd>H</kbd> · <kbd>M</kbd> · <kbd>Pos1</kbd></td><td>Hilfe · Minikarte · auf den Ort zentrieren</td></tr>
+  </table>
+
+  <h2>Gebäude</h2>
+  <p>Beim Platzieren zeigt die Vorschau grün (geht) oder rot – der Tooltip sagt dann, was fehlt. Wege zum nächsten Weg entstehen von selbst.</p>
+  <table>
+    <tr><td>Wohnhaus</td><td>Wohnraum für 5 Einwohner.</td></tr>
+    <tr><td>Hof</td><td>Legt Äcker an und erntet vor allem im Spätsommer, im Winter nichts. Braucht offene Wiese.</td></tr>
+    <tr><td>Fischerhütte</td><td>Weniger Nahrung als ein Hof, dafür das ganze Jahr. Muss am Wasser stehen.</td></tr>
+    <tr><td>Holzfäller</td><td>Braucht Wald. Per Klick aufs Gebäude stellst du ein, wie viel Bau- bzw. Brennholz er schlägt.</td></tr>
+    <tr><td>Steinbruch</td><td>Braucht Fels, einen Hang oder ein Flussufer in der Nähe.</td></tr>
+    <tr><td>Lagerhaus</td><td>Mehr Lagerplatz. Was nicht ins Lager passt, verdirbt.</td></tr>
+    <tr><td>Markt</td><td>Verkauft Überschuss gegen Münzen und erhebt Zoll; Häuser in der Nähe fassen mehr Leute. Muss an einem Weg liegen.</td></tr>
+    <tr><td>Kapelle</td><td>Mehr Zuzug und Einfluss.</td></tr>
+    <tr><td>Wachthaus</td><td>Nachtwächter schützen Vorräte in der Nähe vor Dieben.</td></tr>
+  </table>
+
+  <h2>Durchs Jahr</h2>
+  <ul>
+    <li>Ein Jahr dauert bei 1× etwa zwölf Minuten. Das Spiel beginnt im März.</li>
+    <li><strong>Sommer:</strong> Die Höfe ernten – lege Vorräte an. <strong>Winter:</strong> Kein Ertrag auf den Feldern, viel Brennholz zum Heizen. Fischer fangen weiter.</li>
+    <li>Leute ziehen zu, wenn es freien Wohnraum, Brennholz und übers Jahr genug Nahrung gibt. Bei Hunger oder Kälte ziehen sie weg.</li>
+    <li>Ab und zu passiert etwas – Händler, Pilger, Wölfe, Hagel … Du entscheidest, wie du reagierst.</li>
+  </ul>
+
+  <h2>Das Ziel</h2>
+  <ol>
+    <li><strong>Wachsen:</strong> vom Dorf zum Marktflecken, zur Stadt und zur Region. Was für die nächste Stufe fehlt, zeigt der Tooltip über der Stufe.</li>
+    <li><strong>Münzen verdienen:</strong> Baue einen Markt. Er verkauft, was über die Hälfte deines Lagers hinausgeht, und erhebt Zoll.</li>
+    <li><strong>Burgrecht schliessen:</strong> Klicke in der Übersicht auf einen anderen Ort. Mit genug Einfluss und einem Geschenk wird er dein Verbündeter (blau).</li>
+    <li><strong>Rechte erwerben:</strong> Twing und Bann, Zehnt, Markt- und Zollrecht, Burg … Du kannst sie kaufen oder als Pfand nehmen (günstiger, aber auf Zeit – löst der Herr das Pfand nicht aus, gehört das Recht dir).</li>
+    <li><strong>Übernehmen:</strong> Gehören dir alle Rechte, ist der Ort deiner (golden). Bern, Thun und Reutigen kannst du dann auch bebauen.</li>
+    <li><strong>Gewinnen:</strong> wenn dir alle Orte im Kanton gehören. Danach kannst du weiterspielen.</li>
+  </ol>
+
+  <h3>Tipps für den Anfang</h3>
+  <ul>
+    <li>Zuerst Nahrung und Holz sichern: ein, zwei Höfe oder Fischer und ein Holzfäller mehr.</li>
+    <li>Rechtzeitig vor dem Winter auf mehr Brennholz umstellen (Klick auf den Holzfäller).</li>
+    <li>Ein Lagerhaus, bevor die Vorräte voll sind – sonst verdirbt der Überschuss.</li>
+    <li>Ein Wachthaus, sobald der Ort grösser wird: Diebe kommen öfter, je mehr Leute da sind.</li>
+  </ul>
+
+  <h2>Rückmeldungen</h2>
+  <p>Am meisten hilft: <strong>Was</strong> ist passiert, <strong>wo</strong> (Ort, Spieljahr) und ein <strong>Screenshot</strong>. Die Version steht oben auf dieser Seite und im Menü des Spiels.
+    Falls etwas hängt oder leer bleibt: <kbd>F12</kbd> drücken, auf „Konsole" wechseln und die roten Zeilen mitschicken.</p>
+  <p>Was mich besonders interessiert: Ist klar, was zu tun ist? Wird es irgendwo langweilig oder zu schwer? Wie lange hast du gespielt?</p>
+
+  <p class="version">Kartengrundlage: vereinfachte Platzhalterkarte. © swisstopo, sobald echte Daten verwendet werden.</p>
+</main>
+<script type="module">
+  import { VERSION } from './src/data/version.js';
+  document.getElementById('version').textContent = `Version ${VERSION.number} vom ${VERSION.date.split('-').reverse().join('.')} · ${VERSION.note}`;
+</script>
+</body>
+</html>

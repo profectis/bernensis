@@ -150,5 +150,6 @@ Umsetzung (seit M3):
 ## Arbeitsweise
 
 - Kleine, sinnvolle Commits mit aussagekräftigen Messages; nach jedem Meilenstein pushen.
+- Version in `src/data/version.js` (`0.<Meilenstein>.<Nachbesserung>`) bei jeder Ausgabe an Testerinnen und Tester erhöhen; Spielanleitung `anleitung.html` und Rundgang `src/data/tutorial.js` bei Änderungen an Bedienung oder Spielziel nachführen.
 - Nach jedem Meilenstein kurz im Browser testen und beschreiben, wie man lokal startet.
 - Rohe swisstopo-Daten niemals committen, nur die umgewandelten Karten.

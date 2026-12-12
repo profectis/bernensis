@@ -64,7 +64,7 @@ export const BUILDINGS = {
     name: 'Markt', size: [2, 2], buildable: true,
     cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 8, housing: 2 }, influence: 20,
     needs: { path: true },
-    info: 'Häuser im Umkreis von 8 Feldern fassen 2 Einwohner mehr. Muss an einem Weg liegen.',
+    info: 'Verkauft Überschuss gegen Münzen und erhebt Marktzoll. Häuser im Umkreis von 8 Feldern fassen 2 Einwohner mehr. Muss an einem Weg liegen.',
   },
   kapelle: {
     name: 'Kapelle', size: [2, 1], buildable: true,

@@ -67,4 +67,14 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Rechte, ist der Ort deiner: Sein Gebiet färbt sich golden, Bern, Thun und Reutigen werden bebaubar.
   Gehört dir der ganze Kanton, hast du gewonnen – und spielst weiter, so lange du willst.
 
+Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
+Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
+Version steht in `src/data/version.js` und wird auf dem Startbildschirm, im Menü und in der Hilfe angezeigt.
+
+## Online stellen (GitHub Pages)
+
+Das Spiel ist rein statisch. Auf GitHub unter **Settings → Pages** „Deploy from a branch", Branch `main`,
+Ordner `/ (root)` wählen – danach läuft es unter `https://<konto>.github.io/bernensis/`, jeder Push auf
+`main` ist nach ein, zwei Minuten online. Vor dem Weitergeben die Version in `src/data/version.js` erhöhen.
+
 Planung und Eckdaten: [CLAUDE.md](CLAUDE.md). Kartendaten erzeugen: [tools/README.md](tools/README.md).
