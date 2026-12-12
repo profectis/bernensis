@@ -1,0 +1,52 @@
+// Orte auf der Kantonskarte.
+// lv95: Schweizer Landeskoordinaten [E, N] in Metern (Näherung).
+// weight: relative Grösse des Gemeindegebiets in der Platzhalterkarte.
+// icon: Symbol auf der Übersichtskarte (src/render/sprites/places.js).
+// Neue Orte = neuer Eintrag hier; Story-Texte folgen in M4 in eigenen Daten-Dateien.
+
+export const PLACES = [
+  {
+    id: 'bern', name: 'Bern', kind: 'stadt', icon: 'bern',
+    lv95: [2600700, 1199650], weight: 1.5,
+    playable: true, difficulty: 'leicht',
+  },
+  {
+    id: 'thun', name: 'Thun', kind: 'burg', icon: 'thun',
+    lv95: [2614550, 1178750], weight: 1.35,
+    playable: true, difficulty: 'mittel',
+  },
+  {
+    id: 'reutigen', name: 'Reutigen', kind: 'dorf', icon: 'reutigen',
+    lv95: [2613500, 1170300], weight: 1.0,
+    playable: true, difficulty: 'schwer',
+    localCenter: [2613600, 1170000],
+  },
+
+  // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.
+  { id: 'koeniz', name: 'Köniz', kind: 'dorf', icon: 'weiler', lv95: [2598100, 1197000] },
+  { id: 'muri', name: 'Muri', kind: 'dorf', icon: 'weiler', lv95: [2603800, 1197700] },
+  { id: 'bolligen', name: 'Bolligen', kind: 'dorf', icon: 'weiler', lv95: [2604500, 1202700] },
+  { id: 'bremgarten', name: 'Bremgarten', kind: 'dorf', icon: 'weiler', lv95: [2598800, 1203500] },
+  { id: 'worb', name: 'Worb', kind: 'dorf', icon: 'weiler', lv95: [2609400, 1197700] },
+  { id: 'belp', name: 'Belp', kind: 'dorf', icon: 'weiler', lv95: [2604600, 1193300] },
+  { id: 'muensingen', name: 'Münsingen', kind: 'dorf', icon: 'weiler', lv95: [2609300, 1191500] },
+  { id: 'konolfingen', name: 'Konolfingen', kind: 'dorf', icon: 'weiler', lv95: [2613200, 1192300] },
+  { id: 'wichtrach', name: 'Wichtrach', kind: 'dorf', icon: 'weiler', lv95: [2610500, 1188800] },
+  { id: 'gerzensee', name: 'Gerzensee', kind: 'dorf', icon: 'weiler', lv95: [2608200, 1187700] },
+  { id: 'oberdiessbach', name: 'Oberdiessbach', kind: 'dorf', icon: 'weiler', lv95: [2612900, 1187900] },
+  { id: 'kiesen', name: 'Kiesen', kind: 'dorf', icon: 'weiler', lv95: [2611000, 1185300] },
+  { id: 'riggisberg', name: 'Riggisberg', kind: 'dorf', icon: 'weiler', lv95: [2602500, 1184300] },
+  { id: 'schwarzenburg', name: 'Schwarzenburg', kind: 'dorf', icon: 'weiler', lv95: [2592400, 1185200] },
+  { id: 'wattenwil', name: 'Wattenwil', kind: 'dorf', icon: 'weiler', lv95: [2604700, 1179800] },
+  { id: 'blumenstein', name: 'Blumenstein', kind: 'dorf', icon: 'weiler', lv95: [2605600, 1177200] },
+  { id: 'uetendorf', name: 'Uetendorf', kind: 'dorf', icon: 'weiler', lv95: [2609600, 1180700] },
+  { id: 'thierachern', name: 'Thierachern', kind: 'dorf', icon: 'weiler', lv95: [2609500, 1178100] },
+  { id: 'amsoldingen', name: 'Amsoldingen', kind: 'dorf', icon: 'weiler', lv95: [2609900, 1175300] },
+  { id: 'steffisburg', name: 'Steffisburg', kind: 'dorf', icon: 'weiler', lv95: [2614300, 1181200] },
+  { id: 'hilterfingen', name: 'Hilterfingen', kind: 'dorf', icon: 'weiler', lv95: [2616800, 1176300] },
+  { id: 'sigriswil', name: 'Sigriswil', kind: 'dorf', icon: 'weiler', lv95: [2620400, 1174600] },
+  { id: 'spiez', name: 'Spiez', kind: 'dorf', icon: 'weiler', lv95: [2617700, 1170500] },
+  { id: 'wimmis', name: 'Wimmis', kind: 'dorf', icon: 'weiler', lv95: [2614900, 1168300] },
+];
+
+export const PLACES_BY_ID = Object.fromEntries(PLACES.map((p) => [p.id, p]));
