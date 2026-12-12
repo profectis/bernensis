@@ -203,6 +203,9 @@ export const GEO = {
     [2597600, 1197900, 700, 500],   // Könizbergwald
     [2604500, 1205000, 1500, 1000], // Grauholz
     [2601500, 1189500, 1800, 900],  // Längenberg
+    [2601300, 1198500, 450, 350],   // Dählhölzli
+    [2602500, 1199900, 450, 450],   // Schosshaldenwald
+    [2615800, 1179500, 600, 450],   // Grüsisberg
   ],
 
   // Beschriftungen auf der Karte.

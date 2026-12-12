@@ -204,7 +204,7 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
     }
     for (const s of sites) {
       // Rodungen um die Siedlungen – grössere Orte haben mehr Ackerland
-      const radius = 900 * s.w * s.w;
+      const radius = 400 + 250 * s.w;
       const d = Math.hypot(e - s.e, n - s.n);
       if (d < radius) f -= 0.8 * (1 - d / radius);
     }
