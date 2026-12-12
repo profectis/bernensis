@@ -169,41 +169,45 @@ export function buildingAt(map, town, idx, x, y) {
  * eigenes Land; Flüsse werden auf Brücken gequert) und als Weg anlegen. Die Südseite wird
  * bevorzugt (Eingang).
  */
-function connectToPaths(map, town, idx, b, maxLen = 40) {
+function connectToPaths(map, town, idx, b, maxCost = 60) {
   const W = map.width;
+  const N = W * map.height;
   const border = tilesAround(map, b, 1).filter(({ d }) => d <= 1).map(({ i }) => i);
   border.sort((p, q) => Math.floor(q / W) - Math.floor(p / W)); // Süden zuerst
   if (border.some((i) => idx.path[i])) return;
 
-  const prev = new Int32Array(map.width * map.height).fill(-2);
-  const dist = new Map();
-  const queue = [];
+  // Dijkstra mit Eimern: Land kostet 1, Wasser 5 – Brücken bleiben kurz und gerade
+  const step = (i) => (map.terrainAt(i % W, Math.floor(i / W)).water ? 5 : 1);
   const walkable = (i) => passable(map, idx, i % W, Math.floor(i / W)) && idx.occupied[i] < 0;
+  const prev = new Int32Array(N).fill(-2);
+  const cost = new Float64Array(N).fill(Infinity);
+  const buckets = [[]];
   for (const i of border) {
     if (!walkable(i)) continue;
     prev[i] = -1;
-    dist.set(i, 0);
-    queue.push(i);
+    cost[i] = step(i) - 1;
+    (buckets[cost[i]] ??= []).push(i);
   }
-  for (let q = 0; q < queue.length; q++) {
-    const i = queue[q];
-    const d = dist.get(i);
-    if (d >= maxLen) continue;
-    const x = i % W;
-    const y = Math.floor(i / W);
-    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
-      if (!map.inBounds(x + dx, y + dy)) continue;
-      const j = map.index(x + dx, y + dy);
-      if (prev[j] !== -2) continue;
-      if (idx.path[j]) {
-        // Ziel erreicht: Weg zurückverfolgen
-        for (let k = i; k !== -1; k = prev[k]) town.paths.push(k);
-        return;
+  for (let c = 0; c < buckets.length && c <= maxCost; c++) {
+    for (const i of buckets[c] ?? []) {
+      if (cost[i] !== c) continue; // veralteter Eintrag
+      const x = i % W;
+      const y = Math.floor(i / W);
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        if (!map.inBounds(x + dx, y + dy)) continue;
+        const j = map.index(x + dx, y + dy);
+        if (idx.path[j]) {
+          // Ziel erreicht: Weg zurückverfolgen
+          for (let k = i; k !== -1; k = prev[k]) town.paths.push(k);
+          return;
+        }
+        if (!walkable(j)) continue;
+        const nc = c + step(j);
+        if (nc >= cost[j]) continue;
+        cost[j] = nc;
+        prev[j] = i;
+        (buckets[nc] ??= []).push(j);
       }
-      if (!walkable(j)) continue;
-      prev[j] = i;
-      dist.set(j, d + 1);
-      queue.push(j);
     }
   }
 }
