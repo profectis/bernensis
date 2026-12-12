@@ -30,9 +30,10 @@ export function layoutSettlement(map, place) {
     return true;
   };
 
-  // Hausvarianten (src/render/sprites/buildings.js): 0–3 Stroh/Schindeln, 4–5 Ziegel,
-  // 6–8 Reihenhäuser. Ziegeldächer gab es um 1300 fast nur in Städten.
-  const houseVariants = { dorf: [0, 1, 2, 3], burg: [0, 1, 2, 3, 4, 5], stadt: [6, 7, 8] }[spec.layout] ?? [0, 1, 2, 3];
+  // Hausvarianten (src/render/sprites/buildings.js): 0/2 Hütte, 1/3 Haus, 4/5 Bürgerhaus,
+  // 6–9 Reihenhäuser. Fremde Orte zeigen eine Mischung; eigene Häuser richten sich nach ihrer
+  // Wohnstufe (src/core/housing.js). Ziegeldächer gab es um 1300 fast nur in Städten.
+  const houseVariants = { dorf: [0, 1, 2, 3], burg: [0, 1, 2, 3, 1, 4], stadt: [6, 7, 8] }[spec.layout] ?? [0, 1, 2, 3];
   const build = (type, x, y) => {
     const [w, h] = BUILDINGS[type].size;
     const variant = houseVariants[Math.floor(hash2(x, y, 71) * houseVariants.length)];

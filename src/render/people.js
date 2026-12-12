@@ -3,6 +3,7 @@
 // am Abend wieder heim; tagsüber sind Leute zum Markt, zur Kirche oder zu Nachbarn unterwegs.
 // Nachts gehen die Nachtwächter der Wachen (guards in buildings.js) mit Laternen durch die Gassen.
 // Wie viele unterwegs sind, hängt von Einwohnern, besetzten Arbeitsplätzen und Jahreszeit ab.
+// Fischer am See rudern morgens mit dem Boot einige Felder hinaus und abends zurück an den Steg.
 
 import { BUILDINGS } from '../data/buildings.js';
 import { SEASONAL } from '../data/balance.js';
@@ -10,6 +11,7 @@ import { findPath } from '../map/pathfind.js';
 import { hash2 } from '../map/noise.js';
 import { PeopleSprites, OUTFITS } from './sprites/people.js';
 import { TILE } from './sprites/terrain.js';
+import { hex } from './palette.js';
 
 const SPEED = 11; // Welt-Pixel pro Sekunde
 const GUARD_SPEED = 7;
@@ -17,6 +19,8 @@ const MAX_PEOPLE = 70;
 const ROUTES_PER_FRAME = 3;
 const ROLE_OF = { hof: 'bauer', holzfaeller: 'holz', fischer: 'fischer', steinbruch: 'stein', markt: 'markt' };
 const WORKS = new Set(['bauer', 'holz', 'fischer', 'stein']); // Arme hoch beim Arbeiten
+const BOAT_TRIP = 0.05; // Anteil des Tageslaufs für die Fahrt hinaus bzw. zurück
+const BOAT_REACH = 7; // so viele Felder rudert ein Boot höchstens hinaus
 
 export class People {
   constructor() {
@@ -36,7 +40,130 @@ export class People {
     this.routes = new Map();
     this.spots = new Map();
     this.rosterKey = null;
+    this.boatList = null;
     for (const a of this.agents.values()) a.route = null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Ruderboote der Fischer (nur am See)
+
+  /** Je Fischerhütte am See ein Boot: Steg (See-Feld am Ufer) und Fangplatz draussen. */
+  boats() {
+    if (this.boatList) return this.boatList;
+    const m = this.map;
+    const lake = (x, y) => m.inBounds(x, y) && m.terrainAt(x, y).id === 'see';
+    const list = [];
+    for (const b of this.settlement.objects) {
+      if (b.type !== 'fischer') continue;
+      let dock = null;
+      let best = Infinity;
+      for (let y = b.y - 2; y < b.y + b.h + 2; y++) {
+        for (let x = b.x - 2; x < b.x + b.w + 2; x++) {
+          const d = Math.hypot(x - b.x, y - b.y);
+          if (lake(x, y) && d < best) {
+            best = d;
+            dock = [x, y];
+          }
+        }
+      }
+      if (!dock) continue;
+      // Hinaus Richtung Seemitte: Schwerpunkt des Wassers im Umkreis
+      let sx = 0;
+      let sy = 0;
+      for (let y = dock[1] - 8; y <= dock[1] + 8; y++) {
+        for (let x = dock[0] - 8; x <= dock[0] + 8; x++) {
+          if (lake(x, y)) {
+            sx += x - dock[0];
+            sy += y - dock[1];
+          }
+        }
+      }
+      const len = Math.hypot(sx, sy) || 1;
+      const seed = hash2(b.x, b.y, 53);
+      // Fangplatz: leicht schräg, damit nicht alle Boote auf einer Linie liegen
+      const ang = Math.atan2(sy, sx) + (seed - 0.5) * 0.8;
+      let out = dock;
+      for (let k = 1; k <= BOAT_REACH; k++) {
+        const x = Math.round(dock[0] + Math.cos(ang) * k);
+        const y = Math.round(dock[1] + Math.sin(ang) * k);
+        if (!lake(x, y)) break;
+        out = [x, y];
+      }
+      const outfits = OUTFITS.fischer;
+      const [hair, coat] = outfits[Math.floor(seed * outfits.length)];
+      list.push({ dock, out, seed, hair, coat, along: Math.abs(sx / len) >= Math.abs(sy / len) });
+    }
+    this.boatList = list;
+    return list;
+  }
+
+  /** Boote zeichnen: am Steg vertäut, unterwegs rudernd, draussen beim Fischen. */
+  drawBoats(ctx, env, time) {
+    if (!this.settlement) return;
+    const { phase, daylight: dl } = env;
+    const working = (env.town?.employment ?? 1) > 0;
+    for (const boat of this.boats()) {
+      const start = 0.03 + boat.seed * 0.06;
+      const end = dl - 0.14 + boat.seed * 0.04;
+      const px = (t) => [t[0] * TILE + 8, t[1] * TILE + 8];
+      const [ax, ay] = px(boat.dock);
+      const [bx, by] = px(boat.out);
+      let x = ax;
+      let y = ay;
+      let rowing = false;
+      let manned = false;
+      if (working && phase >= start && phase < end + BOAT_TRIP) {
+        manned = true;
+        let f = 1;
+        if (phase < start + BOAT_TRIP) f = (phase - start) / BOAT_TRIP;
+        else if (phase >= end) f = 1 - (phase - end) / BOAT_TRIP;
+        rowing = f < 1;
+        x = ax + (bx - ax) * f;
+        y = ay + (by - ay) * f;
+        if (!rowing) {
+          // beim Fischen treibt das Boot langsam hin und her
+          const drift = Math.sin(time * 0.25 + boat.seed * 6) * 5;
+          x += boat.along ? 0 : drift;
+          y += boat.along ? drift : 0;
+        }
+      }
+      this.drawBoat(ctx, Math.round(x), Math.round(y), boat, rowing, manned, time);
+    }
+  }
+
+  drawBoat(ctx, x, y, boat, rowing, manned, time) {
+    const px = (key, dx, dy, w = 1, h = 1) => {
+      ctx.fillStyle = hex(key);
+      if (boat.along) ctx.fillRect(x + dx, y + dy, w, h);
+      else ctx.fillRect(x + dy, y + dx, h, w); // um 90° gedreht
+    };
+    const stroke = Math.floor(time * 4 + boat.seed * 4) % 2;
+    // Kielwasser beim Rudern
+    if (rowing) {
+      ctx.globalAlpha = 0.6;
+      px('B', -7 - stroke, -1, 2, 1);
+      px('B', -7 - stroke, 1, 2, 1);
+      ctx.globalAlpha = 1;
+    }
+    // Schatten, Rumpf (spitz an beiden Enden), Duchten
+    ctx.globalAlpha = 0.3;
+    px('w', -4, 2, 9, 1);
+    ctx.globalAlpha = 1;
+    px('l', -4, -1, 9, 3);
+    px('l', -5, 0, 11, 1);
+    px('n', -3, 0, 7, 1);
+    px('m', -1, -1, 1, 3);
+    if (manned) {
+      // Fischer mit Hut, Ruder links und rechts
+      px(boat.coat, 0, 0, 2, 1);
+      px(boat.hair, 1, 0);
+      const ox = rowing ? (stroke ? -1 : 1) : 0;
+      px('k', ox, -3, 1, 2);
+      px('k', ox, 2, 1, 2);
+      if (!rowing) px('u', 3, 2, 2, 1); // Netz im Wasser
+    } else {
+      px('k', -2, 2, 4, 1); // Ruder eingezogen
+    }
   }
 
   // ---------------------------------------------------------------------------

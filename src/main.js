@@ -30,7 +30,7 @@ import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/sto
 import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
 import { allBuildings } from './core/towns.js';
-import { levelOf, needsStatus, levelCounts, isHouse, settleHouses } from './core/housing.js';
+import { levelOf, needsStatus, levelCounts, isHouse, settleHouses, refreshHouseLooks } from './core/housing.js';
 import { HOUSE_LEVELS } from './data/housing.js';
 import {
   statusOf, distanceKm, burgrechtNeeds, makeBurgrecht, rightsOf, heldRight, rightPrice, pledgeSum,
@@ -268,6 +268,10 @@ async function enter(s) {
   if (!s.housingSettled) {
     settleHouses(s);
     s.housingSettled = true;
+  }
+  if (s.houseLooks !== 2) {
+    refreshHouseLooks(s); // Hausgrössen nach Stufe (seit 0.5.5)
+    s.houseLooks = 2;
   }
   if (!s.stage) {
     // Siedlungsstufe beim Spielbeginn (oder nach dem Laden eines älteren Stands) still bestimmen

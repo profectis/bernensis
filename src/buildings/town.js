@@ -159,7 +159,7 @@ export function refreshTown(map, town) {
   return idx;
 }
 
-// Hausvarianten (src/render/sprites/buildings.js): 0–3 Stroh/Schindeln, 4–5 Ziegel, 6–8 Reihenhäuser.
+// Hausvarianten (src/render/sprites/buildings.js): 0/2 Hütte, 1/3 Haus, 4/5 Bürgerhaus, 6–9 Reihenhäuser.
 function houseVariant(map, town, idx, x, y) {
   const h = hash2(x, y, 71);
   if (town.layout === 'stadt') {
@@ -167,7 +167,7 @@ function houseVariant(map, town, idx, x, y) {
       const id = map.inBounds(x + dx, y) ? idx.occupied[map.index(x + dx, y)] : -1;
       return id >= 0 && town.buildings[id].type === 'haus';
     };
-    return nb(-1) || nb(1) ? 6 + Math.floor(h * 3) : 4 + Math.floor(h * 2);
+    if (nb(-1) || nb(1)) return 7; // Reihenhaus (Aussehen je Stufe: src/core/housing.js)
   }
   const pool = [0, 2]; // neue Häuser beginnen als Hütte mit Strohdach (src/core/housing.js)
   return pool[Math.floor(h * pool.length)];

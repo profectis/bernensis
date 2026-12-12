@@ -7,20 +7,42 @@ import { ROOF, chimneyAt, house, houseV, hipRoof, stoneBlock, tower, turret, wal
 
 // Grössen in Tiles: src/data/buildings.js
 
+// Wohnstufen (src/data/housing.js) sieht man an Grösse und Dach:
+// 0/2 Hütte (klein, Stroh, Gärtchen) · 1/3 Haus (mittel, Schindeln) · 4/5 Bürgerhaus (gross,
+// Walmdach mit Ziegeln, gepflästerter Vorplatz) · 6–8 Reihenhäuser · 9 Reihenhaus mit Laube.
 function buildHouses(look) {
-  // Dachart, Ausrichtung, Breite, Höhe
+  // Stufe, Dachart, Ausrichtung, Breite, Höhe
   const specs = [
-    ['stroh', 'h', 12, 9], ['schindel', 'h', 11, 8], ['stroh', 'v', 9, 12],
-    ['schindel', 'v', 8, 11], ['ziegel', 'h', 12, 9], ['ziegel', 'v', 9, 12],
+    [0, 'stroh', 'h', 8, 6], [1, 'schindel', 'h', 11, 8], [0, 'stroh', 'v', 6, 8],
+    [1, 'schindel', 'v', 8, 11], [2, 'ziegel', 'h', 14, 10], [2, 'ziegel', 'v', 10, 13],
   ];
-  const single = specs.map(([roof, dir, w, h]) => {
+  const single = specs.map(([level, roof, dir, w, h]) => {
     const pb = new PixelBuffer(TILE, TILE);
     const x = Math.floor((TILE - 1 - w) / 2);
-    const y = Math.floor((TILE - 1 - h) / 2);
-    // kleiner Vorplatz auf der Südseite
-    pb.rect(x + 2, y + h, Math.max(3, w - 5), 2, 'n', G);
-    pb.set(x + 3, y + h + 1, 'o');
-    if (dir === 'h') house(pb, x, y, w, h, roof);
+    const y = Math.floor((TILE - 1 - h) / 2) - (level === 2 ? 1 : 0);
+    if (level === 0) {
+      // Gärtchen mit Beeten neben der Hütte
+      const gx = dir === 'h' ? x + 1 : x + w + 1;
+      const gy = dir === 'h' ? y + h + 2 : y + 1;
+      const [gw, gh] = dir === 'h' ? [7, 4] : [4, 7];
+      pb.rect(gx, gy, gw, gh, 'n', G);
+      for (let k = 0; k < (dir === 'h' ? gh : gw); k += 2) {
+        if (dir === 'h') pb.rect(gx + 1, gy + k, gw - 2, 1, 'd');
+        else pb.rect(gx + k, gy + 1, 1, gh - 2, 'd');
+      }
+    } else if (level === 2) {
+      // gepflästerter Vorplatz über die ganze Breite
+      pb.rect(x, y + h + 1, w + 1, 2, 'u', G);
+      for (let i = 0; i <= w; i += 3) pb.set(x + i, y + h + 2, 't');
+    } else {
+      pb.rect(x + 2, y + h, Math.max(3, w - 5), 2, 'n', G);
+      pb.set(x + 3, y + h + 1, 'o');
+    }
+    if (level === 2) {
+      hipRoof(pb, x, y, w, h, roof);
+      chimneyAt(pb, x + 3, y + 2);
+      chimneyAt(pb, x + w - 4, y + 2);
+    } else if (dir === 'h') house(pb, x, y, w, h, roof);
     else houseV(pb, x, y, w, h, roof);
     return pb.toCanvas(0, look);
   });
@@ -32,7 +54,14 @@ function buildHouses(look) {
     pb.rect(0, 2 + k, 1, 11 - k, ROOF[roof][0]); // Brandmauer zum Nachbarhaus
     return pb.toCanvas(0, look);
   });
-  return [...single, ...row];
+  // Variante 9: Bürgerhaus in der Gasse mit Laube (Bogengang) zur Strasse
+  const laube = new PixelBuffer(TILE, TILE);
+  house(laube, 0, 1, TILE, 11, 'ziegel');
+  laube.rect(0, 1, 1, 11, 'H');
+  laube.rect(0, 12, TILE, 3, 's', G);
+  for (let i = 1; i < TILE; i += 4) laube.rect(i, 12, 2, 2, 'q');
+  laube.rect(0, 15, TILE, 1, 'a');
+  return [...single, ...row, laube.toCanvas(0, look)];
 }
 
 function buildTower(look) {
@@ -229,22 +258,43 @@ function buildFisher(look) {
 
 function buildWatchHouse(look) {
   const pb = new PixelBuffer(TILE, TILE);
-  pb.rect(1, 1, 14, 14, 'o', G);
+  pb.rect(0, 0, TILE, TILE, 'o', G);
   speckle(pb, 'o', [['n', 7], ['p', 10]], 17);
-  // Wachtturm aus Stein mit Ziegeldach, Fenster nach Süden
-  tower(pb, 2, 1, 9, 'ziegel');
-  pb.windows.push([4, 10], [7, 10]);
-  // Feuerkorb – nachts brennt er, der Rauch zieht ab
-  pb.stamp(['.s.', 'sFs', '.r.'], 11, 9);
-  pb.set(12, 10, 'E');
-  pb.chimneys.push([12, 9]);
-  pb.windows.push([11, 11]);
-  // Gestell mit Hellebarden
-  for (const x of [12, 14]) {
-    pb.rect(x, 2, 1, 5, 'l');
-    pb.set(x, 1, 'u');
+  // Palisade aus angespitzten Pfählen, Tor im Süden
+  for (let i = 0; i < TILE; i++) {
+    const c = i % 2 ? 'm' : 'n';
+    pb.set(i, 0, c);
+    pb.set(0, i, c);
+    pb.set(TILE - 1, i, i % 2 ? 'l' : 'm');
+    if (i < 6 || i > 9) pb.set(i, TILE - 1, i % 2 ? 'l' : 'm');
   }
-  pb.rect(11, 4, 5, 1, 'k');
+  // Wehrturm aus Stein mit Zinnenkranz und Wehrgang (von oben)
+  pb.rect(3, 2, 10, 10, 'a');
+  pb.rect(2, 1, 10, 10, 's');
+  for (let i = 0; i < 10; i += 2) {
+    pb.set(2 + i, 1, 'v');
+    pb.set(2, 1 + i, 'v');
+    pb.set(3 + i, 10, 'r');
+    pb.set(11, 2 + i, 'r');
+  }
+  pb.rect(3, 2, 8, 8, 'n', SNOW_ROOF_MID);
+  for (let j = 3; j < 10; j += 2) pb.rect(3, j, 8, 1, 'm', SNOW_ROOF_MID);
+  // Fahne mit Stange
+  pb.rect(4, 3, 1, 5, 'k');
+  pb.rect(5, 3, 4, 1, 'P');
+  pb.rect(5, 4, 4, 1, 'E');
+  pb.set(8, 4, 'P');
+  // Feuerkorb auf dem Turm – nachts brennt er, der Rauch zieht ab
+  pb.stamp(['.s.', 'sFs', '.r.'], 7, 6);
+  pb.set(8, 7, 'E');
+  pb.chimneys.push([8, 6]);
+  pb.windows.push([8, 7]);
+  // Treppe und Tür
+  pb.rect(6, 11, 3, 2, 'k');
+  pb.rect(6, 13, 3, 1, 'l');
+  // Gestell mit Hellebarden
+  pb.rect(13, 3, 1, 7, 'l');
+  for (let y = 3; y < 10; y += 2) pb.set(14, y, 'u');
   return pb.toCanvas(0, look);
 }
 

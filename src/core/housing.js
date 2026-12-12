@@ -50,12 +50,20 @@ export function needsStatus(state, b, buildings) {
   return { level, next: level + 1 < HOUSE_LEVELS.length ? level + 1 : null, needs: out };
 }
 
-// Aussehen je Stufe: Stroh – Schindeln – Ziegel (Reihenhäuser der Stadt bleiben, wie sie sind)
+// Aussehen je Stufe (src/render/sprites/buildings.js): Hütte – Haus – Bürgerhaus; Reihenhäuser
+// der Stadt: Schindeln – gemischt – Ziegel mit Laube
 const LOOK = [[0, 2], [1, 3], [4, 5]];
+const ROW_LOOK = [[7], [6, 7, 8], [9]];
 function variantFor(town, b, level) {
-  if (town.layout === 'stadt' && b.variant >= 6) return b.variant;
-  const pool = LOOK[level];
+  const pool = b.variant >= 6 ? ROW_LOOK[level] : LOOK[level];
   return pool[Math.floor(hash2(b.x, b.y, 71) * pool.length)];
+}
+
+/** Aussehen aller Häuser an ihre Stufe angleichen (beim Laden älterer Stände). */
+export function refreshHouseLooks(state) {
+  for (const town of townList(state)) {
+    for (const b of town.buildings) if (isHouse(b)) b.variant = variantFor(town, b, levelOf(b));
+  }
 }
 
 function setLevel(town, b, level) {
@@ -103,14 +111,12 @@ export function housingWeek(state) {
   ];
 }
 
-/** Beim Spielbeginn (oder einer Übernahme): Stufen gleich setzen, ohne Wartezeit und Aussehen. */
+/** Beim Spielbeginn (oder einer Übernahme): Stufen und Aussehen gleich setzen, ohne Wartezeit. */
 export function settleHouses(state, towns = townList(state)) {
   for (const town of towns) {
     for (const b of town.buildings) {
       if (!isHouse(b)) continue;
-      b.level = targetLevel(state, b, town.buildings);
-      b.up = 0;
-      b.down = 0;
+      setLevel(town, b, targetLevel(state, b, town.buildings));
     }
   }
 }

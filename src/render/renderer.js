@@ -442,6 +442,7 @@ export class Renderer {
     ctx.setTransform(z, 0, 0, z, ox, oy);
     this.drawFields(ctx, tx0, ty0, tx1, ty1);
     this.drawGlints(ctx, time, tx0, ty0, tx1, ty1);
+    if (env && this.settlement) this.people.drawBoats(ctx, env, time); // Fischerboote auf dem See
     this.drawPaths(ctx, tx0, ty0, tx1, ty1);
     this.drawBorders(ctx, hover, tx0, ty0, tx1, ty1);
     const visible = this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
