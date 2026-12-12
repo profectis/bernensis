@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Karten erzeugen</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 2rem; }
+  a { display: block; margin: .2rem 0; }
+</style>
+</head>
+<body>
+<h1>Karten erzeugen</h1>
+<p id="status">Erzeuge Karten …</p>
+<div id="links"></div>
+<pre id="stats"></pre>
+<script type="module">
+  // Browser-Variante von tools/build-maps.mjs (für Rechner ohne Node).
+  // Die Dateien gehören nach src/data/maps/<Pfad>.
+  import { buildAllMaps, terrainStats } from './mapgen/generate.js';
+
+  const t0 = performance.now();
+  const files = buildAllMaps();
+  const links = document.getElementById('links');
+  for (const [path, json] of Object.entries(files)) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(json) + '\n'], { type: 'application/json' }));
+    a.download = path.replace('/', '_');
+    a.textContent = `src/data/maps/${path}`;
+    links.appendChild(a);
+  }
+  document.getElementById('stats').textContent = JSON.stringify(terrainStats(files), null, 2);
+  document.getElementById('status').textContent = `Fertig in ${Math.round(performance.now() - t0)} ms.`;
+
+  // Maschinenlesbare Ausgabe (für die Automatisierung per Headless-Browser).
+  const out = document.createElement('script');
+  out.type = 'application/json';
+  out.id = 'maps-output';
+  out.textContent = JSON.stringify(files);
+  document.body.appendChild(out);
+</script>
+</body>
+</html>
