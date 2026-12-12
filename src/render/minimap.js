@@ -21,6 +21,7 @@ export class Minimap {
     const owned = renderer.view.ownedRegions;
     const allied = renderer.view.alliedRegions ?? new Set();
     const overview = renderer.view.mode === 'overview';
+    const outside = overview ? map.outside() : null;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
@@ -40,6 +41,7 @@ export class Minimap {
           // Kantonsfärbung: Gebiet getönt, Rand voll
           rgb = edge ? RGB[mark] : rgb.map((c, k) => Math.round(c * 0.72 + RGB[mark][k] * 0.28));
         }
+        if (outside?.[i]) rgb = rgb.map((v, k) => Math.round(v * 0.62 + RGB.k[k] * 0.38)); // ausserhalb des Kantons
         img.data.set([...rgb, 255], i * 4);
       }
     }

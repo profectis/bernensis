@@ -68,6 +68,42 @@ export class GameMap {
     return r ? this.roads[r - 1] : null;
   }
 
+  /**
+   * Fläche ausserhalb aller Regionen (1 = aussen), einmal berechnet: Tiles ohne Region, die mit
+   * dem Kartenrand zusammenhängen oder ein grosses Stück bilden. Kleine Löcher im Innern (Seen
+   * ohne Gemeinde) zählen nicht. Auf der Regionskarte ist die Grenze dazwischen die Kantonsgrenze.
+   */
+  outside() {
+    if (this._outside) return this._outside;
+    const W = this.width;
+    const H = this.height;
+    const reg = this.region;
+    const out = new Uint8Array(W * H);
+    const seen = new Uint8Array(W * H);
+    const minArea = 60; // Tiles; kleinere Löcher im Innern sind Seen
+    for (let i = 0; i < W * H; i++) {
+      if (reg[i] || seen[i]) continue;
+      const comp = [i];
+      seen[i] = 1;
+      let edge = false;
+      for (let k = 0; k < comp.length; k++) {
+        const j = comp[k];
+        const x = j % W;
+        const y = (j - x) / W;
+        if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = true;
+        for (const n of [x > 0 ? j - 1 : -1, x < W - 1 ? j + 1 : -1, y > 0 ? j - W : -1, y < H - 1 ? j + W : -1]) {
+          if (n >= 0 && !reg[n] && !seen[n]) {
+            seen[n] = 1;
+            comp.push(n);
+          }
+        }
+      }
+      if (edge || comp.length >= minArea) for (const j of comp) out[j] = 1;
+    }
+    this._outside = out;
+    return out;
+  }
+
   regionIndexOf(id) {
     const i = this.regions.findIndex((r) => r.id === id);
     return i < 0 ? 0 : i + 1;

@@ -550,11 +550,15 @@ export class Renderer {
     const ally = [];
     const rivals = []; // [x, y, horiz, Farbe, gehört dem Rivalen]
     const rr = overview ? this.view.rivalRegions ?? new Map() : new Map();
+    // Regionskarte: Kantonsgrenze zwischen Gemeinden und dem Gebiet ausserhalb, auch am Kartenrand
+    const outside = overview ? m.outside() : null;
+    const H = m.height;
 
-    const edge = (a, b, rect) => {
+    const edge = (a, b, rect, ia, ib) => {
       if (a === b) return;
       if (!a || !b) {
         if (land) national.push(rect); // Landesgrenze
+        else if (outside && (a ? ib < 0 || outside[ib] : ia < 0 || outside[ia])) national.push(rect);
         return;
       }
       if (land && (a === focus || b === focus)) {
@@ -577,10 +581,20 @@ export class Renderer {
       for (let x = tx0; x <= tx1 + 1; x++) {
         const i = y * W + x;
         const r = x <= tx1 ? reg[i] : 0;
-        if (x + 1 < W && x <= tx1) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0]);
-        if (y + 1 < m.height && x <= tx1) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1]);
+        if (x <= tx1) {
+          if (x + 1 < W) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0], i, i + 1);
+          if (y + 1 < H) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1], i, i + W);
+          if (outside && r) {
+            // Kartenrand schliesst die Randgemeinden (Kanton geht dort weiter)
+            if (x === 0) edge(r, 0, [0, y * TILE, 0], i, -1);
+            if (y === 0) edge(r, 0, [x * TILE, 0, 1], i, -1);
+            if (x === W - 1) edge(r, 0, [W * TILE, y * TILE, 0], i, -1);
+            if (y === H - 1) edge(r, 0, [x * TILE, H * TILE, 1], i, -1);
+          }
+        }
         const rv = overview && r ? this.view.rivalRegions?.get(r) : null;
         const kind = land ? (!r ? 3 : r === focus ? 1 : 0)
+          : overview && !r && x <= tx1 && outside[i] ? 4
           : !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : rv ? `${rv.color}${rv.owned ? 1 : 0}` : 0;
         if (run && run.kind !== kind) {
           tint.push(run);
@@ -594,8 +608,8 @@ export class Renderer {
       // eigene Gebiete golden, Burgrechte blau, Rivalen in ihrer Farbe (verbündet schwächer)
       for (const t of tint) {
         const rival = typeof t.kind === 'string';
-        ctx.globalAlpha = rival ? (t.kind.endsWith('1') ? 0.16 : 0.08) : t.kind === 3 ? 0.45 : 0.2;
-        ctx.fillStyle = hex(rival ? t.kind[0] : t.kind === 1 ? 'O' : t.kind === 3 ? 'k' : 'L');
+        ctx.globalAlpha = rival ? (t.kind.endsWith('1') ? 0.16 : 0.08) : t.kind === 3 ? 0.45 : t.kind === 4 ? 0.3 : 0.2;
+        ctx.fillStyle = hex(rival ? t.kind[0] : t.kind === 1 ? 'O' : t.kind >= 3 ? 'k' : 'L');
         ctx.fillRect(t.x * TILE, t.y * TILE, t.n * TILE, TILE);
       }
       ctx.globalAlpha = 1;
@@ -619,8 +633,16 @@ export class Renderer {
         }
       }
     }
-    ctx.fillStyle = hex('k');
-    for (const [x, y, horiz] of national) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
+    if (overview) {
+      // Kantonsgrenze: dunkle Linie mit hellem Saum nach innen, damit sie auf Wald und Wasser trägt
+      ctx.fillStyle = hex('k');
+      for (const [x, y, horiz] of national) ctx.fillRect(x - (horiz ? 0 : 2), y - (horiz ? 2 : 0), horiz ? TILE : 4, horiz ? 4 : TILE);
+      ctx.fillStyle = hex('u');
+      for (const [x, y, horiz] of national) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
+    } else {
+      ctx.fillStyle = hex('k');
+      for (const [x, y, horiz] of national) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
+    }
     ctx.fillStyle = hex('N');
     for (const [x, y, horiz] of ally) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
     ctx.fillStyle = hex('D');
