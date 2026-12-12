@@ -8,6 +8,7 @@ Dann:
 
 Mit Node geht es einfacher:  node tools/build-maps.mjs
 """
+import html
 import json
 import os
 import re
@@ -32,6 +33,10 @@ with tempfile.TemporaryDirectory() as profile:
          "--virtual-time-budget=20000", "--dump-dom", URL],
         capture_output=True, text=True, encoding="utf-8", timeout=180,
     ).stdout
+
+err = re.search(r'<pre id="error">(.*?)</pre>', dom, re.S)
+if err:
+    sys.exit("Fehler beim Erzeugen der Karten:\n" + html.unescape(err.group(1)))
 
 m = re.search(r'<script type="application/json" id="maps-output">(.*?)</script>', dom, re.S)
 if not m:

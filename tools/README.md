@@ -27,6 +27,14 @@ python -m http.server 8000
 python tools/build-maps-ohne-node.py
 ```
 
+## Gewässernetz
+
+Jeder Fluss gibt mit `from` / `to` an, aus welchem See er kommt bzw. in welches Gewässer er mündet
+(z. B. Aare `from: 'thunersee'`, Kander `to: 'aare'`). `checkHydrology()` prüft vor dem Erzeugen,
+dass Anfangs- und Endpunkt wirklich im See (mit Sicherheitsabstand zum welligen Ufer) bzw. im
+Flussbett liegen – sonst bricht der Build mit einer Fehlermeldung ab. So entstehen keine Lücken
+zwischen Fluss und See, auch nicht auf den feinen Ortskarten.
+
 ## Später: echte swisstopo-Daten
 
 Rohdaten (DHM25, swissTLM3D, Gemeindegrenzen) kommen nach `tools/raw/`. Ein neues Quellmodell

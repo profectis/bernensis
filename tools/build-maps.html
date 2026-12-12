@@ -19,7 +19,17 @@
   import { buildAllMaps, terrainStats } from './mapgen/generate.js';
 
   const t0 = performance.now();
-  const files = buildAllMaps();
+  let files;
+  try {
+    files = buildAllMaps();
+  } catch (err) {
+    const pre = document.createElement('pre');
+    pre.id = 'error';
+    pre.textContent = err.message;
+    document.body.appendChild(pre);
+    document.getElementById('status').textContent = 'Fehler:';
+    throw err;
+  }
   const links = document.getElementById('links');
   for (const [path, json] of Object.entries(files)) {
     const a = document.createElement('a');

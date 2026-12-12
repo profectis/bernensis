@@ -2,24 +2,41 @@
 // lv95: Schweizer Landeskoordinaten [E, N] in Metern (Näherung).
 // weight: relative Grösse des Gemeindegebiets in der Platzhalterkarte.
 // icon: Symbol auf der Übersichtskarte (src/render/sprites/places.js).
+// settlement: Ortskern auf der Ortskarte (src/buildings/settlement.js) – layout 'stadt' | 'burg' | 'dorf',
+//   Anzahl Häuser und besondere Bauten (Typen aus src/data/buildings.js).
 // Neue Orte = neuer Eintrag hier; Story-Texte folgen in M4 in eigenen Daten-Dateien.
 
 export const PLACES = [
   {
     id: 'bern', name: 'Bern', kind: 'stadt', icon: 'bern',
-    lv95: [2600700, 1199650], weight: 1.5,
+    lv95: [2601000, 1199700], weight: 1.5,
     playable: true, difficulty: 'leicht',
+    settlement: {
+      layout: 'stadt', houses: 60,
+      landmarks: [
+        { type: 'kirche', name: 'Leutkirche St. Vinzenz' },
+        { type: 'turm', name: 'Wehrturm (später Zytglogge)' },
+      ],
+    },
   },
   {
     id: 'thun', name: 'Thun', kind: 'burg', icon: 'thun',
     lv95: [2614550, 1178750], weight: 1.35,
     playable: true, difficulty: 'mittel',
+    settlement: {
+      layout: 'burg', houses: 16,
+      landmarks: [{ type: 'schloss', name: 'Schloss Thun' }],
+    },
   },
   {
     id: 'reutigen', name: 'Reutigen', kind: 'dorf', icon: 'reutigen',
     lv95: [2613500, 1170300], weight: 1.0,
     playable: true, difficulty: 'schwer',
     localCenter: [2613600, 1170000],
+    settlement: {
+      layout: 'dorf', houses: 6,
+      landmarks: [{ type: 'kapelle', name: 'Marien-Wallfahrtskapelle' }],
+    },
   },
 
   // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.

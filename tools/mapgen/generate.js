@@ -79,9 +79,55 @@ function distToPolygon(pts, e, n) {
 }
 
 // ---------------------------------------------------------------------------
+// Gewässernetz prüfen
+
+/**
+ * Prüft, dass jeder Fluss dort beginnt bzw. mündet, wo `from` / `to` es angeben:
+ * Der End- oder Anfangspunkt muss deutlich im See liegen bzw. im Bett des Zielflusses.
+ * Liefert eine Liste von Fehlermeldungen (leer = alles verbunden).
+ */
+export function checkHydrology(geo) {
+  const errors = [];
+  const lakes = Object.fromEntries(geo.lakes.map((l) => [l.id, l]));
+  const rivers = Object.fromEntries(geo.rivers.map((r) => [r.id, r]));
+  const MARGIN = 120; // m: muss auch mit dem welligen Ufer (bis ±90 m) noch im Wasser liegen
+
+  const check = (river, which, targetId) => {
+    if (!targetId) return;
+    const [e, n] = which === 'from' ? river.points[0] : river.points[river.points.length - 1];
+    const label = which === 'from' ? 'Anfang' : 'Mündung';
+    if (lakes[targetId]) {
+      const lake = lakes[targetId];
+      const inside = pointInPolygon(lake.points, e, n);
+      const depth = distToPolygon(lake.points, e, n);
+      if (!inside || depth < MARGIN) {
+        errors.push(`${river.name}: ${label} liegt nicht im ${lake.name} (${inside ? `nur ${Math.round(depth)} m vom Ufer` : 'ausserhalb'})`);
+      }
+    } else if (rivers[targetId]) {
+      const target = rivers[targetId];
+      const d = nearestOnPolyline(target.points, e, n).d;
+      if (d > target.width / 2) {
+        errors.push(`${river.name}: ${label} liegt ${Math.round(d)} m neben der ${target.name}`);
+      }
+    } else {
+      errors.push(`${river.name}: unbekanntes Gewässer „${targetId}"`);
+    }
+  };
+
+  for (const r of geo.rivers) {
+    check(r, 'from', r.from);
+    check(r, 'to', r.to);
+  }
+  return errors;
+}
+
+// ---------------------------------------------------------------------------
 // Quellmodell (Platzhalter)
 
 export function createPlaceholderModel(geo = GEO, places = PLACES) {
+  const problems = checkHydrology(geo);
+  if (problems.length) throw new Error(`Gewässernetz nicht verbunden:\n${problems.join('\n')}`);
+
   const rivers = geo.rivers.map((r) => ({ ...r, points: fillForward(r.points, 5) }));
   const lakes = geo.lakes.map((l) => {
     const es = l.points.map((p) => p[0]);
@@ -137,7 +183,9 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
       if (!inBox(l.bbox, e, n)) continue;
       const inside = pointInPolygon(l.points, e, n);
       const d = distToPolygon(l.points, e, n);
-      if ((inside ? -d : d) + 35 * fbm(e / 350, n / 350, 7, 2) < 0) return 'see';
+      // Welliges Ufer: Buchten im 100-m-Bereich, feine Kanten im 20-m-Bereich
+      const wobble = 70 * fbm(e / 700, n / 700, 7, 2) + 20 * fbm(e / 140, n / 140, 9, 2);
+      if ((inside ? -d : d) + wobble < 0) return 'see';
     }
     for (const r of rivers) {
       const near = nearestOnPolyline(r.points, e, n);
@@ -155,8 +203,10 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
       if (r2 < 1) f += 0.3 + (1 - r2);
     }
     for (const s of sites) {
+      // Rodungen um die Siedlungen – grössere Orte haben mehr Ackerland
+      const radius = 900 * s.w * s.w;
       const d = Math.hypot(e - s.e, n - s.n);
-      if (d < 900) f -= 0.8 * (1 - d / 900); // Rodungen um die Siedlungen
+      if (d < radius) f -= 0.8 * (1 - d / radius);
     }
     if (elev > 1550) f -= (elev - 1550) / 120; // Waldgrenze
     return f > 0.2;
@@ -192,6 +242,46 @@ export function classify({ water, elev, slope, forest }) {
   return T.wiese;
 }
 
+/**
+ * Vereinzelte Land-Tiles entfernen: Hat ein Tile höchstens einen gleichartigen Nachbarn,
+ * übernimmt es den häufigsten Land-Typ der Umgebung. Wasser bleibt unverändert.
+ */
+export function smoothTerrain(terrain, width, height, passes = 2) {
+  const isWater = (t) => t === T.fluss || t === T.see;
+  for (let pass = 0; pass < passes; pass++) {
+    const src = terrain.slice();
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const t = src[y * width + x];
+        if (isWater(t)) continue;
+        const counts = new Map();
+        let same = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            if (!dx && !dy) continue;
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            const n = src[ny * width + nx];
+            if (n === t) same++;
+            if (!isWater(n)) counts.set(n, (counts.get(n) ?? 0) + 1);
+          }
+        }
+        if (same > 1) continue;
+        let best = t;
+        let bestCount = 0;
+        for (const [n, c] of counts) {
+          if (c > bestCount) {
+            best = n;
+            bestCount = c;
+          }
+        }
+        terrain[y * width + x] = best;
+      }
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Karte erzeugen
 
@@ -223,6 +313,8 @@ export function generateMap(model, spec) {
       region[i] = water === 'see' ? 0 : model.regionAt(e, n);
     }
   }
+
+  smoothTerrain(terrain, width, height);
 
   const toTile = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
   const inside = ([x, y]) => x >= 0 && y >= 0 && x < width && y < height;

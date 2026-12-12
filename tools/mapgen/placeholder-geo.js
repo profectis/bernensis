@@ -29,11 +29,14 @@ export const GEO = {
 
   // Flüsse: Punkte [E, N, Wasserspiegel m, Talsohle-Halbbreite m, Talflanken-Reichweite m].
   // Fehlende Werte werden vom vorherigen Punkt übernommen.
+  // from / to: Gewässer, aus dem der Fluss kommt bzw. in das er mündet (See oder Fluss).
+  // Der Generator prüft, dass Anfangs- bzw. Endpunkt wirklich in diesem Gewässer liegen.
   rivers: [
     {
-      id: 'aare', name: 'Aare', width: 80,
+      id: 'aare', name: 'Aare', width: 80, from: 'thunersee',
       points: [
-        [2614600, 1178300, 558, 250, 1000],
+        [2614750, 1177950, 558, 250, 1000], // im See: Ausfluss bei Thun
+        [2614600, 1178300, 558],
         [2614450, 1178900, 556, 400, 1400],
         [2614000, 1179800, 554, 1000, 2500],
         [2613300, 1180900, 552, 1400, 3000],
@@ -78,7 +81,7 @@ export const GEO = {
       ],
     },
     {
-      id: 'kander', name: 'Kander', width: 40,
+      id: 'kander', name: 'Kander', width: 40, to: 'aare',
       points: [
         [2618300, 1162000, 700, 250, 1100],
         [2618100, 1164500, 680],
@@ -96,7 +99,7 @@ export const GEO = {
       ],
     },
     {
-      id: 'simme', name: 'Simme', width: 30,
+      id: 'simme', name: 'Simme', width: 30, to: 'kander',
       points: [
         [2601500, 1165000, 780, 200, 1000],
         [2606500, 1166000, 700],
@@ -107,7 +110,7 @@ export const GEO = {
       ],
     },
     {
-      id: 'guerbe', name: 'Gürbe', width: 14,
+      id: 'guerbe', name: 'Gürbe', width: 14, to: 'aare',
       points: [
         [2602800, 1175800, 1000, 80, 600],
         [2603400, 1177000, 800, 150, 900],
@@ -128,13 +131,14 @@ export const GEO = {
     {
       id: 'thunersee', name: 'Thunersee', level: 558, shore: 900,
       points: [
-        [2614900, 1178400], [2615500, 1177900], [2616300, 1176600], [2617200, 1175600],
+        [2614600, 1178100], [2614850, 1178220], [2615150, 1178150], [2615500, 1177900],
+        [2616300, 1176600], [2617200, 1175600],
         [2618500, 1174500], [2619800, 1173500], [2621500, 1172700], [2623500, 1171900],
         [2626000, 1171300], [2629500, 1170600],
         [2629500, 1167300], [2627000, 1167000], [2625000, 1167000], [2623000, 1167900],
         [2621000, 1168600], [2619300, 1169100], [2618300, 1170000], [2617600, 1171200],
         [2616600, 1172700], [2615400, 1173800], [2614000, 1174700], [2613500, 1175500],
-        [2613900, 1176700], [2614300, 1177700],
+        [2613900, 1176700], [2614100, 1177450], [2614350, 1177850],
       ],
     },
     { id: 'amsoldingersee', name: 'Amsoldingersee', level: 641, shore: 300, points: ellipse(2611000, 1175100, 480, 260, 0.3) },
