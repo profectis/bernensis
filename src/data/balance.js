@@ -1,7 +1,7 @@
 // Spielzahlen (Balancing). Ein Tick ist ein Tag; 7 Tage sind eine Woche, 4 Wochen ein Monat,
 // 12 Monate ein Jahr. Mengen in Gebäudedaten und Texten gelten pro Woche.
 
-export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung'];
+export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot'];
 
 export const BALANCE = {
   startYear: 1300,
@@ -129,7 +129,7 @@ export const MONEY = { pfennigPerSchilling: 12, schillingPerPfund: 20, start: 0 
 // `keepShare` des Lagerplatzes liegt (mal Anteil besetzter Arbeitsplätze). Dazu Marktzoll je
 // Einwohner und Zoll von den Bauern der verbündeten Orte. Preise in Pfennig je Einheit.
 export const TRADE = {
-  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5 },
+  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5, brot: 12 },
   perMarket: 30,
   keepShare: 0.5,
   tollPerPerson: 1,

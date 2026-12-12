@@ -248,6 +248,63 @@ function buildWatchHouse(look) {
   return pb.toCanvas(0, look);
 }
 
+function buildFountain(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'u', G);
+  speckle(pb, 'u', [['t', 5], ['v', 9]], 19);
+  // Trog mit Wasser, Brunnenstock mit bemalter Figur (Draufsicht)
+  pb.stamp([
+    '..ssssssssss..',
+    '.szzzzzzzzzzs.',
+    'szzAzzzzzzzzzs',
+    'szzzzzzzzzAzzs',
+    'szzzzzzzzzzzzs',
+    '.szzzzAzzzzzs.',
+    '..ssssssssss..',
+  ], 1, 7);
+  pb.stamp(['.vv.', 'vuuv', 'vPEv', '.vv.'], 6, 2);
+  pb.rect(7, 6, 2, 2, 'u');
+  pb.set(8, 8, 'A');
+  return pb.toCanvas(0, look);
+}
+
+function buildMill(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'o', G);
+  speckle(pb, 'o', [['n', 6], ['p', 9]], 23);
+  house(pb, 1, 1, 9, 9, 'schindel');
+  pb.windows.push([3, 9]);
+  // Wasserrad an der Seite (von oben: Schaufeln quer)
+  pb.rect(11, 2, 4, 11, 'k');
+  for (let y = 2; y < 13; y += 2) pb.rect(11, y, 4, 1, 'n');
+  pb.rect(10, 7, 1, 1, 'k');
+  // Mehlsäcke
+  pb.stamp(['.p.', 'ppv', 'pvv'], 2, 11);
+  pb.stamp(['.p.', 'ppv', 'pvv'], 5, 11);
+  return pb.toCanvas(0, look);
+}
+
+function buildBakery(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'o', G);
+  speckle(pb, 'o', [['n', 7], ['p', 10]], 29);
+  house(pb, 1, 1, 9, 8, 'ziegel');
+  // Gemauerter Ofen mit Glut, daneben Holzscheite
+  pb.stamp(['.ss.', 'srrs', 'sFEs', '.ss.'], 11, 2);
+  pb.chimneys.push([12, 2]);
+  pb.windows.push([12, 4]);
+  for (let k = 0; k < 2; k++) {
+    pb.rect(11, 8 + k, 4, 1, k ? 'l' : 'm');
+    pb.set(14, 8 + k, 'o');
+  }
+  // Brotschieber und Laibe auf dem Brett
+  pb.rect(2, 11, 7, 2, 'l');
+  pb.stamp(['nmn'], 3, 11);
+  pb.stamp(['nmn'], 6, 11);
+  pb.rect(10, 12, 5, 1, 'm');
+  return pb.toCanvas(0, look);
+}
+
 /** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
 export function buildBuildingSprites(look = null) {
   return {
@@ -263,6 +320,9 @@ export function buildBuildingSprites(look = null) {
     kapelle: [buildChapel(look)],
     kirche: [buildChurch(look)],
     schloss: [buildCastle(look)],
+    brunnen: [buildFountain(look)],
+    muehle: [buildMill(look)],
+    baeckerei: [buildBakery(look)],
   };
 }
 

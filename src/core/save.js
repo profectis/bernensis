@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -38,6 +38,11 @@ const MIGRATIONS = {
       realm: { allies: [], rights: {}, won: false, lastTrade: null },
     };
     return { ...data, version: 4, state: s };
+  },
+  // 4 → 5: Brot und Wohnstufen (Häuser bekommen ihre Stufe beim Laden, housingSettled fehlt)
+  4: (data) => {
+    const s = { ...data.state, resources: { ...data.state.resources, brot: 0 } };
+    return { ...data, version: 5, state: s };
   },
 };
 

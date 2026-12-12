@@ -28,7 +28,7 @@ Dann im Browser <http://localhost:8000> öffnen.
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
 | Klick auf einen Ort (Übersicht) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
-| `1` – `9` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus) |
+| `1` – `9`, `Q` `E` `R` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus, Brunnen, Mühle, Bäckerei) |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `0` | Weg bauen (Klick auf Anfang, dann Ende; Brücken kosten Bauholz) |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück), auch Wege |

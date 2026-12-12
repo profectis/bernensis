@@ -1,7 +1,7 @@
 // Ein Ort des Spielers: Gebäude und Wege (serialisierbar, liegt in state.towns[placeId]) plus
 // ein Laufzeit-Index für schnelle Abfragen (Belegung, Wege, Äcker), der nicht gespeichert wird.
 //
-// town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served?, linked? }],
+// town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, linked?, level?, up?, down? }],
 //          paths: [Tile-Index, …] }  – Wege des Ortes; Landstrassen kommen aus der Karte (map.road)
 
 import { BUILDINGS } from '../data/buildings.js';
@@ -144,7 +144,6 @@ export function refreshTown(map, town) {
   for (const b of town.buildings) {
     b.linked = tilesAround(map, b, 1).some(({ i, d }) => d <= 1 && net[i]);
   }
-  const markets = [];
   for (const b of town.buildings) {
     const def = BUILDINGS[b.type];
     const needs = def.needs ?? {};
@@ -155,16 +154,8 @@ export function refreshTown(map, town) {
     } else if (needs.near) {
       b.eff = Math.min(1, nearTiles(map, b, needs).score / needs.full);
     }
-    if (def.serves) markets.push(b);
   }
-  for (const b of town.buildings) {
-    if (!BUILDINGS[b.type].housing) continue;
-    const bonus = Math.max(0, ...markets
-      .filter((m) => Math.hypot(b.x - (m.x + m.w / 2 - 0.5), b.y - (m.y + m.h / 2 - 0.5)) <= BUILDINGS[m.type].serves.radius + 0.5)
-      .map((m) => BUILDINGS[m.type].serves.housing));
-    if (bonus) b.served = bonus;
-    else delete b.served;
-  }
+  for (const b of town.buildings) delete b.served; // früher: Wohnraum-Bonus des Marktes, jetzt Wohnstufen
   return idx;
 }
 
@@ -178,7 +169,7 @@ function houseVariant(map, town, idx, x, y) {
     };
     return nb(-1) || nb(1) ? 6 + Math.floor(h * 3) : 4 + Math.floor(h * 2);
   }
-  const pool = town.layout === 'burg' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3];
+  const pool = [0, 2]; // neue Häuser beginnen als Hütte mit Strohdach (src/core/housing.js)
   return pool[Math.floor(h * pool.length)];
 }
 

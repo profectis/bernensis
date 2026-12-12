@@ -4,9 +4,13 @@
 // cost: Baukosten; workers: Arbeitsplätze; produces: Menge pro Woche bei voller Leistung.
 // season: Jahresverlauf der Produktion (src/data/balance.js → SEASONAL).
 // firewood: Holzfäller – Anteil Brennholz an der Produktion, pro Gebäude einstellbar (modes).
-// housing: Wohnraum (Einwohner); growth: Zuzug-Bonus (Anteil) für den ganzen Ort.
+// growth: Zuzug-Bonus (Anteil) für den ganzen Ort.
 // storage: zusätzlicher Lagerplatz je Ressource.
-// serves: Wohnhäuser im Umkreis `radius` erhalten `housing` zusätzlichen Wohnraum.
+// serves: Umkreis `radius`, in dem das Gebäude Häuser versorgt (Wohnstufen, src/data/housing.js);
+//   wird beim Bauen als Fläche angezeigt.
+// consumes: verbraucht pro Woche bei voller Leistung (nur wenn genug im Lager ist)
+// mill: Bäckerei braucht eine Mühle; mills: so viele Bäckereien versorgt eine Mühle
+// housing: Häuser – Wohnraum je Stufe steht in src/data/housing.js
 // guards: Wache – Vorräte in Lager- und Wohnhäusern im Umkreis `radius` sind vor Dieben geschützt;
 //   `watchmen` Nachtwächter gehen nachts mit Laternen durch die Gassen (siehe THEFT in balance.js).
 // influence: Einfluss-Punkte (statt der Punkte pro Gebäude, siehe INFLUENCE in balance.js).
@@ -21,8 +25,8 @@
 export const BUILDINGS = {
   haus: {
     name: 'Wohnhaus', size: [1, 1], buildable: true,
-    cost: { holz: 10 }, housing: 5,
-    info: 'Wohnraum für 5 Einwohner.',
+    cost: { holz: 10 }, housing: true,
+    info: 'Beginnt als Hütte für 5 Leute. Mit Markt, Kirche, Brunnen, Brot und Schutz steigt es zum Haus und Bürgerhaus auf.',
   },
   hof: {
     name: 'Hof', size: [2, 2], buildable: true,
@@ -62,21 +66,39 @@ export const BUILDINGS = {
   },
   markt: {
     name: 'Markt', size: [2, 2], buildable: true,
-    cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 8, housing: 2 }, influence: 20,
+    cost: { holz: 30, stein: 20 }, workers: 2, serves: { radius: 12 }, influence: 20,
     needs: { path: true },
-    info: 'Verkauft Überschuss gegen Münzen und erhebt Marktzoll. Häuser im Umkreis von 8 Feldern fassen 2 Einwohner mehr. Muss an einem Weg liegen.',
+    info: 'Verkauft Überschuss gegen Münzen und erhebt Marktzoll. Häuser im Umkreis von 12 Feldern können zum Haus aufsteigen. Muss an einem Weg liegen.',
   },
   kapelle: {
     name: 'Kapelle', size: [2, 1], buildable: true,
-    cost: { holz: 30, stein: 40 }, growth: 0.25, influence: 25,
-    info: 'Zieht Leute an: mehr Zuzug und mehr Einfluss.',
+    cost: { holz: 30, stein: 40 }, growth: 0.25, influence: 25, serves: { radius: 16 },
+    info: 'Zieht Leute an: mehr Zuzug und mehr Einfluss. Häuser im Umkreis von 16 Feldern können zum Haus aufsteigen.',
+  },
+  brunnen: {
+    name: 'Brunnen', size: [1, 1], buildable: true,
+    cost: { stein: 15 }, serves: { radius: 6 },
+    info: 'Frisches Wasser: Häuser im Umkreis von 6 Feldern können zum Bürgerhaus aufsteigen.',
+  },
+  muehle: {
+    name: 'Mühle', size: [1, 1], buildable: true,
+    cost: { holz: 25, stein: 15 }, workers: 1, mills: 3,
+    needs: { near: { fluss: 1 }, radius: 1, full: 1 },
+    info: 'Wassermühle: mahlt Korn für bis zu 3 Bäckereien. Muss an einem Fluss stehen.',
+  },
+  baeckerei: {
+    name: 'Bäckerei', size: [1, 1], buildable: true,
+    cost: { holz: 15, stein: 10 }, workers: 2, produces: { brot: 6 }, consumes: { nahrung: 6, brennholz: 1 }, mill: true,
+    info: 'Backt aus Korn Brot – Bürgerhäuser brauchen es. Braucht eine Mühle im Ort.',
   },
 
   // Nur als Anfangsbestand, nicht baubar
   turm: { name: 'Wehrturm', size: [1, 1], influence: 10, guards: { radius: 6, watchmen: 1 } },
-  kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40 },
+  kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40, serves: { radius: 16 } },
   schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50, guards: { radius: 10, watchmen: 2 } },
 };
 
 // Bauleiste: neue Gebäude hinten anhängen, damit die Tastenkürzel gleich bleiben
-export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache'];
+export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache', 'brunnen', 'muehle', 'baeckerei'];
+// Tastenkürzel in derselben Reihenfolge (Ziffern über e.key, Buchstaben als Taste neben WASD)
+export const BUILD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'E', 'R'];

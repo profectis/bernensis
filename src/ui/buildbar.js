@@ -1,7 +1,7 @@
 // Bauleiste: ein Knopf pro baubarem Gebäude (src/data/buildings.js → buildable) plus Weg und
 // Abreissen. Die Knöpfe zeigen Symbolbilder (src/render/sprites/symbols.js).
 
-import { BUILDINGS, BUILD_ORDER } from '../data/buildings.js';
+import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from '../data/buildings.js';
 import { TEXT } from '../data/texts.js';
 import { symbolCanvas } from '../render/sprites/symbols.js';
 import { makeCanvas } from '../render/pixels.js';
@@ -34,7 +34,7 @@ export class BuildBar {
       b.className = 'btn';
       const key = document.createElement('span');
       key.className = 'key';
-      key.textContent = tool === 'abreissen' ? 'X' : tool === 'weg' ? '0' : String(k + 1);
+      key.textContent = tool === 'abreissen' ? 'X' : tool === 'weg' ? '0' : BUILD_KEYS[k];
       const symbol = symbolCanvas(tool);
       const icon = buildingIcon(symbol ?? sprites[tool][0]);
       b.append(icon, key);

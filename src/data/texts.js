@@ -39,7 +39,7 @@ export const TEXT = {
   date: (d, monthName) => `${d.dayOfMonth}. ${monthName} ${d.year}`,
 
   // Ressourcen
-  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
+  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', brot: 'Brot', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
   stock: (n, cap) => `Im Lager: ${n} von ${cap}`,
   storageFullLine: 'Lager voll – was mehr anfällt, verdirbt.',
   lastsUntil: (month, year) => `Reicht bis etwa ${month} ${year}`,
@@ -49,7 +49,7 @@ export const TEXT = {
   influenceParts: {
     einwohner: 'Einwohner', gebaeude: 'Gebäude und besondere Bauten', jahre: 'Vollendete Jahre',
     winter: 'Winter ohne Not', stufe: 'Siedlungsstufe', ansehen: 'Ansehen aus Ereignissen',
-    buendnisse: 'Burgrechte', orte: 'Übernommene Orte', rechte: 'Herrschaftsrechte',
+    buendnisse: 'Burgrechte', orte: 'Übernommene Orte', rechte: 'Herrschaftsrechte', wohnstufen: 'Wohnstufen der Häuser',
   },
   influencePart: (label, n) => `${label}: ${n}`,
   influenceHint: 'Einfluss wächst mit Einwohnern, Bauten und Beständigkeit. Später erwirbst du damit Rechte anderer Orte.',
@@ -70,7 +70,15 @@ export const TEXT = {
   workers: (n) => `Arbeiter: ${n}`,
   producesPerWeek: (parts) => `Erzeugt bis ${parts} pro Woche`,
   housingInfo: (n) => `Wohnraum für ${n} Einwohner`,
-  servedInfo: (n) => `+${n} Wohnraum durch den Markt`,
+  houseLevel: (name, l, n, people) => `${name} (Wohnstufe ${l} von ${n}) · ${people} Einwohner`,
+  houseNext: (name, people) => `Für ein ${name} (${people} Einwohner) braucht es:`,
+  houseMissing: (names) => `Fehlt – steigt sonst bald ab: ${names}`,
+  houseTop: 'Höchste Wohnstufe erreicht.',
+  houseLevelsHint: 'Wohnstufen: Hütte (5) → Haus (7, mit Brennholz, Markt und Kirche) → Bürgerhaus (10, dazu Brunnen, Brot und eine Wache).',
+  levelCount: (n, name) => `${n} ${name === 'Haus' ? 'Häuser' : name === 'Hütte' ? 'Hütten' : 'Bürgerhäuser'}`,
+  millInfo: (n) => `Versorgt bis zu ${n} Bäckereien`,
+  consumesPerWeek: (parts) => `Verbraucht pro Woche: ${parts}`,
+  noMill: 'Keine freie Mühle – backt nicht. Baue eine Mühle am Fluss.',
   guardsInfo: (r, n) => `Bewacht den Umkreis von ${r} Feldern, ${n} Nachtwächter`,
   guardedYes: 'Bewacht – Diebe werden meist vertrieben',
   guardedNo: 'Unbewacht – baue ein Wachthaus in der Nähe',
@@ -103,6 +111,7 @@ export const TEXT = {
     near_holzfaeller: 'Kein Wald in der Nähe',
     near_fischer: 'Muss am Wasser stehen',
     near_steinbruch: 'Kein Fels, Hang oder Fluss in der Nähe',
+    near_muehle: 'Muss direkt an einem Fluss stehen',
     needsPath: 'Muss an einem Weg liegen',
     unreachable: 'Vom Ort aus nicht erreichbar',
   },
@@ -124,6 +133,11 @@ export const TEXT = {
     goodWinter: 'Gut durch den Winter gekommen – dein Einfluss wächst.',
     theft: (ev, res) => `Diebe haben in der Nacht ${ev.amount} ${res} gestohlen! Ein Wachthaus schützt die Vorräte in seiner Nähe.`,
     theftPrevented: 'Die Nachtwache hat Diebe vertrieben – die Vorräte sind sicher.',
+    housesUp: (n, name) => (n === 1 ? `Ein Haus ist zum ${name} aufgestiegen.` : `${n} Häuser sind zum ${name} aufgestiegen.`),
+    housesDown: (n, name) => {
+      const to = `${name === 'Hütte' ? 'zur' : 'zum'} ${name}`;
+      return n === 1 ? `Ein Haus ist ${to} abgestiegen – etwas fehlt.` : `${n} Häuser sind ${to} abgestiegen – etwas fehlt.`;
+    },
   },
 
   // Münzen (Berner Pfennig): 1 Pfund = 20 Schilling = 240 Pfennig
@@ -239,7 +253,7 @@ export const TEXT = {
     ['W A S D / Pfeiltasten', 'Karte verschieben'],
     ['Mausrad / + −', 'Zoomen'],
     ['Klick auf einen Ort (Übersicht)', 'Burgrecht, Rechte kaufen, Ortskarte öffnen'],
-    ['1 – 9', 'Gebäude zum Bauen wählen'],
+    ['1 – 9, Q E R', 'Gebäude zum Bauen wählen'],
     ['0', 'Weg bauen: Klick auf Anfang, dann Ende'],
     ['Klick auf ein Gebäude', 'Einzelheiten, Holzfäller einstellen'],
     ['X / Entf', 'Abreissen (auch Wege)'],

@@ -20,13 +20,15 @@ import { advanceStage, stageOf, nextStageOf, stageChecks } from './core/stages.j
 import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './story/events.js';
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
-import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
+import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES } from './core/settings.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
 import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
 import { allBuildings } from './core/towns.js';
+import { levelOf, needsStatus, levelCounts, isHouse, settleHouses } from './core/housing.js';
+import { HOUSE_LEVELS } from './data/housing.js';
 import {
   statusOf, distanceKm, burgrechtNeeds, makeBurgrecht, rightsOf, heldRight, rightPrice, pledgeSum,
   pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
@@ -239,6 +241,11 @@ async function enter(s) {
   // Übernommene Orte mit Ortskarte sind bebaubar (falls ihr Ort noch fehlt: nur der Ortskern)
   for (const id of s.ownedPlaceIds) {
     if (!s.towns[id] && manifest.local[id]) s.towns[id] = createTown(await loadMap(manifest.local[id]), PLACES_BY_ID[id], false);
+  }
+  // Wohnstufen beim Spielbeginn (oder in älteren Ständen) ohne Wartezeit bestimmen
+  if (!s.housingSettled) {
+    settleHouses(s);
+    s.housingSettled = true;
   }
   if (!s.stage) {
     // Siedlungsstufe beim Spielbeginn (oder nach dem Laden eines älteren Stands) still bestimmen
@@ -496,6 +503,7 @@ async function onTakeover(id) {
     // Orte mit Ortskarte werden bebaubar: Der Ortskern wird zum eigenen Ort, die Leute zu deinen
     const map = await loadMap(manifest.local[id]);
     state.towns[id] = createTown(map, p, false);
+    settleHouses(state, [state.towns[id]]);
     state.population += p.start?.population ?? 0;
     text.push(realmText(REALM_TEXTS.takeoverMap, id));
   }
@@ -672,9 +680,11 @@ function updateHud() {
 function resourceTooltip(id) {
   const s = townStats(state);
   if (id === 'einwohner') {
+    const counts = levelCounts(state);
     return [
       { text: `${TEXT.resources.einwohner}: ${fmt(state.population)}`, cls: 'head' },
       { text: TEXT.housing(fmt(state.population), fmt(s.housing)) },
+      { text: counts.map((c, l) => TEXT.levelCount(fmt(c.houses), HOUSE_LEVELS[l].name)).join(' · ') },
       { text: TEXT.workforce(fmt(s.workforce), fmt(s.jobs)) },
       { text: TEXT.employment(Math.round(s.employment * 100)), cls: s.employment < 1 ? 'bad' : null },
       ...(s.yearlyFood < s.consumption.nahrung * BALANCE.growthFoodMargin && state.population < s.housing
@@ -753,7 +763,7 @@ function describeTool(t) {
   if (def.info) lines.push({ text: def.info });
   lines.push({ text: TEXT.cost(costText(def.cost)), cls: missing(def.cost) ? 'bad' : null });
   lines.push(...buildingFacts(def));
-  lines.push({ text: TEXT.hotkey(BUILD_ORDER.indexOf(t) + 1), cls: 'hint' });
+  lines.push({ text: TEXT.hotkey(BUILD_KEYS[BUILD_ORDER.indexOf(t)]), cls: 'hint' });
   return lines;
 }
 
@@ -761,9 +771,29 @@ function describeTool(t) {
 function buildingFacts(def, b = null, stats = null) {
   const lines = [];
   if (def.housing) {
-    lines.push({ text: TEXT.housingInfo(def.housing + (b?.served ?? 0)) });
-    if (b?.served) lines.push({ text: TEXT.servedInfo(b.served), cls: 'good' });
+    // Wohnstufe und was für die nächste fehlt (src/core/housing.js)
+    const level = b ? levelOf(b) : 0;
+    const L = HOUSE_LEVELS[level];
+    lines.push({ text: TEXT.houseLevel(L.name, level + 1, HOUSE_LEVELS.length, L.housing), cls: b ? 'good' : null });
+    if (b && ownTown()) {
+      const st = needsStatus(state, b, ownTown().buildings);
+      const missingNow = st.needs.filter((n) => n.level <= level && !n.ok);
+      if (missingNow.length) lines.push({ text: TEXT.houseMissing(missingNow.map((n) => n.name).join(', ')), cls: 'bad' });
+      if (st.next !== null) {
+        lines.push({ text: TEXT.houseNext(HOUSE_LEVELS[st.next].name, HOUSE_LEVELS[st.next].housing) });
+        for (const n of st.needs.filter((x) => x.level === st.next)) lines.push({ text: `${n.ok ? '✓' : '✗'} ${n.name}`, cls: n.ok ? 'good' : 'bad' });
+      } else {
+        lines.push({ text: TEXT.houseTop });
+      }
+    } else if (!b) {
+      lines.push({ text: TEXT.houseLevelsHint, cls: 'hint' });
+    }
   }
+  if (def.mills) lines.push({ text: TEXT.millInfo(def.mills) });
+  if (def.consumes) {
+    lines.push({ text: TEXT.consumesPerWeek(Object.entries(def.consumes).map(([r, n]) => TEXT.amount(fmt(n), TEXT.resources[r])).join(', ')) });
+  }
+  if (b && def.mill && stats?.idle?.has(b)) lines.push({ text: TEXT.noMill, cls: 'bad' });
   if (def.storage) lines.push({ text: TEXT.storageInfo(def.storage) });
   if (def.guards) lines.push({ text: TEXT.guardsInfo(def.guards.radius, def.guards.watchmen) });
   if (b && def.guards) lines.push({ text: TEXT.coverageInfo(Math.round(coverage(state) * 100)) });
@@ -1225,8 +1255,8 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 
-const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft']);
-const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented']);
+const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft', 'housesDown']);
+const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented', 'housesUp']);
 function onEvent(ev) {
   // Herrschaft: Dialoge bzw. Meldungen
   if (ev.id === 'takeover') {
@@ -1250,6 +1280,7 @@ function onEvent(ev) {
   }
   let text = TEXT.events[ev.id];
   if (ev.id === 'newYear') text = text(ev.year);
+  else if (ev.id === 'housesUp' || ev.id === 'housesDown') text = text(ev.n, HOUSE_LEVELS[ev.level].name);
   else if (ev.id === 'theft') text = text(ev, TEXT.resources[ev.resource]);
   hud.toast(text, BAD_EVENTS.has(ev.id) ? 'bad' : GOOD_EVENTS.has(ev.id) ? 'good' : null);
   if (ev.id === 'theft') updateHud();
@@ -1263,7 +1294,7 @@ function atmosphere(dt) {
     return { dt, paused: true, phase: clock.dayPhase, daylight: daylight(4), town: { month: 4 }, light: lightAt(clock.dayPhase, 4, false), smoke: 0.3, snowfall: 0 };
   }
   const { month } = dateOf(state.day);
-  const climate = current.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null;
+  const climate = current?.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null; // current fehlt kurz beim Laden
   renderer.setSeason(month, climate);
   const snowy = snowyMonth(month, climate);
   // Rauch: Kochfeuer das ganze Jahr, im Winter wird geheizt – ohne Brennholz bleiben die Kamine kalt

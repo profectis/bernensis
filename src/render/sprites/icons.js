@@ -70,6 +70,17 @@ const SPRITES = {
       'o..o..o',
     ], 1, 0);
   },
+  brot: (pb) => {
+    pb.stamp([
+      '..mmmmm..',
+      '.mnoonom.',
+      'mnlonlonm',
+      'mnnlonlnm',
+      'mnnnnnnnm',
+      '.mnnnnnm.',
+      '..mmmmm..',
+    ], 0, 1);
+  },
   einwohner: (pb) => {
     pb.stamp([
       '..pp..',

@@ -11,6 +11,7 @@ import { RIGHTS, DEFAULT_RIGHTS, PLACE_SIZE } from '../data/rights.js';
 import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY } from '../data/balance.js';
 import { DAYS_PER_YEAR } from './time.js';
 import { allBuildings } from './towns.js';
+import { tollFactor } from './housing.js';
 
 export const PFUND = MONEY.pfennigPerSchilling * MONEY.schillingPerPfund;
 
@@ -152,7 +153,7 @@ export function weekTrade(state, stats, apply = true) {
   }
   const income = {
     markt,
-    zoll: markets ? state.population * TRADE.tollPerPerson : 0,
+    zoll: markets ? state.population * TRADE.tollPerPerson * tollFactor(state) : 0,
     buendnis: markets ? state.realm.allies.length * TRADE.allyToll : 0,
     rechte: rightsYield(state).money,
   };

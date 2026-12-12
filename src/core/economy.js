@@ -12,6 +12,7 @@ import { theftRoll } from '../buildings/security.js';
 import { stageOf } from './stages.js';
 import { allBuildings } from './towns.js';
 import { rightsYield, realmInfluence, weekTrade, realmWeek } from './realm.js';
+import { houseCapacity, housingWeek, housingInfluence, breadNeed } from './housing.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -38,7 +39,7 @@ export function townStats(state, month = dateOf(state.day).month) {
 
   for (const b of buildings) {
     const def = BUILDINGS[b.type];
-    if (def.housing) housing += def.housing + (b.served ?? 0);
+    if (def.housing) housing += houseCapacity(b);
     if (def.workers) jobs += def.workers;
     if (def.growth) growthBonus += def.growth;
     if (def.storage) capacity += def.storage;
@@ -47,9 +48,22 @@ export function townStats(state, month = dateOf(state.day).month) {
   const workforce = Math.floor(pop * BALANCE.workforceShare);
   const employment = jobs ? Math.min(1, workforce / jobs) : 1;
 
+  // Mühlen versorgen je `mills` Bäckereien; ohne Mühle backt keine
+  let millSlots = buildings.filter((b) => BUILDINGS[b.type].mills).reduce((n, b) => n + BUILDINGS[b.type].mills, 0);
+  const idle = new Set();
+  const input = zero();
+  const output = zero();
+
   for (const b of buildings) {
     const def = BUILDINGS[b.type];
     if (!def.produces) continue;
+    if (def.mill) {
+      if (millSlots <= 0) {
+        idle.add(b);
+        continue;
+      }
+      millSlots--;
+    }
     const local = def.season === 'ernte' ? climate.harvest ?? 1 : 1;
     const now = def.season ? SEASONAL[def.season][month] * local : 1;
     const avg = def.season ? SEASONAL_MEAN[def.season] * local : 1;
@@ -65,7 +79,9 @@ export function townStats(state, month = dateOf(state.day).month) {
         production[r] += n * base * now;
       }
       if (r === 'nahrung') yearlyFood += n * base * avg;
+      if (def.consumes) output[r] += n * base * now;
     }
+    for (const [r, n] of Object.entries(def.consumes ?? {})) input[r] += n * base * now;
   }
 
   // Erträge erworbener Rechte (Zehnt, Fischenz, Holzrecht) – das ganze Jahr gleich
@@ -82,8 +98,14 @@ export function townStats(state, month = dateOf(state.day).month) {
   consumption.nahrung = pop * BALANCE.foodPerPerson * need;
   const heating = BALANCE.heatingWood * SEASONAL.heizen[month] * (climate.heating ?? 1);
   consumption.brennholz = pop * (BALANCE.cookingWood + heating) * need;
+  consumption.brot = breadNeed(state) * need; // Bürgerhäuser
+  // Rohstoffe der Bäckereien (fallen weg, wenn sie nicht im Lager sind – siehe dayTick)
+  for (const r of RESOURCES) consumption[r] += input[r];
 
-  return { housing, jobs, workforce, employment, production, consumption, yearlyFood, capacity, growthBonus };
+  return {
+    housing, jobs, workforce, employment, production, consumption, yearlyFood, capacity, growthBonus,
+    convert: { input, output }, idle,
+  };
 }
 
 /** Kann der Spieler sich die Kosten leisten? */
@@ -105,6 +127,15 @@ export function dayTick(state) {
   const s = townStats(state, before.month);
   const res = state.resources;
   const k = 1 / BALANCE.daysPerWeek;
+
+  // Verarbeitung nur, wenn die Rohstoffe für heute im Lager sind
+  const { input, output } = s.convert;
+  if (RESOURCES.some((r) => input[r] > 0 && res[r] < input[r] * k)) {
+    for (const r of RESOURCES) {
+      s.consumption[r] -= input[r];
+      s.production[r] -= output[r];
+    }
+  }
 
   for (const r of RESOURCES) {
     const next = res[r] + (s.production[r] - s.consumption[r]) * k;
@@ -175,6 +206,9 @@ function weekStep(state, s, events) {
     events.push(theft);
   }
 
+  // Wohnstufen (src/core/housing.js)
+  events.push(...housingWeek(state));
+
   // Markthandel und Herrschaft (src/core/realm.js)
   if (state.realm) {
     weekTrade(state, s);
@@ -214,6 +248,7 @@ export function influence(state) {
     winter: state.stats.goodWinters * INFLUENCE.perGoodWinter,
     stufe: stageOf(state).bonus?.influence ?? 0,
     ansehen: state.story?.influence ?? 0,
+    wohnstufen: housingInfluence(state),
     ...realmInfluence(state),
   };
   return { total: Math.max(0, Object.values(parts).reduce((a, b) => a + b, 0)), parts };
