@@ -1,0 +1,209 @@
+// Der Ort des Spielers: Gebäude und Wege (serialisierbar, liegt in state.town) plus
+// ein Laufzeit-Index für schnelle Abfragen (Belegung, Wege, Äcker), der nicht gespeichert wird.
+//
+// town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served? }],
+//          paths: [Tile-Index, …] }
+
+import { BUILDINGS } from '../data/buildings.js';
+import { hash2 } from '../map/noise.js';
+import { layoutSettlement } from './settlement.js';
+import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
+
+/** Neuen Ort aus dem Ortskern-Layout und dem Anfangsbestand (places.js → start) anlegen. */
+export function createTown(map, place) {
+  const layout = layoutSettlement(map, place);
+  const town = {
+    placeId: place.id,
+    layout: place.settlement?.layout ?? 'dorf',
+    buildings: layout.objects.map(({ type, x, y, w, h, variant, name }) => ({ type, x, y, w, h, variant, ...(name ? { name } : {}) })),
+    paths: [],
+  };
+  layout.path.forEach((v, i) => v && town.paths.push(i));
+
+  // Betriebe des Anfangsbestands an guten Stellen nahe beim Ortskern anlegen
+  const anchor = map.places.find((p) => p.id === place.id);
+  for (const [type, count] of Object.entries(place.start?.buildings ?? {})) {
+    for (let n = 0; n < count; n++) {
+      const idx = indexTown(map, town);
+      const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40);
+      if (spot) addBuilding(map, town, type, spot[0], spot[1]);
+    }
+  }
+  refreshTown(map, town);
+  return town;
+}
+
+function bestSpot(map, idx, type, cx, cy, r) {
+  let best = null;
+  let bestScore = -Infinity;
+  for (let y = cy - r; y <= cy + r; y++) {
+    for (let x = cx - r; x <= cx + r; x++) {
+      const p = checkPlacement(map, idx, type, x, y);
+      if (!p.ok) continue;
+      const score = p.eff * 10 - Math.hypot(x - cx, y - cy) * 0.25 + hash2(x, y, 17) * 0.1;
+      if (score > bestScore) {
+        bestScore = score;
+        best = [x, y];
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Laufzeit-Index: occupied (Gebäude-Index oder -1), path, field (1 = Acker),
+ * reach (1 = vom Wegnetz aus über freies, eigenes Land erreichbar).
+ */
+export function indexTown(map, town) {
+  const N = map.width * map.height;
+  const idx = {
+    home: map.regionIndexOf(town.placeId),
+    occupied: new Int32Array(N).fill(-1),
+    path: new Uint8Array(N),
+    field: new Uint8Array(N),
+  };
+  town.buildings.forEach((b, id) => {
+    for (let j = 0; j < b.h; j++) for (let i = 0; i < b.w; i++) idx.occupied[map.index(b.x + i, b.y + j)] = id;
+    for (const f of b.fields ?? []) idx.field[f] = 1;
+  });
+  for (const i of town.paths) idx.path[i] = 1;
+  idx.reach = reachable(map, idx, town.paths);
+  return idx;
+}
+
+/** Flutfüllung ab den Wegen über begehbares Land (eigenes Gebiet, baubar, unbebaut; Flüsse per Brücke). */
+function reachable(map, idx, starts) {
+  const W = map.width;
+  const reach = new Uint8Array(W * map.height);
+  const queue = [];
+  for (const i of starts) {
+    if (!reach[i]) {
+      reach[i] = 1;
+      queue.push(i);
+    }
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const i = queue[q];
+    const x = i % W;
+    const y = Math.floor(i / W);
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (!passable(map, idx, nx, ny)) continue;
+      const j = map.index(nx, ny);
+      if (reach[j] || idx.occupied[j] >= 0) continue;
+      reach[j] = 1;
+      queue.push(j);
+    }
+  }
+  return reach;
+}
+
+/** Äcker, Leistung und Marktnähe aller Gebäude neu berechnen; gibt den neuen Index zurück. */
+export function refreshTown(map, town) {
+  for (const b of town.buildings) delete b.fields;
+  const idx = indexTown(map, town);
+  const markets = [];
+  for (const b of town.buildings) {
+    const def = BUILDINGS[b.type];
+    const needs = def.needs ?? {};
+    if (needs.fields) {
+      b.fields = claimFields(map, idx, b, needs, idx.field);
+      for (const f of b.fields) idx.field[f] = 1;
+      b.eff = fieldEfficiency(map, needs, b.fields);
+    } else if (needs.near) {
+      b.eff = Math.min(1, nearTiles(map, b, needs).score / needs.full);
+    }
+    if (def.serves) markets.push(b);
+  }
+  for (const b of town.buildings) {
+    if (!BUILDINGS[b.type].housing) continue;
+    const bonus = Math.max(0, ...markets
+      .filter((m) => Math.hypot(b.x - (m.x + m.w / 2 - 0.5), b.y - (m.y + m.h / 2 - 0.5)) <= BUILDINGS[m.type].serves.radius + 0.5)
+      .map((m) => BUILDINGS[m.type].serves.housing));
+    if (bonus) b.served = bonus;
+    else delete b.served;
+  }
+  return idx;
+}
+
+// Hausvarianten (src/render/sprites/buildings.js): 0–3 Stroh/Schindeln, 4–5 Ziegel, 6–8 Reihenhäuser.
+function houseVariant(map, town, idx, x, y) {
+  const h = hash2(x, y, 71);
+  if (town.layout === 'stadt') {
+    const nb = (dx) => {
+      const id = map.inBounds(x + dx, y) ? idx.occupied[map.index(x + dx, y)] : -1;
+      return id >= 0 && town.buildings[id].type === 'haus';
+    };
+    return nb(-1) || nb(1) ? 6 + Math.floor(h * 3) : 4 + Math.floor(h * 2);
+  }
+  const pool = town.layout === 'burg' ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3];
+  return pool[Math.floor(h * pool.length)];
+}
+
+/** Gebäude ohne Prüfung einfügen, an das Wegnetz anschliessen und den Ort neu berechnen. */
+export function addBuilding(map, town, type, x, y) {
+  const [w, h] = BUILDINGS[type].size;
+  let idx = indexTown(map, town);
+  const variant = type === 'haus' ? houseVariant(map, town, idx, x, y) : 0;
+  const b = { type, x, y, w, h, variant };
+  town.buildings.push(b);
+  idx = indexTown(map, town);
+  connectToPaths(map, town, idx, b);
+  return { building: b, idx: refreshTown(map, town) };
+}
+
+export function removeBuilding(map, town, b) {
+  town.buildings.splice(town.buildings.indexOf(b), 1);
+  return refreshTown(map, town);
+}
+
+export function buildingAt(map, town, idx, x, y) {
+  if (!map.inBounds(x, y)) return null;
+  const id = idx.occupied[map.index(x, y)];
+  return id >= 0 ? town.buildings[id] : null;
+}
+
+/**
+ * Kürzesten Weg vom Gebäude zum bestehenden Wegnetz suchen (Breitensuche über freies,
+ * eigenes Land; Flüsse werden auf Brücken gequert) und als Weg anlegen. Die Südseite wird
+ * bevorzugt (Eingang).
+ */
+function connectToPaths(map, town, idx, b, maxLen = 40) {
+  const W = map.width;
+  const border = tilesAround(map, b, 1).filter(({ d }) => d <= 1).map(({ i }) => i);
+  border.sort((p, q) => Math.floor(q / W) - Math.floor(p / W)); // Süden zuerst
+  if (border.some((i) => idx.path[i])) return;
+
+  const prev = new Int32Array(map.width * map.height).fill(-2);
+  const dist = new Map();
+  const queue = [];
+  const walkable = (i) => passable(map, idx, i % W, Math.floor(i / W)) && idx.occupied[i] < 0;
+  for (const i of border) {
+    if (!walkable(i)) continue;
+    prev[i] = -1;
+    dist.set(i, 0);
+    queue.push(i);
+  }
+  for (let q = 0; q < queue.length; q++) {
+    const i = queue[q];
+    const d = dist.get(i);
+    if (d >= maxLen) continue;
+    const x = i % W;
+    const y = Math.floor(i / W);
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      if (!map.inBounds(x + dx, y + dy)) continue;
+      const j = map.index(x + dx, y + dy);
+      if (prev[j] !== -2) continue;
+      if (idx.path[j]) {
+        // Ziel erreicht: Weg zurückverfolgen
+        for (let k = i; k !== -1; k = prev[k]) town.paths.push(k);
+        return;
+      }
+      if (!walkable(j)) continue;
+      prev[j] = i;
+      dist.set(j, d + 1);
+      queue.push(j);
+    }
+  }
+}
