@@ -2,7 +2,7 @@
 // ein Laufzeit-Index für schnelle Abfragen (Belegung, Wege, Äcker), der nicht gespeichert wird.
 //
 // town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served? }],
-//          paths: [Tile-Index, …] }
+//          paths: [Tile-Index, …] }  – Wege des Ortes; Landstrassen kommen aus der Karte (map.road)
 
 import { BUILDINGS } from '../data/buildings.js';
 import { hash2 } from '../map/noise.js';
@@ -18,7 +18,7 @@ export function createTown(map, place) {
     buildings: layout.objects.map(({ type, x, y, w, h, variant, name }) => ({ type, x, y, w, h, variant, ...(name ? { name } : {}) })),
     paths: [],
   };
-  layout.path.forEach((v, i) => v && town.paths.push(i));
+  layout.path.forEach((v, i) => v && !map.road[i] && town.paths.push(i)); // Strassen liefert die Karte
 
   // Betriebe des Anfangsbestands an guten Stellen nahe beim Ortskern anlegen
   const anchor = map.places.find((p) => p.id === place.id);
@@ -67,7 +67,15 @@ export function indexTown(map, town) {
     for (const f of b.fields ?? []) idx.field[f] = 1;
   });
   for (const i of town.paths) idx.path[i] = 1;
-  idx.reach = reachable(map, idx, town.paths);
+  // Landstrassen der Karte zählen als Wege (ältere Spielstände: nur, wo nichts darauf steht)
+  const starts = [...town.paths];
+  for (let i = 0; i < N; i++) {
+    if (map.road[i] && idx.occupied[i] < 0) {
+      idx.path[i] = 1;
+      starts.push(i);
+    }
+  }
+  idx.reach = reachable(map, idx, starts);
   return idx;
 }
 

@@ -11,7 +11,8 @@ export function layoutSettlement(map, place) {
   const N = W * map.height;
   const home = map.regionIndexOf(place.id);
   const occupied = new Int32Array(N).fill(-1); // Index in objects
-  const path = new Uint8Array(N);
+  // Landstrassen (src/data/roads.js) gehören von Anfang an zum Wegnetz; Häuser reihen sich daran
+  const path = Uint8Array.from(map.road, (r) => (r ? 1 : 0));
   const objects = [];
   const anchor = map.places.find((p) => p.id === place.id);
   if (!spec || !anchor) return { objects, occupied, path };

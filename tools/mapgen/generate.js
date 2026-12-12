@@ -4,13 +4,17 @@
 // Aufbau wie beim späteren swisstopo-Import:
 //   1. Quellmodell liefert pro Punkt (LV95): Höhe, Gewässer, Wald-Neigung, Gemeinde
 //   2. classify() leitet daraus den Terrain-Typ ab (Wiese, Hang, Fels, Gebirge …)
-//   3. Ebenen werden kodiert und mit Regionen, Orten, Beschriftungen gespeichert
-// Für echte Daten wird nur Schritt 1 ausgetauscht.
+//   3. Strassen (src/data/roads.js) werden auf der Übersicht durchs Gelände gelegt und auf den
+//      Ortskarten in feinerer Auflösung nachgeführt
+//   4. Ebenen werden kodiert und mit Regionen, Orten, Strassen, Beschriftungen gespeichert
+// Für echte Daten wird nur Schritt 1 ausgetauscht (Strassen später z. B. aus dem IVS).
 
 import { fbm } from '../../src/map/noise.js';
 import { encodeLayer, MAP_FORMAT } from '../../src/map/format.js';
 import { TERRAIN } from '../../src/data/terrain.js';
-import { PLACES } from '../../src/data/places.js';
+import { PLACES, PLACES_BY_ID } from '../../src/data/places.js';
+import { ROADS } from '../../src/data/roads.js';
+import { findPath, staircase } from '../../src/map/pathfind.js';
 import { GEO } from './placeholder-geo.js';
 
 const TERRAIN_IDS = TERRAIN.map((t) => t.id);
@@ -283,9 +287,123 @@ export function smoothTerrain(terrain, width, height, passes = 2) {
 }
 
 // ---------------------------------------------------------------------------
+// Strassen
+
+// Kosten je Tile für die Wegsuche: Wiesen bevorzugt, Brücken kurz, Seen umgehen
+const ROAD_COST = { wiese: 1, hang: 2.2, wald: 2.5, fels: 6, gebirge: 16, fluss: 5, see: 80 };
+
+/** Erster Punkt auf der Strecke a (ausserhalb) → b (innerhalb), der in der Karte liegt. */
+function edgePoint(a, b, inside) {
+  let lo = 0;
+  let hi = 1;
+  for (let k = 0; k < 20; k++) {
+    const t = (lo + hi) / 2;
+    if (inside([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t])) hi = t;
+    else lo = t;
+  }
+  return [a[0] + (b[0] - a[0]) * hi, a[1] + (b[1] - a[1]) * hi];
+}
+
+/** Linienzug (Tile-Koordinaten) auf die Karte zuschneiden: Abschnitte innerhalb, mit Randpunkten. */
+function clipRuns(pts, width, height) {
+  const inside = ([x, y]) => x >= 0 && y >= 0 && x <= width - 1 && y <= height - 1;
+  const runs = [];
+  let run = null;
+  for (let k = 0; k < pts.length; k++) {
+    const p = pts[k];
+    if (inside(p)) {
+      if (!run) {
+        run = k > 0 ? [edgePoint(pts[k - 1], p, inside)] : [];
+        runs.push(run);
+      }
+      run.push(p);
+    } else if (run) {
+      run.push(edgePoint(p, pts[k - 1], inside));
+      run = null;
+    } else if (k > 0) {
+      // Strecke schneidet die Karte, ohne dass ein Punkt darin liegt
+      const a = pts[k - 1];
+      const mid = [(a[0] + p[0]) / 2, (a[1] + p[1]) / 2];
+      if (inside(mid)) runs.push([edgePoint(a, mid, inside), mid, edgePoint(p, mid, inside)]);
+    }
+  }
+  const tile = ([x, y]) => [Math.round(Math.min(width - 1, Math.max(0, x))), Math.round(Math.min(height - 1, Math.max(0, y)))];
+  return runs.map((r) => r.map(tile)).filter((r) => r.length >= 2);
+}
+
+/** Douglas-Peucker: Linienzug vereinfachen (Toleranz in Koordinaten-Einheiten). */
+function simplify(pts, tol) {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts[pts.length - 1]];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let worst = 0;
+  let at = 0;
+  for (let k = 1; k < pts.length - 1; k++) {
+    const p = pts[k];
+    const d = Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / len;
+    if (d > worst) {
+      worst = d;
+      at = k;
+    }
+  }
+  if (worst <= tol) return [a, b];
+  return [...simplify(pts.slice(0, at + 1), tol).slice(0, -1), ...simplify(pts.slice(at), tol)];
+}
+
+/**
+ * Strassen auf einer Karte anlegen. lines: [{ index, pts: [[x, y] Tile-Koordinaten] }], index = Strasse + 1.
+ * Liefert die Ebene (Strassen-Nummer je Tile, 0 = keine) und die gefundenen Tile-Folgen.
+ */
+function layRoads(terrain, width, height, lines) {
+  const N = width * height;
+  const road = new Uint8Array(N);
+  const base = new Float32Array(N);
+  for (let i = 0; i < N; i++) base[i] = ROAD_COST[TERRAIN_IDS[terrain[i]]] ?? 2;
+  const cost = (i) => (road[i] ? 0.6 : base[i]); // vorhandene Strassen mitbenutzen
+  const routes = [];
+  for (const line of lines) {
+    const { index, pts } = line;
+    for (const run of clipRuns(pts, width, height)) {
+      const tiles = [];
+      for (let k = 1; k < run.length; k++) {
+        const a = run[k - 1][1] * width + run[k - 1][0];
+        const b = run[k][1] * width + run[k][0];
+        const found = findPath(width, height, a, b, cost, N, true);
+        if (!found) continue;
+        const p = staircase(width, found, cost);
+        for (const i of p) if (!road[i]) road[i] = index;
+        tiles.push(...(tiles.length ? p.slice(1) : p));
+      }
+      if (tiles.length) routes.push({ index, tiles, line });
+    }
+  }
+  return { road, routes };
+}
+
+/** Strassen der Übersicht als Linienzüge in LV95, je Abschnitt zwischen zwei Orten. */
+function overviewLines(spec) {
+  const toTile = ([e, n]) => [(e - spec.e0) / spec.mpt - 0.5, (spec.n0 - n) / spec.mpt - 0.5];
+  const lines = [];
+  ROADS.forEach((r, k) => {
+    for (let s = 1; s < r.via.length; s++) {
+      const a = PLACES_BY_ID[r.via[s - 1]];
+      const b = PLACES_BY_ID[r.via[s]];
+      if (!a || !b) throw new Error(`Strasse ${r.id}: unbekannter Ort`);
+      lines.push({ index: k + 1, pts: [toTile(a.lv95), toTile(b.lv95)], from: a, to: b });
+    }
+  });
+  return lines;
+}
+
+// ---------------------------------------------------------------------------
 // Karte erzeugen
 
-export function generateMap(model, spec) {
+/**
+ * roadLines: Strassen als Linienzüge in LV95 ([{ index, pts }]); auf der Übersicht null –
+ * dann werden sie aus src/data/roads.js zwischen den Orten gesucht. out.roadLines erhält
+ * die gefundenen Strassen der Übersicht für die Ortskarten.
+ */
+export function generateMap(model, spec, roadLines = null, out = {}) {
   const { id, level, name, width, height, mpt, e0, n0, placeId } = spec;
   const N = width * height;
   const terrain = new Uint8Array(N);
@@ -319,6 +437,24 @@ export function generateMap(model, spec) {
   const toTile = ([e, n]) => [Math.floor((e - e0) / mpt), Math.floor((n0 - n) / mpt)];
   const inside = ([x, y]) => x >= 0 && y >= 0 && x < width && y < height;
 
+  // Strassen
+  const lv95ToTile = ([e, n]) => [(e - e0) / mpt - 0.5, (n0 - n) / mpt - 0.5];
+  const tileToLv95 = (i) => [e0 + ((i % width) + 0.5) * mpt, n0 - (Math.floor(i / width) + 0.5) * mpt];
+  let roads;
+  if (roadLines) {
+    roads = layRoads(terrain, width, height, roadLines.map((l) => ({ index: l.index, pts: l.pts.map(lv95ToTile) })));
+  } else {
+    const lines = overviewLines(spec);
+    roads = layRoads(terrain, width, height, lines);
+    // Für die Ortskarten: Abschnitte vereinfachen, Enden genau auf die Orte legen
+    out.roadLines = roads.routes.map((r) => {
+      const pts = simplify(r.tiles.map(tileToLv95), mpt * 1.2);
+      pts[0] = r.line.from.lv95;
+      pts[pts.length - 1] = r.line.to.lv95;
+      return { index: r.index, pts };
+    });
+  }
+
   const places = [];
   for (const p of PLACES) {
     const t = toTile(p.lv95);
@@ -345,8 +481,10 @@ export function generateMap(model, spec) {
       terrain: encodeLayer(terrain, 'rle8'),
       elevation: encodeLayer(elevation, 'u16le'),
       region: encodeLayer(region, 'rle16'),
+      road: encodeLayer(roads.road, 'rle8'),
     },
     regions: PLACES.map((p) => ({ id: p.id, name: p.name })),
+    roads: ROADS.map((r) => ({ id: r.id, name: r.name })), // Index im Layer = Position + 1
     places,
     labels,
   };
@@ -359,10 +497,11 @@ export function buildAllMaps() {
   const model = createPlaceholderModel();
   const files = {};
 
+  const overview = {};
   files['kanton-bern.json'] = generateMap(model, {
     id: 'kanton-bern', level: 'overview', name: 'Kanton Bern',
     mpt: 200, width: 200, height: 215, e0: 2588000, n0: 1206000,
-  });
+  }, null, overview);
 
   const local = {};
   for (const p of PLACES.filter((q) => q.playable)) {
@@ -374,7 +513,7 @@ export function buildAllMaps() {
       id: `ort-${p.id}`, level: 'local', name: p.name, placeId: p.id,
       mpt, width: size, height: size,
       e0: Math.round(ce - (size * mpt) / 2), n0: Math.round(cn + (size * mpt) / 2),
-    });
+    }, overview.roadLines);
     local[p.id] = path;
   }
 

@@ -31,6 +31,9 @@ export class GameMap {
     this.elevation = json.layers.elevation ? decodeLayer(json.layers.elevation, n) : null;
     this.region = json.layers.region ? decodeLayer(json.layers.region, n) : new Uint8Array(n);
     this.regions = json.regions ?? []; // Index im Layer = Position + 1 (0 = keine Region)
+    // Strassen zwischen den Orten (src/data/roads.js); ältere Karten haben noch keine
+    this.road = json.layers.road ? decodeLayer(json.layers.road, n) : new Uint8Array(n);
+    this.roads = json.roads ?? []; // Index im Layer = Position + 1 (0 = keine Strasse)
     this.places = json.places ?? [];
     this.labels = json.labels ?? [];
   }
@@ -58,6 +61,11 @@ export class GameMap {
   regionAt(x, y) {
     const r = this.regionIndexAt(x, y);
     return r ? this.regions[r - 1] : null;
+  }
+
+  roadAt(x, y) {
+    const r = this.road[this.index(x, y)];
+    return r ? this.roads[r - 1] : null;
   }
 
   regionIndexOf(id) {
