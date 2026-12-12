@@ -77,7 +77,9 @@ Zwei Ebenen, beide im **selben Datenformat**:
 }
 ```
 
-Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
+Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`).
+
+Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/buildings/settlement.js` aus `settlement` in `src/data/places.js` erzeugt – Grundlage für den Anfangsbestand in M2. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
 
 ## Spielmechanik (Version 1)
 
