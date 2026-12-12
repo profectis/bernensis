@@ -1,0 +1,123 @@
+# Bernensis – Pixelart-Aufbauspiel „Kanton Bern"
+
+Gemütliches 2D-Aufbaustrategiespiel (Top-down, tile-basiert) im alten Kanton Bern ab 1300.
+Inspiration Manor Lords, aber bewusst simpel: Wachstum und Atmosphäre statt Mikromanagement.
+
+## Eckdaten
+
+- **Startorte** (eine gemeinsame Karte): Bern (leicht), Thun (mittel), Reutigen (schwer).
+- **Ziel:** vom Dorf zur Region wachsen, danach die anderen Orte friedlich übernehmen, bis der ganze Kanton dem Spieler gehört.
+- **Sprache:** alle Texte im Spiel auf Deutsch (Schweizer Rechtschreibung: „ss" statt „ß").
+- **Plattform:** Desktop-Browser. Maus (Klick, Rechtsklick, Mausrad-Zoom, Kamera ziehen), Hover-Tooltips, Tastenkürzel.
+- **Quellenangabe:** „© swisstopo" muss im Spiel sichtbar sein, sobald echte Daten verwendet werden.
+
+### Später geplant – jetzt NICHT umsetzen, aber Architektur offenhalten
+- Weitere Orte bzw. alle Gemeinden des Kantons.
+- Die restliche Alte Eidgenossenschaft (13 Orte).
+- Echte Topografie aus swisstopo-Daten (DHM25, swissTLM3D, Gemeindegrenzen).
+
+→ Orte, Regionen und Karten sind deshalb **datengetrieben**: Ein neuer Ort ist ein Eintrag in `src/data/`, keine Code-Änderung.
+
+## Technik
+
+- HTML5 Canvas + Vanilla JavaScript (ES-Module), **kein Framework, kein Build-Schritt nötig**.
+- Lokal: beliebiger statischer Server, z. B. `npx serve .` oder `python -m http.server 8000`. Später GitHub Pages (statisch, daher ohne Build deploybar).
+- Pixelart: 16×16-Tiles, nur ganzzahlige Skalierung, `ctx.imageSmoothingEnabled = false`.
+- Sprites im Code als Pixel-Arrays mit Paletten-Indizes (`src/render/sprites/`), keine externen Bilddateien. Eine einzige, begrenzte Palette in `src/render/palette.js`.
+- Speichern/Laden über `localStorage` (Spielstand mit Versionsnummer, damit spätere Formate migriert werden können).
+
+### Ordnerstruktur
+
+```
+index.html
+src/
+  main.js            Einstieg, Game-Loop
+  core/              Zustand, Zeit/Ticks, Events, Speichern/Laden
+  map/               Kartenmodell, Laden/Dekodieren der Tile-Daten, Abfragen (Terrain, Region)
+  render/            Canvas-Renderer, Kamera, Palette, Sprites, Effekte (Rauch, Licht, Schnee)
+  buildings/         Gebäudelogik, Platzierungsregeln, Produktion
+  ui/                HUD, Tooltips, Menüs, Eingabe (Maus/Tastatur)
+  story/             Story-Ereignisse und deren Auslösung
+  data/              NUR Daten: Orte, Gebäude, Texte, Terrain-Typen, Balancing
+    maps/            Kompakte Kartendaten (generiert oder handgestaltet)
+tools/               Node-Skripte zur Datenumwandlung (swisstopo → src/data/maps/)
+  raw/               Rohdaten, NICHT im Repo (.gitignore)
+```
+
+Regel: **Spieldaten (Orte, Gebäude, Texte, Zahlen) gehören in `src/data/`, nicht in die Logik.**
+
+## Karten
+
+Strikt Top-down. Layout real wiedererkennbar (Aare, Thunersee, Kander, Stockhornkette, Mittelland).
+
+Zwei Ebenen, beide im **selben Datenformat**:
+1. **Übersichtskarte Kanton** (1 Tile ≈ 200 m): Gelände, Gewässer, Wald, Gemeindegebiete als Regionen, eigene vs. fremde Orte farblich markiert.
+2. **Ortskarte pro Gemeinde** (1 Tile ≈ 20 m): detailliert und bebaubar, aus denselben Daten abgeleitet.
+
+### Kartenformat (`src/data/maps/*.json`)
+
+```jsonc
+{
+  "format": 1,
+  "id": "kanton-bern",
+  "level": "overview",            // "overview" | "local"
+  "width": 200, "height": 200,    // in Tiles
+  "metersPerTile": 200,
+  "origin": { "crs": "LV95", "e": 2590000, "n": 1205000 }, // NW-Ecke; Platzhalter-Werte bis zum echten Import
+  "terrainTypes": ["wiese", "wald", "fels", "fluss", "see", "hang", "gebirge"],
+  "layers": {
+    "terrain":   "<RLE- oder base64-kodierte Indizes in terrainTypes>",
+    "elevation": "<optional, base64 Uint16, Meter>",
+    "region":    "<Index in regions[], 0 = keine>"
+  },
+  "regions": [ { "id": "bern", "name": "Bern" }, { "id": "thun", "name": "Thun" } ],
+  "places":  [ { "id": "bern", "x": 60, "y": 40 } ]
+}
+```
+
+Platzhalterkarten (handgestaltet bzw. prozedural) und später die swisstopo-Konvertierung (`tools/`) erzeugen exakt dieses Format. Heutige Gemeindegrenzen gelten als Näherung für die historischen; moderne Elemente (Strassen, Siedlungen, Stauseen) werden ignoriert. Rohdaten werden nie live geladen und nie committet.
+
+## Spielmechanik (Version 1)
+
+- **Ressourcen:** Holz, Stein, Nahrung, Einwohner (erweiterbar; Münzen/Ansehen ab M5).
+- **Gebäude:** Wohnhaus, Hof, Holzfäller, Steinbruch, Markt, Kirche/Kapelle.
+- **Terrain:** Wiese, Wald, Fels, Fluss, See (+ Hang/Gebirge aus Höhendaten). Platzierungsregeln, z. B. Holzfäller nahe Wald, Steinbruch nahe Fels.
+- **Jahreszeiten:** Im Winter wächst keine Nahrung, Holzverbrauch zum Heizen steigt.
+- **Bevölkerung** wächst bei genug Nahrung und Wohnraum.
+- **Stufen:** Dorf → Marktflecken → Stadt → Region.
+
+### Übernahme: „Herrschaftsrechte erwerben" (Vorschlag)
+
+Friedlich und historisch passend – Bern hat sein Territorium weitgehend durch Kauf, Pfand und Bündnisse erworben:
+1. **Burgrecht schliessen** (Einfluss): Handel und Ansehen mit einem Ort aufbauen (Marktverbindung, Geschenke, Kapelle/Pilger). Ab genug Einfluss wird der Ort verbündet und zeigt seine Rechte.
+2. **Rechte kaufen oder als Pfand nehmen:** Jeder fremde Ort hat 2–4 Rechte (z. B. Twing und Bann, Zehnt, Markt-/Zollrecht, Burg). Rechte kosten Münzen; alternativ leiht man dem verschuldeten Herrn Geld gegen ein Pfand – wird es nicht ausgelöst, fällt das Recht an den Spieler (Story-Ereignis).
+3. **Übernahme:** Sind alle Rechte eines Ortes erworben, gehört er dem Spieler; seine Region färbt sich, seine Ortskarte wird bebaubar.
+
+## Startorte
+
+- **Bern (leicht):** Aareschlaufe, viel Ackerland und Handel, hohe Ansprüche der Bevölkerung. 1191 von Herzog Berchtold V. von Zähringen gegründet; der Legende nach nach dem ersten erlegten Tier, einem Bären, benannt.
+- **Thun (mittel):** Ausfluss der Aare aus dem Thunersee; Fischerei, Handel, Schloss bietet Schutz, Tor zum Oberland. Zähringer-Burg; 1218 an die Kyburger vererbt; 1322 Brudermord im Schloss (Eberhard II. an Hartmann II.); 1384 nach dem Burgdorferkrieg endgültig bernisch.
+- **Reutigen (schwer):** Nordosthang der Stockhornkette nahe der Kander; viel Holz und Stein, wenig Ackerland, harte Winter. Um 1300 als „Rötingen" erwähnt; Herrschaft Strättligen, um 1308 an die von Burgistein. Marien-Wallfahrtskapelle (12. Jh., Wandmalereien 14.–15. Jh.) bringt Ansehen und Handel durch Pilger. Bubenberg und Schütz verkauften ihre Rechte an Bern (vor 1486 bzw. 1494). Wappen: goldenes „H" mit Kreuz auf Blau (von Hans Schütz).
+
+Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ereignisse (Texte in `src/data/`).
+
+## Grafik & Stimmung
+
+Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter: Schnee, kühles Blau – die Häuser leuchten trotzdem warm.
+
+## Meilensteine
+
+| # | Inhalt | Ergebnis |
+|---|---|---|
+| **M1** | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
+| **M2** | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
+| **M3** | Jahreszeiten & Stimmung | Jahres- und Tageszyklus, Winter-Effekte (keine Ernte, Heizholz), Schnee-Palette, Rauch, leuchtende Fenster am Abend |
+| **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
+| **M5** | Übernahme | Münzen/Ansehen, Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
+| später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
+
+## Arbeitsweise
+
+- Kleine, sinnvolle Commits mit aussagekräftigen Messages; nach jedem Meilenstein pushen.
+- Nach jedem Meilenstein kurz im Browser testen und beschreiben, wie man lokal startet.
+- Rohe swisstopo-Daten niemals committen, nur die umgewandelten Karten.

@@ -1,0 +1,27 @@
+# Abhängigkeiten
+node_modules/
+
+# Build-Ausgabe
+dist/
+.vite/
+
+# Rohdaten (swisstopo etc.) – nur die umgewandelten Karten unter src/data/maps/ kommen ins Repo
+tools/raw/
+*.tif
+*.tiff
+*.gpkg
+
+# Logs & Caches
+*.log
+npm-debug.log*
+.cache/
+
+# Editor & Betriebssystem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Lokale Claude-Einstellungen
+.claude/settings.local.json
