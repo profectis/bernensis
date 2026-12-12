@@ -78,13 +78,7 @@ export class Hud {
     $('menu-save').addEventListener('click', onSave);
     $('menu-load').addEventListener('click', onLoad);
     $('menu-close').addEventListener('click', () => this.toggleMenu(false));
-    $('menu-new').addEventListener('click', () => {
-      if ($('menu-new').classList.contains('warn')) onNew();
-      else {
-        $('menu-new').classList.add('warn');
-        $('menu-new').textContent = TEXT.newGameConfirm;
-      }
-    });
+    $('menu-new').addEventListener('click', () => onNew()); // öffnet den Startbildschirm
     $('menu').addEventListener('click', (e) => {
       if (e.target === $('menu')) this.toggleMenu(false);
     });
@@ -110,6 +104,10 @@ export class Hud {
 
   setSpeed(i) {
     this.speedButtons.forEach((b, k) => b.classList.toggle('active', k === i));
+  }
+
+  setStage(text) {
+    $('hud-stage').textContent = text;
   }
 
   setDate(text) {

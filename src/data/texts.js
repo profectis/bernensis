@@ -46,7 +46,10 @@ export const TEXT = {
   lastsYear: 'Reicht für die nächsten zwölf Monate',
   heatingHint: (n) => `Im Winter verheizt jeder Einwohner bis ${n} Brennholz pro Woche, dazu kommt etwas zum Kochen.`,
   buildHint: 'Bauholz braucht es zum Bauen.',
-  influenceParts: { einwohner: 'Einwohner', gebaeude: 'Gebäude und besondere Bauten', jahre: 'Vollendete Jahre', winter: 'Winter ohne Not' },
+  influenceParts: {
+    einwohner: 'Einwohner', gebaeude: 'Gebäude und besondere Bauten', jahre: 'Vollendete Jahre',
+    winter: 'Winter ohne Not', stufe: 'Siedlungsstufe', ansehen: 'Ansehen aus Ereignissen',
+  },
   influencePart: (label, n) => `${label}: ${n}`,
   influenceHint: 'Einfluss wächst mit Einwohnern, Bauten und Beständigkeit. Später erwirbst du damit Rechte anderer Orte.',
   production: (n) => `Erzeugung: +${n} pro Woche`,
@@ -122,6 +125,45 @@ export const TEXT = {
     theftPrevented: 'Die Nachtwache hat Diebe vertrieben – die Vorräte sind sicher.',
   },
 
+  // Startbildschirm
+  startSub: 'Ein Aufbauspiel im alten Kanton Bern, anno 1300',
+  startChoose: 'Wähle deinen Ort',
+  startMode: 'Spielweise',
+  startGo: 'Beginnen',
+  startDifficulty: (d) => `Schwierigkeit ${d}`,
+  startPopulation: (n) => `${n} Einwohner.`,
+  startOverwrite: 'Ein neues Spiel ersetzt den gespeicherten Stand.',
+  resumeSave: (name, date) => `Weiterspielen: ${name}, ${date}`,
+  backToGame: 'Zurück zum Spiel',
+  modes: { gemuetlich: 'Gemütlich', normal: 'Normal', rau: 'Rau' },
+  modeInfo: {
+    gemuetlich: 'Die Leute essen und heizen weniger, Diebe und Unglück sind selten.',
+    normal: 'So, wie das Spiel gedacht ist.',
+    rau: 'Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger.',
+  },
+
+  // Story und Ereignisse (Inhalte in src/data/story.js)
+  introGo: 'Ans Werk!',
+  storyNext: 'Weiter',
+  noEffect: 'Keine Folgen',
+  notEnough: (parts) => `Fehlt: ${parts}`,
+  effectInfluence: (n) => `${n} Einfluss`,
+  effectPopulation: (n) => `${n} Einwohner`,
+
+  // Siedlungsstufen (STAGES in balance.js)
+  stages: { dorf: 'Dorf', marktflecken: 'Marktflecken', stadt: 'Stadt', region: 'Region' },
+  stageHead: (stage) => `Siedlungsstufe: ${stage}`,
+  stageBonus: (growth, inf) => `Bonus: +${growth} % Zuzug, +${inf} Einfluss`,
+  stageNext: (stage) => `Für die Stufe ${stage} braucht es:`,
+  stageMax: 'Die höchste Stufe ist erreicht.',
+  stageChecks: {
+    population: (c) => `${c.need} Einwohner (jetzt ${c.have})`,
+    influence: (c) => `${c.need} Einfluss (jetzt ${c.have})`,
+    building: (names) => names.join(' oder '),
+    places: () => 'Ein weiterer Ort gehört dir (Herrschaftsrechte erwerben – folgt)',
+  },
+  stageReached: (stage) => `Neue Siedlungsstufe: ${stage}!`,
+
   // Menü, Speichern, Laden
   menu: 'Menü',
   menuTitle: 'Spielstand',
@@ -155,6 +197,6 @@ export const TEXT = {
     ['M', 'Minikarte ein/aus'],
     ['H', 'Diese Hilfe'],
   ],
-  helpNote: 'Version 1 · Meilenstein 2: Gebäude, Ressourcen und Bevölkerung.',
+  helpNote: 'Version 1 · Meilenstein 4: Startauswahl, Story-Ereignisse und Siedlungsstufen.',
   close: 'Schliessen',
 };

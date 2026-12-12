@@ -1,5 +1,5 @@
-// Einstieg: lädt Karten und Spielstand, verbindet Renderer, Kamera, Eingabe, HUD und Wirtschaft
-// und startet die Schleife.
+// Einstieg: lädt Karten und Spielstand, zeigt den Startbildschirm, verbindet Renderer, Kamera,
+// Eingabe, HUD, Wirtschaft und Story und startet die Schleife.
 
 import { loadManifest, loadMap } from './map/loader.js';
 import { Renderer } from './render/renderer.js';
@@ -15,10 +15,14 @@ import { Clock, dateOf } from './core/time.js';
 import { Effects, lightAt, daylight } from './render/effects.js';
 import { snowyMonth } from './render/seasons.js';
 import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
-import { saveGame, loadGame } from './core/save.js';
-import { PLACES_BY_ID } from './data/places.js';
+import { saveGame, loadGame, savePreview } from './core/save.js';
+import { advanceStage, stageOf, nextStageOf, stageChecks } from './core/stages.js';
+import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './story/events.js';
+import { Screens } from './ui/screens.js';
+import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
-import { BALANCE, RESOURCES, SEASONAL } from './data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES } from './data/balance.js';
+import { INTROS, START_INFO, STAGE_TEXTS, EVENTS } from './data/story.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
 import { createTown, indexTown, addBuilding, removeBuilding } from './buildings/town.js';
 import { coverage, isGuarded } from './buildings/security.js';
@@ -63,6 +67,9 @@ const hud = new Hud({
 });
 
 const inspector = new Inspector({ onClose: () => select(null) });
+const screens = new Screens();
+let titleTarget = null; // Kamera-Ziel auf dem Startbildschirm
+let storyResume = null; // Geschwindigkeit vor einem Story-Dialog
 
 const buildbar = new BuildBar({
   sprites: renderer.buildings,
@@ -79,12 +86,13 @@ function defaultZoom() {
 // Ansichten
 
 function viewFor(map, mode, settlement) {
-  const ownedRegions = new Set([...state.ownedPlaceIds].map((id) => map.regionIndexOf(id)).filter(Boolean));
+  const owned = state?.ownedPlaceIds ?? new Set(); // ohne Spielstand (Startbildschirm): keiner
+  const ownedRegions = new Set([...owned].map((id) => map.regionIndexOf(id)).filter(Boolean));
   return {
     mode,
     homeRegion: mode === 'local' ? map.regionIndexOf(map.placeId) : 0,
     ownedRegions,
-    ownedPlaces: state.ownedPlaceIds,
+    ownedPlaces: owned,
     settlement,
   };
 }
@@ -94,7 +102,7 @@ function townView() {
 }
 
 function activate(map, mode) {
-  const own = mode === 'local' && map.placeId === state.playerPlaceId;
+  const own = Boolean(state) && mode === 'local' && map.placeId === state.playerPlaceId;
   let settlement = null;
   if (own) {
     townIdx = indexTown(map, state.town);
@@ -128,7 +136,7 @@ async function showOverview() {
     camera.centerOn(overviewCamera.x, overviewCamera.y);
   } else {
     camera.setZoom(defaultZoom());
-    centerOnPlace(map, state.playerPlaceId);
+    centerOnPlace(map, state?.playerPlaceId ?? 'bern');
   }
 }
 
@@ -156,14 +164,34 @@ async function enter(s) {
     const map = await loadMap(manifest.local[s.playerPlaceId]);
     s.town = createTown(map, PLACES_BY_ID[s.playerPlaceId]);
   }
+  if (!s.stage) {
+    // Siedlungsstufe beim Spielbeginn (oder nach dem Laden eines älteren Stands) still bestimmen
+    s.stage = STAGES[0].id;
+    while (advanceStage(s, influence(s).total));
+  }
   state = s;
   tool = null;
   select(null);
   current = null;
   overviewCamera = null;
+  titleTarget = null;
+  storyResume = null;
   resumeSpeed = state.speed || 1;
+  screens.hideStart();
   await openPlace(state.playerPlaceId);
   updateHud();
+  if (!state.introSeen) showIntro();
+}
+
+/** Neues Spiel im gewählten Ort mit der gewählten Spielweise. */
+async function startNew(placeId, mode) {
+  hud.setLoading(TEXT.loading);
+  try {
+    await enter(createState(placeId, mode));
+    doSave(true);
+  } finally {
+    hud.setLoading(null);
+  }
 }
 
 function doSave(silent = false) {
@@ -200,9 +228,166 @@ async function doLoad() {
 
 async function doNew() {
   hud.toggleMenu(false);
-  await enter(createState(state.playerPlaceId));
-  doSave(true);
+  await showTitle();
 }
+
+// ---------------------------------------------------------------------------
+// Startbildschirm und Story
+
+/** Startbildschirm über der Übersichtskarte; mit laufendem Spiel als Pause mit „Zurück zum Spiel". */
+async function showTitle() {
+  const running = Boolean(state);
+  const back = current?.mode === 'local' ? current.map.placeId : null; // Ansicht für „Zurück zum Spiel"
+  if (running) {
+    setTool(null);
+    select(null);
+    if (state.speed) resumeSpeed = state.speed;
+    state.speed = 0;
+    doSave(true);
+  }
+  await showOverview();
+  const saved = running ? null : savePreview();
+  let resume = null;
+  if (running) resume = TEXT.backToGame;
+  else if (saved && PLACES_BY_ID[saved.placeId]) {
+    const d = dateOf(saved.day);
+    resume = TEXT.resumeSave(PLACES_BY_ID[saved.placeId].name, `${TEXT.months[d.month]} ${d.year}`);
+  }
+  hud.hideTooltip();
+  screens.showStart({
+    places: PLACES.filter((p) => p.playable).map((p) => ({
+      id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty,
+      info: START_INFO[p.id] ?? '', population: p.start.population,
+    })),
+    resume,
+    note: running || saved ? TEXT.startOverwrite : '',
+    onResume: async () => {
+      if (running) {
+        screens.hideStart();
+        if (back) await openPlace(back);
+        setSpeed(resumeSpeed || 1);
+        updateHud();
+      } else {
+        await doLoad();
+      }
+    },
+    onStart: (placeId, mode) => startNew(placeId, mode),
+    onFocus: (placeId) => {
+      const p = current?.mode === 'overview' && current.map.places.find((q) => q.id === placeId);
+      if (!p) return;
+      // Ort rechts vom Startfenster zeigen
+      titleTarget = [(p.x + 0.5) * TILE - (0.2 * camera.vw) / camera.zoom, (p.y + 0.5) * TILE];
+    },
+  });
+}
+
+/** Story-Dialog anzeigen; das Spiel ruht, bis alle Dialoge geschlossen sind. */
+function story(content) {
+  hud.hideTooltip();
+  if (storyResume === null) {
+    storyResume = state.speed;
+    if (state.speed) resumeSpeed = state.speed;
+    state.speed = 0;
+    hud.setSpeed(0);
+  }
+  return screens.story(content);
+}
+screens.onIdle = () => {
+  if (storyResume === null || !state) return;
+  setSpeed(storyResume);
+  storyResume = null;
+  updateHud();
+};
+
+function showIntro() {
+  const intro = INTROS[state.playerPlaceId];
+  if (!intro) {
+    state.introSeen = true;
+    return;
+  }
+  story({
+    title: intro.title,
+    text: intro.text,
+    art: PLACES_BY_ID[state.playerPlaceId].icon,
+    choices: [{
+      label: TEXT.introGo,
+      onChoose: () => {
+        state.introSeen = true;
+        doSave(true);
+      },
+    }],
+  });
+}
+
+/** Folgen einer Wahl als kurze Zeile: „−20 Bauholz · +30 Nahrung · +10 Einfluss". */
+function effectSummary(delta) {
+  const sign = (n) => `${n > 0 ? '+' : '−'}${fmt(Math.abs(n))}`;
+  const parts = Object.entries(delta.resources).map(([r, n]) => `${sign(n)} ${TEXT.resources[r]}`);
+  if (delta.population) parts.push(TEXT.effectPopulation(sign(delta.population)));
+  if (delta.influence) parts.push(TEXT.effectInfluence(sign(delta.influence)));
+  return parts.join(' · ');
+}
+
+function showEvent(ev) {
+  const choices = ev.choices ?? [{ label: TEXT.storyNext, effects: ev.effects }];
+  story({
+    title: fillText(ev.title, state),
+    text: [fillText(ev.text, state)],
+    choices: choices.map((c) => {
+      const ok = canChoose(state, c);
+      const delta = resolveEffects(state, c.effects, c.cost);
+      const lacking = Object.entries(c.cost ?? {}).filter(([r, n]) => state.resources[r] < n);
+      return {
+        label: c.label,
+        detail: ok ? effectSummary(delta) || TEXT.noEffect : TEXT.notEnough(costText(Object.fromEntries(lacking))),
+        disabled: !ok,
+        onChoose: () => {
+          const d = resolveEffects(state, c.effects, c.cost);
+          applyEffects(state, d);
+          const text = effectSummary(d);
+          const all = [...Object.values(d.resources), d.population, d.influence];
+          const gains = all.some((n) => n > 0);
+          const losses = all.some((n) => n < 0);
+          if (text) hud.toast(text, gains && losses ? null : gains ? 'good' : 'bad');
+          updateHud();
+        },
+      };
+    }),
+  });
+}
+
+function showStage(stage) {
+  const t = STAGE_TEXTS[stage.id];
+  hud.toast(TEXT.stageReached(TEXT.stages[stage.id]), 'good');
+  if (!t) return;
+  story({
+    title: fillText(t.title, state),
+    text: [fillText(t.text, state), TEXT.stageBonus(Math.round((stage.bonus?.growth ?? 0) * 100), stage.bonus?.influence ?? 0)],
+    art: PLACES_BY_ID[state.playerPlaceId].icon,
+    choices: [{ label: TEXT.storyNext }],
+  });
+}
+
+function stageTooltip() {
+  if (!state) return [];
+  const stage = stageOf(state);
+  const lines = [{ text: TEXT.stageHead(TEXT.stages[stage.id]), cls: 'head' }];
+  if (stage.bonus) lines.push({ text: TEXT.stageBonus(Math.round(stage.bonus.growth * 100), stage.bonus.influence) });
+  const next = nextStageOf(state);
+  if (!next) {
+    lines.push({ text: TEXT.stageMax, cls: 'good' });
+    return lines;
+  }
+  lines.push({ text: TEXT.stageNext(TEXT.stages[next.id]) });
+  for (const c of stageChecks(state, next, influence(state).total)) {
+    const what = c.kind === 'building'
+      ? TEXT.stageChecks.building(c.types.map((t) => BUILDINGS[t].name))
+      : TEXT.stageChecks[c.kind](c);
+    lines.push({ text: `${c.ok ? '✓' : '✗'} ${what}`, cls: c.ok ? 'good' : 'bad' });
+  }
+  return lines;
+}
+hud.hoverTooltip(document.getElementById('hud-stage'), stageTooltip);
 
 function openMenu() {
   const status = lastSave
@@ -221,6 +406,7 @@ function setSpeed(i) {
 }
 
 function updateHud() {
+  if (!state) return;
   const s = townStats(state);
   const res = state.resources;
   const low = new Set();
@@ -239,6 +425,7 @@ function updateHud() {
   hud.setResources(values, low, full);
   const d = dateOf(state.day);
   hud.setDate(`${TEXT.date(d, TEXT.months[d.month])} · ${TEXT.seasons[d.season]}`);
+  hud.setStage(TEXT.stages[stageOf(state).id]);
   hud.setSpeed(state.speed);
   buildbar.update((t) => canAfford(state, BUILDINGS[t].cost));
   updateInspector();
@@ -472,7 +659,7 @@ function applyTool() {
 // Hover & Tooltip
 
 function updateHover(sx, sy) {
-  if (!current) return;
+  if (!current || !state || screens.modalOpen) return;
   const map = current.map;
   const [wx, wy] = camera.screenToWorld(sx, sy);
   const tx = Math.floor(wx / TILE);
@@ -574,6 +761,7 @@ function tooltipLines(map, h) {
 // Eingabe
 
 function onAction(action) {
+  if (!state || screens.modalOpen) return; // Startbildschirm oder Story-Dialog offen
   if (hud.menuOpen && action === 'back') {
     hud.toggleMenu(false);
     return;
@@ -631,6 +819,7 @@ const input = new Input(canvas, {
     hud.hideTooltip();
   },
   onClick: (sx, sy) => {
+    if (!state || screens.modalOpen) return;
     updateHover(sx, sy);
     if (current?.own && tool) {
       applyTool();
@@ -641,6 +830,7 @@ const input = new Input(canvas, {
     }
   },
   onRightClick: () => {
+    if (!state || screens.modalOpen) return;
     if (tool) setTool(null);
     else if (selected) select(null);
     else if (current?.mode === 'local') showOverview();
@@ -683,6 +873,11 @@ function onEvent(ev) {
 
 /** Jahreszeit, Licht, Rauch und Schneefall für das aktuelle Bild. */
 function atmosphere(dt) {
+  if (!state) {
+    // Startbildschirm ohne Spielstand: ein Frühlingstag
+    renderer.setSeason(4, null);
+    return { dt, paused: true, phase: clock.dayPhase, daylight: daylight(4), town: { month: 4 }, light: lightAt(clock.dayPhase, 4, false), smoke: 0.3, snowfall: 0 };
+  }
   const { month } = dateOf(state.day);
   const climate = current.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null;
   renderer.setSeason(month, climate);
@@ -707,14 +902,28 @@ let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  const ticks = clock.update(dt, state.speed);
-  for (let k = 0; k < ticks; k++) for (const ev of dayTick(state)) onEvent(ev);
+  const ticks = state && !screens.modalOpen ? clock.update(dt, state.speed) : 0;
+  for (let k = 0; k < ticks; k++) {
+    for (const ev of dayTick(state)) onEvent(ev);
+    if (state.day % BALANCE.daysPerWeek === 0) {
+      const stage = advanceStage(state, influence(state).total);
+      if (stage) showStage(stage);
+    }
+    const ev = storyTick(state);
+    if (ev) showEvent(ev);
+    if (screens.storyOpen) break; // Rest des Bildes ruht, bis der Dialog geschlossen ist
+  }
   if (ticks) updateHud();
   if ((input.update(dt) || ticks) && hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+  if (titleTarget && screens.startOpen) {
+    // Kamera gleitet zum gewählten Ort
+    const k = Math.min(1, dt * 3);
+    camera.centerOn(camera.x + (titleTarget[0] - camera.x) * k, camera.y + (titleTarget[1] - camera.y) * k);
+  }
   saveTimer += dt;
   if (saveTimer >= BALANCE.autosaveSeconds) {
     saveTimer = 0;
-    doSave(true);
+    if (state && !screens.startOpen) doSave(true);
   }
   renderer.draw(camera, now / 1000, hover, atmosphere(dt));
   minimap.draw(camera);
@@ -726,15 +935,16 @@ async function boot() {
   hud.setLoading(TEXT.loading);
   try {
     manifest = await loadManifest();
-    // Testhilfe bis zur Startauswahl (M4): ?ort=thun beginnt ein neues Spiel in Thun.
+    // Testhilfe: ?ort=thun beginnt sofort ein neues Spiel in Thun (ohne Startbildschirm und Einleitung).
     const forced = new URLSearchParams(location.search).get('ort');
-    if (forced) history.replaceState(null, '', location.pathname); // Neuladen setzt das Spiel fort
-    const loaded = forced ? null : tryLoad();
-    if (loaded) {
-      lastSave = loaded.savedAt;
-      await enter(loaded.state);
+    if (forced) history.replaceState(null, '', location.pathname);
+    if (PLACES_BY_ID[forced]?.playable) {
+      const s = createState(forced);
+      s.introSeen = true;
+      await enter(s);
     } else {
-      await enter(createState(PLACES_BY_ID[forced]?.playable ? forced : 'bern'));
+      clock.dayPhase = 0.3; // Startbildschirm am hellen Vormittag
+      await showTitle();
     }
     hud.setLoading(null);
     requestAnimationFrame(frame);
@@ -744,9 +954,9 @@ async function boot() {
   }
 }
 
-window.addEventListener('pagehide', () => state && doSave(true));
+window.addEventListener('pagehide', () => state && !screens.startOpen && doSave(true));
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state) doSave(true);
+  if (document.hidden && state && !screens.startOpen) doSave(true);
 });
 
 boot();
@@ -761,4 +971,7 @@ window.bernensis = {
   renderer,
   openPlace,
   showOverview,
+  screens,
+  /** Ereignis zum Ausprobieren auslösen, z. B. bernensis.showEvent('haendler') */
+  showEvent: (id) => showEvent(EVENTS.find((e) => e.id === id)),
 };
