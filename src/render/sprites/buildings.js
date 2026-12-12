@@ -189,8 +189,48 @@ function buildMarket() {
   return pb.toCanvas();
 }
 
+function buildStorehouse() {
+  const pb = new PixelBuffer(2 * TILE, TILE);
+  pb.rect(1, 1, 30, 14, 'n');
+  speckle(pb, 'n', [['o', 9], ['m', 11]], 11);
+  // Langer Speicher mit Schindeldach und Ladeluke
+  house(pb, 2, 1, 27, 9, 'schindel', false);
+  pb.rect(14, 8, 3, 2, 'k');
+  // Säcke, Kisten und ein Holzstoss vor dem Tor
+  pb.stamp(['.p.', 'ppo', 'ooo'], 3, 11);
+  pb.stamp(['.p.', 'ppo', 'ooo'], 6, 11);
+  pb.rect(19, 11, 3, 3, 'm');
+  pb.rect(19, 11, 3, 1, 'n');
+  pb.rect(23, 12, 3, 2, 'l');
+  pb.rect(23, 12, 3, 1, 'm');
+  for (let k = 0; k < 2; k++) {
+    pb.rect(27, 11 + k, 3, 1, 'm');
+    pb.set(29, 11 + k, 'o');
+  }
+  return pb.toCanvas();
+}
+
+function buildFisher() {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'o');
+  speckle(pb, 'o', [['n', 6], ['p', 9]], 13);
+  houseV(pb, 1, 1, 7, 8, 'stroh');
+  // Trockengestell mit Netz und Fischen
+  pb.rect(9, 2, 1, 6, 'l');
+  pb.rect(14, 2, 1, 6, 'l');
+  for (let y = 3; y < 7; y++) for (let x = 10; x < 14; x++) if ((x + y) % 2 === 0) pb.set(x, y, 'u');
+  pb.set(11, 3, 'y');
+  pb.set(12, 5, 'y');
+  // Kieloben liegender Weidling und Korb
+  pb.stamp(['.mmmmm.', 'mnnnnnm', '.lllll.'], 1, 11);
+  pb.stamp(['.m.', 'mym', '.m.'], 11, 11);
+  return pb.toCanvas();
+}
+
 export function buildBuildingSprites() {
   return {
+    lagerhaus: [buildStorehouse()],
+    fischer: [buildFisher()],
     hof: [buildFarm()],
     holzfaeller: [buildWoodcutter()],
     steinbruch: [buildQuarry()],

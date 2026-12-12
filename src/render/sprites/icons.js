@@ -12,6 +12,33 @@ const SPRITES = {
     pb.stamp(LOG_END, 1, 4);
     pb.stamp(LOG_END, 5, 4);
   },
+  brennholz: (pb) => {
+    // Gespaltene Scheite mit Flamme
+    pb.stamp([
+      '...E.....',
+      '..EFE....',
+      '..FEF....',
+      '...F.....',
+      'mmnmmnmm.',
+      'lnolnoln.',
+      'mmnmmnmm.',
+      'lnolnoln.',
+    ], 0, 0);
+  },
+  einfluss: (pb) => {
+    // Banner am Stab (Berner Farben)
+    pb.stamp([
+      'kPPPPPP.',
+      'kPPPPOP.',
+      'kPPPOPP.',
+      'kPPOPPP.',
+      'kPOPPP..',
+      'kPPPP...',
+      'k.......',
+      'k.......',
+      'k.......',
+    ], 1, 0);
+  },
   stein: (pb) => {
     stoneBlock(pb, 0, 4, 4, 4);
     stoneBlock(pb, 4, 4, 5, 4);

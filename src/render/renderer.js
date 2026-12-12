@@ -42,6 +42,7 @@ export class Renderer {
     this.fieldTiles = buildFieldTiles();
     this.bridges = buildBridgePieces();
     this.preview = null; // Bauvorschau, von main.js gesetzt
+    this.selected = null; // angeklicktes Gebäude
     this.map = null;
     this.view = null;
     this.chunks = new Map();
@@ -390,6 +391,10 @@ export class Renderer {
     if (hover?.tile) this.drawTileHover(ctx, hover.tile);
     this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
     if (this.preview) this.drawPreview(ctx, this.preview);
+    if (this.selected) {
+      const o = this.selected;
+      this.outline(ctx, o.x * TILE - 1, o.y * TILE - 1, o.w * TILE + 2, o.h * TILE + 2, 'O');
+    }
     this.drawPlaces(ctx);
 
     // Beschriftungen in Bildschirm-Pixeln
