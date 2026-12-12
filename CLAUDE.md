@@ -89,7 +89,7 @@ Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/bui
 - **Jahreszeiten** (Wirtschaft seit M2): Höfe ernten vor allem im Spätsommer, im Winter nichts; Fischer fangen das ganze Jahr (im Winter etwas weniger); Brennholz zum Heizen steigt im Winter stark. Ortsklima in `places.js` (`climate`, z. B. Reutigen: härtere Winter). Tooltips sagen voraus, bis wann Nahrung und Brennholz reichen.
 - **Bevölkerung** wächst bei freiem Wohnraum, Brennholz und genug Nahrung im Jahresmittel; bei Hunger oder Kälte ziehen Leute weg.
 - **Einfluss:** Index aus Einwohnern, Gebäuden (besondere Bauten zählen mehr), vollendeten Jahren und Wintern ohne Not (`INFLUENCE` in `balance.js`). Grundlage, um in M5 Rechte anderer Orte zu erwerben.
-- **Währung (Vorschlag für M5):** Berner Pfennig als Münze, gerechnet in Pfund und Schilling (1 Pfund = 20 Schilling = 240 Pfennig). Einnahmen entstehen erst mit dem Handel am Markt; Rechte kosten Pfund, Einfluss entscheidet, wer überhaupt verkauft.
+- **Währung (beschlossen für M5):** Berner Pfennig als Münze, gerechnet in Pfund und Schilling (1 Pfund = 20 Schilling = 240 Pfennig). Einnahmen entstehen erst mit dem Handel am Markt; Rechte kosten Pfund, Einfluss entscheidet, wer überhaupt verkauft.
 - **Stufen:** Dorf → Marktflecken → Stadt → Region.
 - **Zeit:** 1 Tick = 1 Tag, 7 Tage = 1 Woche, 4 Wochen = 1 Monat; ein Jahr dauert bei 1× 12 Minuten; Geschwindigkeit Pause/1×/3×/8×. Spielbeginn im März. Alle Zahlen in `src/data/balance.js`, Gebäudewerte in `src/data/buildings.js`; die Rechnung in `src/core/economy.js`.
 - **Spielstand:** `localStorage` (Schlüssel `bernensis.spielstand`) mit Versionsnummer; ändert sich das Format, `SAVE_VERSION` erhöhen und eine Umwandlung in `MIGRATIONS` (`src/core/save.js`) ergänzen.
@@ -121,7 +121,7 @@ Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter:
 | **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
 | **M3** | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
 | **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
-| **M5** | Übernahme | Münzen/Ansehen, Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
+| **M5** | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
 
 ## Arbeitsweise
