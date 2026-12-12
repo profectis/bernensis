@@ -11,6 +11,9 @@ tools/raw/
 *.tiff
 *.gpkg
 
+# Python
+__pycache__/
+
 # Logs & Caches
 *.log
 npm-debug.log*

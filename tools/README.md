@@ -5,7 +5,10 @@ Die Skripte hier erzeugen sie.
 
 | Datei | Zweck |
 |---|---|
-| `mapgen/placeholder-geo.js` | Handgestaltete Platzhalter-Geografie (Aare, Thunersee, Kander, Stockhornkette …) in LV95-Koordinaten |
+| `swisstopo/convert.py` | Rohdaten von swisstopo → Raster und Linien in `tools/raw/model/` (Python, ohne Zusatzbibliotheken) |
+| `swisstopo/gpkg.py` | Kleiner GeoPackage-Leser (sqlite3 + WKB) für `convert.py` |
+| `mapgen/swisstopo-model.js` | Quellmodell aus `tools/raw/model/` für den Generator (Höhe, Gewässer, Wald, Fels, Gemeinden) |
+| `mapgen/placeholder-geo.js` | Handgestaltete Platzhalter-Geografie (Aare, Thunersee, Kander, Stockhornkette …) in LV95-Koordinaten; liefert weiterhin die Beschriftungen |
 | `mapgen/generate.js` | Generator: Quellmodell → Terrain-Klassifikation → Kartenformat (`src/map/format.js`) |
 | `build-maps.mjs` | Node-Einstieg: schreibt alle Karten nach `src/data/maps/` |
 | `build-maps.html` | Dasselbe im Browser (Download-Links + maschinenlesbare Ausgabe) |
@@ -14,7 +17,14 @@ Die Skripte hier erzeugen sie.
 
 ## Karten neu erzeugen
 
-Mit Node:
+Die Karten entstehen aus echten swisstopo-Daten. Einmalig die Rohdaten nach `tools/raw/download/`
+laden (nicht im Repo, siehe unten) und umwandeln (rund 40 s):
+
+```
+python -I tools/swisstopo/convert.py
+```
+
+Dann die Karten erzeugen – mit Node:
 
 ```
 node tools/build-maps.mjs
@@ -26,6 +36,36 @@ Ohne Node (lokaler Server muss laufen):
 python tools/serve.py
 python tools/build-maps-ohne-node.py
 ```
+
+Ohne Rohdaten geht es mit der Platzhalterkarte: `node tools/build-maps.mjs platzhalter` bzw.
+`tools/build-maps.html?quelle=platzhalter`.
+
+## swisstopo-Daten
+
+Quelle: https://data.geo.admin.ch (frei nutzbar, Quellenangabe „© swisstopo" – steht im Spiel
+unten rechts). Ausschnitt = Übersichtskarte, LV95 E 2 588 000–2 628 000, N 1 163 000–1 206 000.
+
+| Datensatz | Dateien | Wofür |
+|---|---|---|
+| swissALTIRegio | Kacheln `swissaltiregio_<E>-<N>_2056_5728.xyz.zip` (10-m-Raster) | Höhen, Hang, Fels, Gebirge |
+| swissTLMRegio 2026 | `swisstlmregio_2026_2056.gpkg.zip` | Seen, Flüsse, Wald, Fels, Ortsnamen |
+| swissBOUNDARIES3D 2026-01 | `swissboundaries3d_2026-01_2056_5728.gpkg.zip` | Gemeindegrenzen → Regionen |
+
+`convert.py` legt daraus ein 20-m-Raster an (Höhe, Bodenbedeckung, Flüsse in ihrer Breite,
+Gemeinden) und nimmt moderne Eingriffe zurück, damit die Landschaft um 1300 stimmt:
+
+- **Kander:** Vor dem Kanderdurchstich (1714) floss sie nicht in den Thunersee, sondern durchs
+  heutige Glütschbachtal und den Amletebach unterhalb von Uttigen in die Aare (`HISTORIC`).
+- **Stauseen** (Wohlensee 1920 u. a.) entfallen; die Aare läuft dort auf der Seeachse.
+- **Kanäle** wie der Schifffahrtkanal in Thun entfallen.
+- **Geröll** zählt erst ab 1000 m als Fels, darunter sind es heutige Kiesgruben.
+
+Gemeinden werden zu Regionen: Jeder Ort bekommt seine Gemeinde (Name bzw. `gemeinde` in
+`places.js`), Gemeinden ohne eigenen Ort fallen an den nächsten Ort im Kanton Bern (bis 7 km).
+Heutige Grenzen gelten als Näherung für die historischen.
+
+Ändern sich die Karten grundlegend, `edition` im Manifest erhöhen (`generate.js`): Ältere
+Spielstände stellen ihre Orte dann auf der neuen Karte neu auf (`rebuildTown` in `town.js`).
 
 ## Landstrassen
 
@@ -52,9 +92,7 @@ dass Anfangs- und Endpunkt wirklich im See (mit Sicherheitsabstand zum welligen 
 Flussbett liegen – sonst bricht der Build mit einer Fehlermeldung ab. So entstehen keine Lücken
 zwischen Fluss und See, auch nicht auf den feinen Ortskarten.
 
-## Später: echte swisstopo-Daten
+## Später
 
-Rohdaten (DHM25, swissTLM3D, Gemeindegrenzen) kommen nach `tools/raw/`. Ein neues Quellmodell
-liefert dieselben Funktionen wie `createPlaceholderModel()` (`heightAt`, `waterAt`, `forestAt`,
-`regionAt`); Klassifikation, Kodierung und Kartenformat bleiben gleich. Im Spiel muss dann
-`attribution` auf „© swisstopo" lauten.
+Feinere Daten (DHM25 bzw. swissALTI3D, swissTLM3D) für weitere Ortskarten, historische Wege aus
+dem IVS statt der gesuchten Landstrassen.

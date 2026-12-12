@@ -30,7 +30,7 @@ if not edge:
 with tempfile.TemporaryDirectory() as profile:
     dom = subprocess.run(
         [edge, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
-         "--virtual-time-budget=20000", "--dump-dom", URL],
+         "--virtual-time-budget=60000", "--dump-dom", URL],
         capture_output=True, text=True, encoding="utf-8", timeout=180,
     ).stdout
 

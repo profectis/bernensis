@@ -16,12 +16,22 @@
 <script type="module">
   // Browser-Variante von tools/build-maps.mjs (für Rechner ohne Node).
   // Die Dateien gehören nach src/data/maps/<Pfad>.
-  import { buildAllMaps, terrainStats } from './mapgen/generate.js';
+  // Quelle: echte swisstopo-Daten (tools/raw/model/, erzeugt von tools/swisstopo/convert.py);
+  // mit ?quelle=platzhalter die handgestaltete Platzhalterkarte.
+  import { buildAllMaps, terrainStats, createPlaceholderModel } from './mapgen/generate.js';
+  import { loadSwisstopoModel } from './mapgen/swisstopo-model.js';
 
   const t0 = performance.now();
   let files;
   try {
-    files = buildAllMaps();
+    const placeholder = new URLSearchParams(location.search).get('quelle') === 'platzhalter';
+    const load = async (name) => {
+      const res = await fetch(`raw/model/${name}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`tools/raw/model/${name} fehlt – zuerst „python -I tools/swisstopo/convert.py" ausführen (oder ?quelle=platzhalter)`);
+      return res.arrayBuffer();
+    };
+    const model = placeholder ? createPlaceholderModel() : await loadSwisstopoModel(load);
+    files = buildAllMaps(model);
   } catch (err) {
     const pre = document.createElement('pre');
     pre.id = 'error';

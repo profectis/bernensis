@@ -241,12 +241,12 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
 // ---------------------------------------------------------------------------
 // Klassifikation (gleich für Platzhalter und echte Daten)
 
-export function classify({ water, elev, slope, forest }) {
+export function classify({ water, elev, slope, forest, rock = false }, slopes = { hang: 0.13, fels: 0.65 }) {
   if (water) return T[water];
   if (elev > 1950 || (elev > 1500 && slope > 0.8)) return T.gebirge;
-  if (slope > 0.65) return T.fels;
+  if (rock || slope > slopes.fels) return T.fels;
   if (forest) return T.wald;
-  if (slope > 0.13) return T.hang;
+  if (slope > slopes.hang) return T.hang;
   return T.wiese;
 }
 
@@ -402,7 +402,8 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
   const terrain = new Uint8Array(N);
   const elevation = new Uint16Array(N);
   const region = new Uint16Array(N);
-  const S = 40; // Schrittweite für die Hangneigung (m), unabhängig von der Auflösung
+  // Schrittweite für die Hangneigung (m): beim Platzhalter fest, bei echten Höhen je nach Auflösung
+  const S = model.slopeStep?.(mpt) ?? 40;
 
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -417,9 +418,10 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
         const gx = (model.heightAt(e + S, n) - model.heightAt(e - S, n)) / (2 * S);
         const gy = (model.heightAt(e, n + S) - model.heightAt(e, n - S)) / (2 * S);
         slope = Math.hypot(gx, gy);
-        forest = model.forestAt(e, n, elev, slope);
+        forest = model.forestAt(e, n, elev, slope, mpt);
       }
-      terrain[i] = classify({ water, elev, slope, forest });
+      const rock = !water && (model.rockAt?.(e, n, mpt) ?? false);
+      terrain[i] = classify({ water, elev, slope, forest, rock }, model.slopes);
       elevation[i] = Math.round(elev);
       region[i] = water === 'see' ? 0 : model.regionAt(e, n);
     }
@@ -427,7 +429,7 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
 
   // Flüsse lückenlos: Mittellinie als 4-verbundene Tile-Kette einbrennen (sonst können schmale
   // Flüsse auf feinen Karten zwischen den Tile-Mittelpunkten durchfallen)
-  for (const line of model.riverLines?.() ?? []) burnLine(terrain, width, height, line, e0, n0, mpt);
+  for (const line of model.riverLines?.(mpt) ?? []) burnLine(terrain, width, height, line, e0, n0, mpt);
 
   smoothTerrain(terrain, width, height);
 
@@ -523,8 +525,7 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
 }
 
 /** Alle Karten erzeugen. Schlüssel = Pfad relativ zu src/data/maps/. */
-export function buildAllMaps() {
-  const model = createPlaceholderModel();
+export function buildAllMaps(model = createPlaceholderModel()) {
   const files = {};
 
   const overview = {};
@@ -547,7 +548,10 @@ export function buildAllMaps() {
     local[p.id] = path;
   }
 
-  files['manifest.json'] = { format: MAP_FORMAT, overview: 'kanton-bern.json', local };
+  // edition: steigt, wenn sich die Karten grundlegend ändern – ältere Spielstände stellen ihre
+  // Orte dann neu auf (src/buildings/town.js, rebuildTown). 1 = Platzhalter, 2 = swisstopo
+  const edition = model.attribution?.includes('swisstopo') ? 2 : 1;
+  files['manifest.json'] = { format: MAP_FORMAT, edition, overview: 'kanton-bern.json', local };
   return files;
 }
 
