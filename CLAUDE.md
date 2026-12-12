@@ -22,6 +22,8 @@ Inspiration Manor Lords, aber bewusst simpel: Wachstum und Atmosphäre statt Mik
 
 - HTML5 Canvas + Vanilla JavaScript (ES-Module), **kein Framework, kein Build-Schritt nötig**.
 - Lokal: beliebiger statischer Server, z. B. `npx serve .` oder `python -m http.server 8000`. Später GitHub Pages (statisch, daher ohne Build deploybar).
+- Auf dem Entwicklungsrechner ist (Stand M1) kein Node installiert, Python schon. Karten deshalb mit `python tools/build-maps-ohne-node.py` (Edge headless, Server muss laufen) oder mit Node `node tools/build-maps.mjs` erzeugen – siehe `tools/README.md`.
+- Erzeugte Karten (`src/data/maps/`) werden committet; nach Änderungen an `tools/mapgen/` oder `src/data/places.js` neu erzeugen.
 - Pixelart: 16×16-Tiles, nur ganzzahlige Skalierung, `ctx.imageSmoothingEnabled = false`.
 - Sprites im Code als Pixel-Arrays mit Paletten-Indizes (`src/render/sprites/`), keine externen Bilddateien. Eine einzige, begrenzte Palette in `src/render/palette.js`.
 - Speichern/Laden über `localStorage` (Spielstand mit Versionsnummer, damit spätere Formate migriert werden können).
@@ -109,7 +111,7 @@ Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter:
 
 | # | Inhalt | Ergebnis |
 |---|---|---|
-| **M1** | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
+| **M1** ✓ | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
 | **M2** | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
 | **M3** | Jahreszeiten & Stimmung | Jahres- und Tageszyklus, Winter-Effekte (keine Ernte, Heizholz), Schnee-Palette, Rauch, leuchtende Fenster am Abend |
 | **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |

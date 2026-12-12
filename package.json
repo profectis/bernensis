@@ -1,0 +1,11 @@
+{
+  "name": "bernensis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pixelart-Aufbauspiel im alten Kanton Bern um 1300",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve -l 8000 .",
+    "maps": "node tools/build-maps.mjs"
+  }
+}
