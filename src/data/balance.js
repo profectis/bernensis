@@ -118,6 +118,10 @@ export const STORY = {
   firstMonth: 2,
 };
 
+// Wege: Land kostet nichts, Brücken Bauholz pro Feld. Betriebe ohne Anschluss ans Wegnetz
+// arbeiten mit unlinkedFactor (nur relevant, wenn Wege selbst gebaut werden).
+export const PATHS = { bridgeCost: { holz: 3 }, unlinkedFactor: 0.5 };
+
 // Münzen (seit M5): Berner Pfennig, gerechnet in Pfund und Schilling. Intern zählt alles in Pfennig.
 export const MONEY = { pfennigPerSchilling: 12, schillingPerPfund: 20, start: 0 };
 

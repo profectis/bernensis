@@ -322,3 +322,24 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 .help-actions a.btn { text-decoration: none; }
 .start-foot { margin: 10px 0 0; opacity: 0.75; text-align: right; }
 .start-foot a { color: var(--straw); }
+
+/* --- Grösse der Oberfläche (Einstellungen): --ui setzt main.js ---
+   Fest positionierte Teile werden per transform um ihre Ecke vergrössert (zoom würde auch die
+   Abstände zum Rand vergrössern); Dialoge in der Mitte per zoom. */
+:root { --ui: 1; }
+#hud-left { transform: scale(var(--ui)); transform-origin: top left; }
+#hud-center { transform: scale(var(--ui)); transform-origin: top center; }
+#hud-right { transform: scale(var(--ui)); transform-origin: top right; }
+#buildbar { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; z-index: 6; }
+#toasts { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; bottom: calc(10px + 74px * var(--ui)); }
+#inspect { transform: scale(var(--ui)); transform-origin: top right; top: calc(64px * var(--ui)); max-height: calc((100vh - 150px * var(--ui)) / var(--ui)); }
+#attribution { transform: scale(var(--ui)); transform-origin: bottom right; }
+#loading { transform: translate(-50%, -50%) scale(var(--ui)); }
+#tooltip { transform-origin: top left; }
+#tut-box { transform: scale(var(--ui)); transform-origin: top left; }
+#tut-box.center { transform: translate(-50%, -50%) scale(var(--ui)); transform-origin: center; }
+.overlay > .panel { zoom: var(--ui); }
+#settings h3 { margin: 12px 0 6px; color: var(--straw); font-size: 15px; font-weight: normal; }
+#settings .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+#settings .seg .btn.active { background: var(--wood-light); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+#settings #settings-close { margin-top: 12px; }

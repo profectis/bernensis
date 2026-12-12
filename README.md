@@ -30,7 +30,8 @@ Dann im Browser <http://localhost:8000> öffnen.
 | Klick auf einen Ort (Übersicht) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
 | `1` – `9` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus) |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
-| `X`, `Entf` | Abreissen (halbe Baukosten zurück) |
+| `0` | Weg bauen (Klick auf Anfang, dann Ende; Brücken kosten Bauholz) |
+| `X`, `Entf` | Abreissen (halbe Baukosten zurück), auch Wege |
 | Linksklick | Bauen bzw. abreissen |
 | Rechtsklick, `Esc` | Werkzeug abbrechen, sonst zurück zur Übersicht |
 | Leertaste | Pause |

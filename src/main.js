@@ -21,7 +21,8 @@ import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
-import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE } from './data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
+import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES } from './core/settings.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
 import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
@@ -31,7 +32,7 @@ import {
   pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
 } from './core/realm.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
-import { createTown, indexTown, addBuilding, removeBuilding } from './buildings/town.js';
+import { createTown, indexTown, addBuilding, removeBuilding, routePath, addPaths, removePath, pathTileOk } from './buildings/town.js';
 import { coverage, isGuarded } from './buildings/security.js';
 import { checkPlacement } from './buildings/placement.js';
 import { TEXT } from './data/texts.js';
@@ -87,8 +88,64 @@ const buildbar = new BuildBar({
 });
 
 function defaultZoom() {
-  return Math.max(1, Math.round(renderer.dpr * 2));
+  return Math.max(1, Math.round(renderer.dpr * 2 * uiScale(settings)));
 }
+
+// ---------------------------------------------------------------------------
+// Einstellungen (src/core/settings.js): Grösse der Oberfläche, Wege automatisch oder selbst
+
+function applyUiScale() {
+  const s = uiScale(settings);
+  document.documentElement.style.setProperty('--ui', String(s));
+  renderer.uiScale = s;
+  minimap.uiScale = s;
+  if (current) minimap.setMap(current.map, renderer);
+}
+
+function openSettings() {
+  const $ = (id) => document.getElementById(id);
+  const seg = (el, options, value, label, onPick) => {
+    el.replaceChildren(...options.map((o) => {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = label(o);
+      b.classList.toggle('active', o === value);
+      b.addEventListener('click', () => onPick(o));
+      return b;
+    }));
+  };
+  const render = () => {
+    $('settings-title').textContent = TEXT.settings;
+    $('settings-ui-label').textContent = TEXT.settingsUi;
+    $('settings-paths-label').textContent = TEXT.settingsPaths;
+    $('settings-close').textContent = TEXT.close;
+    seg($('settings-ui'), UI_SCALES, settings.ui, (o) => TEXT.uiScales[o], (o) => {
+      settings.ui = o;
+      saveSettings(settings);
+      applyUiScale();
+      render();
+    });
+    $('settings-ui-info').textContent = TEXT.uiInfo(Math.round(uiScale(settings) * 100));
+    seg($('settings-paths'), PATH_MODES, settings.paths, (o) => TEXT.pathModes[o], (o) => {
+      settings.paths = o;
+      saveSettings(settings);
+      render();
+      if (state) updateHud();
+    });
+    $('settings-paths-info').textContent = TEXT.pathInfo[settings.paths];
+  };
+  render();
+  hud.toggleMenu(false);
+  $('settings').hidden = false;
+  $('settings-close').onclick = () => {
+    $('settings').hidden = true;
+  };
+  $('settings').onclick = (e) => {
+    if (e.target === $('settings')) $('settings').hidden = true;
+  };
+}
+document.getElementById('menu-settings').textContent = TEXT.settings;
+document.getElementById('menu-settings').addEventListener('click', openSettings);
 
 // ---------------------------------------------------------------------------
 // Ansichten
@@ -675,6 +732,15 @@ function resourceTooltip(id) {
 
 /** Tooltip-Zeilen für einen Knopf der Bauleiste. */
 function describeTool(t) {
+  if (t === 'weg') {
+    return [
+      { text: TEXT.pathTool, cls: 'head' },
+      { text: TEXT.pathToolInfo },
+      { text: TEXT.pathCost(''), cls: null },
+      { text: TEXT.pathInfo[settings.paths], cls: 'hint' },
+      { text: TEXT.hotkey('0'), cls: 'hint' },
+    ];
+  }
   if (t === 'abreissen') {
     return [
       { text: TEXT.demolish, cls: 'head' },
@@ -763,6 +829,7 @@ function updateInspector() {
   const lines = [];
   if (b.fields) lines.push({ text: TEXT.fields(b.fields.length, def.needs.fields) });
   if (b.eff !== undefined) lines.push({ text: TEXT.efficiency(Math.round(b.eff * 100)), cls: b.eff < 1 ? 'bad' : 'good' });
+  if (unlinked(b)) lines.push({ text: TEXT.unlinked, cls: 'bad' });
   lines.push(...buildingFacts(def, b, townStats(state)));
   if (def.info && !b.name) lines.push({ text: def.info, cls: 'hint' });
   const content = {
@@ -805,17 +872,43 @@ function setTool(t) {
     t = null;
   }
   tool = t;
+  pathStart = null;
   buildbar.setActive(tool);
   renderer.preview = null;
   canvas.classList.toggle('building', Boolean(tool));
   if (hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
 }
 
+/** Betrieb ohne Weganschluss (zählt nur, wenn Wege selbst gebaut werden). */
+const unlinked = (b) => settings.paths === 'manuell' && b.linked === false && Boolean(BUILDINGS[b.type].workers);
+
+let pathStart = null; // Anfang des Weges, der gerade gezogen wird (Tile-Index)
+
+/** Kosten eines Wegverlaufs: Brücken kosten Bauholz pro Feld. */
+function pathCost(tiles) {
+  const map = current.map;
+  const bridges = tiles.filter((i) => map.terrainAt(i % map.width, Math.floor(i / map.width)).water && !townIdx.path[i]).length;
+  const cost = Object.fromEntries(Object.entries(PATHS.bridgeCost).map(([r, n]) => [r, n * bridges]));
+  return { bridges, cost };
+}
+
 function computePreview(tx, ty) {
   const map = current.map;
   if (tool === 'abreissen') {
     const b = objectAt(current.settlement, map, tx, ty);
-    return b ? { demolish: b } : null;
+    if (b) return { demolish: b };
+    const i = map.index(tx, ty);
+    if (townIdx.path[i]) return { demolishPath: i, road: Boolean(map.road[i]) };
+    return null;
+  }
+  if (tool === 'weg') {
+    const i = map.index(tx, ty);
+    if (pathStart === null) return { path: [i], ok: pathTileOk(map, townIdx, i), start: true };
+    const route = routePath(map, townIdx, pathStart, i);
+    if (!route) return { path: [i], ok: false, noRoute: true };
+    const { bridges, cost } = pathCost(route);
+    const poor = missing(cost);
+    return { path: route, ok: !poor, poor, bridges, cost, fresh: route.filter((k) => !townIdx.path[k]).length };
   }
   const def = BUILDINGS[tool];
   const [w, h] = def.size;
@@ -823,7 +916,17 @@ function computePreview(tx, ty) {
   const poor = missing(def.cost);
   const needs = def.needs ?? {};
   const areaKind = needs.fields ? 'field' : needs.near ? 'near' : def.serves || def.guards ? 'serves' : null;
-  return { ...p, type: tool, ok: p.ok && !poor, placeable: p.ok, poor, areaKind, variant: tool === 'haus' ? 1 : 0 };
+  const touchesPath = p.ok && Array.from({ length: p.rect.w + 2 }, (_, k) => k).some((k) => [-1, p.rect.h].some((dy) => {
+    const x = p.rect.x - 1 + k;
+    const y = p.rect.y + dy;
+    return map.inBounds(x, y) && townIdx.path[map.index(x, y)];
+  })) || Array.from({ length: p.rect.h }, (_, k) => k).some((k) => [-1, p.rect.w].some((dx) => {
+    const x = p.rect.x + dx;
+    const y = p.rect.y + k;
+    return map.inBounds(x, y) && townIdx.path[map.index(x, y)];
+  }));
+  const noPath = settings.paths === 'manuell' && def.workers && !touchesPath;
+  return { ...p, type: tool, ok: p.ok && !poor, placeable: p.ok, poor, areaKind, noPath, variant: tool === 'haus' ? 1 : 0 };
 }
 
 function demolish(b) {
@@ -852,13 +955,34 @@ function applyTool() {
   if (p.demolish) {
     demolish(p.demolish);
     return;
+  } else if (p.demolishPath !== undefined) {
+    if (p.road) {
+      hud.toast(TEXT.roadKeep, 'bad');
+      return;
+    }
+    townIdx = removePath(map, ownTown(), p.demolishPath);
+    hud.toast(TEXT.pathRemoved);
+  } else if (p.path) {
+    if (!p.ok) {
+      hud.toast(p.poor ? TEXT.tooPoor(TEXT.resources[p.poor]) : p.noRoute ? TEXT.pathNoRoute : TEXT.pathBlocked, 'bad');
+      return;
+    }
+    if (p.start) {
+      pathStart = p.path[0];
+      updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+      return;
+    }
+    pay(state, p.cost);
+    townIdx = addPaths(map, ownTown(), p.path);
+    if (p.fresh) hud.toast(TEXT.pathBuilt(p.fresh));
+    pathStart = p.path[p.path.length - 1]; // gleich weiterbauen
   } else {
     if (!p.ok) {
       hud.toast(p.placeable ? TEXT.tooPoor(TEXT.resources[p.poor]) : TEXT.reasons[p.reason], 'bad');
       return;
     }
     pay(state, BUILDINGS[p.type].cost);
-    townIdx = addBuilding(map, ownTown(), p.type, p.rect.x, p.rect.y).idx;
+    townIdx = addBuilding(map, ownTown(), p.type, p.rect.x, p.rect.y, settings.paths === 'auto').idx;
   }
   afterTownChange();
 }
@@ -895,6 +1019,26 @@ function tooltipLines(map, h) {
   const lines = [];
   const [tx, ty] = h.tile;
 
+  if (h.preview?.path) {
+    const p = h.preview;
+    lines.push({ text: TEXT.pathTool, cls: 'head' });
+    if (p.start) {
+      lines.push(p.ok ? { text: TEXT.pathStart, cls: 'hint' } : { text: TEXT.pathBlocked, cls: 'bad' });
+    } else if (p.noRoute) {
+      lines.push({ text: TEXT.pathNoRoute, cls: 'bad' });
+    } else {
+      lines.push({ text: TEXT.pathTiles(p.fresh, p.bridges) });
+      lines.push({ text: TEXT.pathCost(p.bridges ? costText(p.cost) : ''), cls: p.poor ? 'bad' : null });
+      lines.push({ text: TEXT.pathEnd, cls: 'hint' });
+    }
+    return lines;
+  }
+  if (h.preview?.demolishPath !== undefined) {
+    lines.push({ text: TEXT.path, cls: 'head' });
+    lines.push(h.preview.road ? { text: TEXT.roadKeep, cls: 'bad' } : { text: TEXT.clickToRemovePath, cls: 'hint' });
+    return lines;
+  }
+
   if (h.preview?.type) {
     const p = h.preview;
     const def = BUILDINGS[p.type];
@@ -905,6 +1049,7 @@ function tooltipLines(map, h) {
       lines.push({ text: TEXT.efficiency(Math.round(p.eff * 100)), cls: p.eff < 1 ? 'bad' : 'good' });
     }
     lines.push({ text: TEXT.cost(costText(def.cost)), cls: p.poor ? 'bad' : null });
+    if (p.placeable && p.noPath) lines.push({ text: TEXT.unlinkedHint, cls: 'bad' });
     lines.push({ text: TEXT.clickToBuild, cls: 'hint' });
     return lines;
   }
@@ -931,6 +1076,7 @@ function tooltipLines(map, h) {
       const stats = townStats(state);
       if (building.fields) lines.push({ text: TEXT.fields(building.fields.length, def.needs.fields) });
       if (building.eff !== undefined) lines.push({ text: TEXT.efficiency(Math.round(building.eff * 100)) });
+      if (unlinked(building)) lines.push({ text: TEXT.unlinked, cls: 'bad' });
       lines.push(...buildingFacts(def, building, stats));
       if (!def.buildable && !def.housing) lines.push({ text: TEXT.landmark, cls: 'hint' });
       if (tool === 'abreissen') {
@@ -987,8 +1133,12 @@ function onAction(action) {
     case 'zoomOut':
       camera.zoomStep(-1);
       break;
+    case 'path':
+      setTool(tool === 'weg' ? null : 'weg');
+      break;
     case 'back':
-      if (tool) setTool(null);
+      if (tool === 'weg' && pathStart !== null) pathStart = null;
+      else if (tool) setTool(null);
       else if (selected) select(null);
       else if (selectedPlace) selectPlace(null);
       else showOverview();
@@ -1040,7 +1190,10 @@ const input = new Input(canvas, {
   },
   onRightClick: () => {
     if (!state || screens.modalOpen) return;
-    if (tool) setTool(null);
+    if (tool === 'weg' && pathStart !== null) {
+      pathStart = null;
+      updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+    } else if (tool) setTool(null);
     else if (selected) select(null);
     else if (selectedPlace) selectPlace(null);
     else if (current?.mode === 'local') showOverview();
@@ -1065,6 +1218,7 @@ minimapCanvas.addEventListener('pointermove', (e) => {
 // Schleife
 
 function onResize() {
+  if (settings.ui === 'auto') applyUiScale();
   const [w, h] = renderer.resize();
   camera.setViewport(w, h);
   if (current) minimap.setMap(current.map, renderer);
@@ -1161,6 +1315,7 @@ function frame(now) {
 }
 
 async function boot() {
+  applyUiScale();
   onResize();
   hud.setLoading(TEXT.loading);
   try {

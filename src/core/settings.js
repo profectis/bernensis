@@ -1,0 +1,39 @@
+// Einstellungen des Browsers (nicht Teil des Spielstands): Grösse der Oberfläche und ob Wege
+// automatisch entstehen. Gespeichert in localStorage unter 'bernensis.einstellungen'.
+
+const KEY = 'bernensis.einstellungen';
+
+export const UI_SCALES = ['auto', 1, 1.25, 1.5, 2];
+export const PATH_MODES = ['auto', 'manuell'];
+
+const DEFAULTS = { ui: 'auto', paths: 'auto' };
+
+export function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return {
+      ui: UI_SCALES.includes(s.ui) ? s.ui : DEFAULTS.ui,
+      paths: PATH_MODES.includes(s.paths) ? s.paths : DEFAULTS.paths,
+    };
+  } catch {
+    return { ...DEFAULTS };
+  }
+}
+
+export function saveSettings(s) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // ohne Speicher gelten die Einstellungen nur bis zum Neuladen
+  }
+}
+
+/** Die geltenden Einstellungen (lebendes Objekt; nach Änderungen saveSettings(settings)). */
+export const settings = loadSettings();
+
+/** Tatsächlicher Faktor: „auto" richtet sich nach der Fensterbreite (grosse Bildschirme grösser). */
+export function uiScale(s) {
+  if (s.ui !== 'auto') return s.ui;
+  const w = window.innerWidth;
+  return w >= 3000 ? 2 : w >= 2300 ? 1.5 : w >= 1800 ? 1.25 : 1;
+}

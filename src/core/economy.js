@@ -3,7 +3,8 @@
 // gespeicherten Zustand (Leistung und Äcker stehen an den Gebäuden), das Spiel läuft also
 // auch weiter, während die Übersichtskarte offen ist.
 
-import { BALANCE, RESOURCES, SEASONAL, INFLUENCE, DIFFICULTY } from '../data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, INFLUENCE, DIFFICULTY, PATHS } from '../data/balance.js';
+import { settings } from './settings.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { PLACES_BY_ID } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH } from './time.js';
@@ -52,7 +53,9 @@ export function townStats(state, month = dateOf(state.day).month) {
     const local = def.season === 'ernte' ? climate.harvest ?? 1 : 1;
     const now = def.season ? SEASONAL[def.season][month] * local : 1;
     const avg = def.season ? SEASONAL_MEAN[def.season] * local : 1;
-    const base = (b.eff ?? 1) * employment;
+    // Betriebe ohne Weganschluss arbeiten schlechter (nur wenn Wege selbst gebaut werden)
+    const linked = b.linked === false && settings.paths === 'manuell' ? PATHS.unlinkedFactor : 1;
+    const base = (b.eff ?? 1) * employment * linked;
     for (const [r, n] of Object.entries(def.produces)) {
       if (def.firewood) {
         const fw = firewoodShare(b);

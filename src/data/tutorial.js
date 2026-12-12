@@ -35,7 +35,7 @@ export const TUTORIAL = [
   {
     target: ['#buildbar'],
     title: 'Baumenü',
-    text: 'Wähle ein Gebäude (auch mit den Tasten 1–9) und klicke auf die Karte. Grün heisst: hier geht es; rot: Der Tooltip sagt, was fehlt. Wege entstehen von selbst. Ein Klick auf ein fertiges Gebäude zeigt Einzelheiten.',
+    text: 'Wähle ein Gebäude (auch mit den Tasten 1–9) und klicke auf die Karte. Grün heisst: hier geht es; rot: Der Tooltip sagt, was fehlt. Wege entstehen von selbst – oder du baust sie mit Taste 0 (umstellen im Menü unter Einstellungen). Ein Klick auf ein fertiges Gebäude zeigt Einzelheiten.',
   },
   {
     target: ['#btn-back', '#minimap'],
@@ -45,7 +45,7 @@ export const TUTORIAL = [
   {
     target: ['#btn-menu', '#btn-help'],
     title: 'Menü und Hilfe',
-    text: 'Im Menü speicherst du (das Spiel speichert auch selbst) oder beginnst neu. Die Hilfe (Taste H) listet alle Tasten – und startet diesen Rundgang noch einmal.',
+    text: 'Im Menü speicherst du (das Spiel speichert auch selbst), beginnst neu oder änderst die Einstellungen – etwa die Grösse der Oberfläche. Die Hilfe (Taste H) listet alle Tasten und startet diesen Rundgang noch einmal.',
   },
   {
     title: 'Dein Ziel',

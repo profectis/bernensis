@@ -183,12 +183,14 @@ export class Hud {
       return div;
     }));
     tt.hidden = false;
+    // Die Oberfläche kann vergrössert sein (--ui): Grösse auf dem Bildschirm = Layout × Faktor
+    const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
     const pad = 16;
-    const w = tt.offsetWidth;
-    const h = tt.offsetHeight;
+    const w = tt.offsetWidth * zoom;
+    const h = tt.offsetHeight * zoom;
     const x = cssX + pad + w > window.innerWidth ? cssX - pad - w : cssX + pad;
     const y = cssY + pad + h > window.innerHeight ? cssY - pad - h : cssY + pad;
-    tt.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    tt.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) scale(${zoom})`;
   }
 
   hideTooltip() {

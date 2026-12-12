@@ -1,13 +1,14 @@
 // Ein Ort des Spielers: Gebäude und Wege (serialisierbar, liegt in state.towns[placeId]) plus
 // ein Laufzeit-Index für schnelle Abfragen (Belegung, Wege, Äcker), der nicht gespeichert wird.
 //
-// town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served? }],
+// town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served?, linked? }],
 //          paths: [Tile-Index, …] }  – Wege des Ortes; Landstrassen kommen aus der Karte (map.road)
 
 import { BUILDINGS } from '../data/buildings.js';
 import { hash2 } from '../map/noise.js';
 import { layoutSettlement } from './settlement.js';
 import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
+import { findPath } from '../map/pathfind.js';
 
 /**
  * Neuen Ort aus dem Ortskern-Layout und dem Anfangsbestand (places.js → start) anlegen.
@@ -110,10 +111,39 @@ function reachable(map, idx, starts) {
   return reach;
 }
 
-/** Äcker, Leistung und Marktnähe aller Gebäude neu berechnen; gibt den neuen Index zurück. */
+/** Wegnetz: Wege, die mit einer Landstrasse verbunden sind (ohne Landstrasse: alle Wege). */
+function network(map, idx) {
+  const W = map.width;
+  const N = W * map.height;
+  const net = new Uint8Array(N);
+  const queue = [];
+  for (let i = 0; i < N; i++) if (idx.path[i] && map.road[i]) queue.push(i);
+  if (!queue.length) for (let i = 0; i < N; i++) if (idx.path[i]) queue.push(i);
+  for (const i of queue) net[i] = 1;
+  for (let q = 0; q < queue.length; q++) {
+    const i = queue[q];
+    const x = i % W;
+    const y = Math.floor(i / W);
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+      if (!map.inBounds(x + dx, y + dy)) continue;
+      const j = i + dy * W + dx;
+      if (idx.path[j] && !net[j]) {
+        net[j] = 1;
+        queue.push(j);
+      }
+    }
+  }
+  return net;
+}
+
+/** Äcker, Leistung, Weganschluss und Marktnähe aller Gebäude neu berechnen; gibt den neuen Index zurück. */
 export function refreshTown(map, town) {
   for (const b of town.buildings) delete b.fields;
   const idx = indexTown(map, town);
+  const net = network(map, idx);
+  for (const b of town.buildings) {
+    b.linked = tilesAround(map, b, 1).some(({ i, d }) => d <= 1 && net[i]);
+  }
   const markets = [];
   for (const b of town.buildings) {
     const def = BUILDINGS[b.type];
@@ -152,16 +182,51 @@ function houseVariant(map, town, idx, x, y) {
   return pool[Math.floor(h * pool.length)];
 }
 
-/** Gebäude ohne Prüfung einfügen, an das Wegnetz anschliessen und den Ort neu berechnen. */
-export function addBuilding(map, town, type, x, y) {
+/**
+ * Gebäude ohne Prüfung einfügen, an das Wegnetz anschliessen (connect = false: Wege baut der
+ * Spieler selbst) und den Ort neu berechnen.
+ */
+export function addBuilding(map, town, type, x, y, connect = true) {
   const [w, h] = BUILDINGS[type].size;
   let idx = indexTown(map, town);
   const variant = type === 'haus' ? houseVariant(map, town, idx, x, y) : 0;
   const b = { type, x, y, w, h, variant };
   town.buildings.push(b);
-  idx = indexTown(map, town);
-  connectToPaths(map, town, idx, b);
+  if (connect) {
+    idx = indexTown(map, town);
+    connectToPaths(map, town, idx, b);
+  }
   return { building: b, idx: refreshTown(map, town) };
+}
+
+/** Feld für einen Weg: begehbar (eigenes Land oder Fluss als Brücke) und unbebaut. */
+export function pathTileOk(map, idx, i) {
+  const x = i % map.width;
+  const y = Math.floor(i / map.width);
+  return passable(map, idx, x, y) && idx.occupied[i] < 0;
+}
+
+/**
+ * Wegverlauf von a nach b (Tile-Indizes) über begehbares Land; bestehende Wege werden bevorzugt,
+ * Flüsse nur auf geraden Brücken gequert. null, wenn es keinen gibt.
+ */
+export function routePath(map, idx, a, b) {
+  if (!pathTileOk(map, idx, a) || !pathTileOk(map, idx, b)) return null;
+  const isWater = (i) => map.terrainAt(i % map.width, Math.floor(i / map.width)).water;
+  const cost = (i) => (!pathTileOk(map, idx, i) ? Infinity : isWater(i) ? 4 : idx.path[i] ? 0.8 : 1);
+  return findPath(map.width, map.height, a, b, cost, 20000, false, isWater);
+}
+
+/** Neue Weg-Felder anlegen (Landstrassen und vorhandene Wege bleiben, wie sie sind). */
+export function addPaths(map, town, tiles) {
+  const have = new Set(town.paths);
+  for (const i of tiles) if (!have.has(i) && !map.road[i]) town.paths.push(i);
+  return refreshTown(map, town);
+}
+
+export function removePath(map, town, i) {
+  town.paths = town.paths.filter((k) => k !== i);
+  return refreshTown(map, town);
 }
 
 export function removeBuilding(map, town, b) {

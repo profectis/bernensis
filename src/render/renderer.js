@@ -100,7 +100,7 @@ export class Renderer {
   }
 
   get labelScale() {
-    return Math.max(2, Math.round(this.dpr * 1.5));
+    return Math.max(2, Math.round(this.dpr * 1.5 * (this.uiScale ?? 1)));
   }
 
   /**
@@ -642,6 +642,17 @@ export class Renderer {
    */
   drawPreview(ctx, p) {
     const W = this.map.width;
+    if (p.path || p.demolishPath !== undefined) {
+      // Weg bauen bzw. entfernen: Felder einfärben
+      const tiles = p.path ?? [p.demolishPath];
+      const key = p.path && p.ok ? 'E' : 'P';
+      ctx.fillStyle = hex(key);
+      ctx.globalAlpha = 0.45;
+      for (const i of tiles) ctx.fillRect((i % W) * TILE, Math.floor(i / W) * TILE, TILE, TILE);
+      ctx.globalAlpha = 1;
+      for (const i of [tiles[0], tiles[tiles.length - 1]]) this.outline(ctx, (i % W) * TILE, Math.floor(i / W) * TILE, TILE, TILE, key === 'E' ? 'D' : 'P');
+      return;
+    }
     if (p.demolish) {
       const o = p.demolish;
       ctx.fillStyle = hex('P');

@@ -93,6 +93,7 @@ export class Input {
     if (e.ctrlKey || e.metaKey || e.altKey) return null;
     // Ziffern über e.key: auf der Schweizer Tastatur liegt „+" auf Umschalt+1
     if (/^[1-9]$/.test(e.key)) return `build:${Number(e.key) - 1}`;
+    if (e.key === '0') return 'path';
     if (e.code === 'KeyX' || e.code === 'Delete') return 'demolish';
     if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp') return 'zoomIn';
     if (e.key === '-' || e.code === 'NumpadSubtract' || e.code === 'PageDown') return 'zoomOut';

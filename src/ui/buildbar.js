@@ -1,8 +1,9 @@
-// Bauleiste: ein Knopf pro baubarem Gebäude (src/data/buildings.js → buildable) plus Abreissen.
+// Bauleiste: ein Knopf pro baubarem Gebäude (src/data/buildings.js → buildable) plus Weg und
+// Abreissen. Die Knöpfe zeigen Symbolbilder (src/render/sprites/symbols.js).
 
 import { BUILDINGS, BUILD_ORDER } from '../data/buildings.js';
 import { TEXT } from '../data/texts.js';
-import { iconUrls } from '../render/sprites/icons.js';
+import { symbolCanvas } from '../render/sprites/symbols.js';
 import { makeCanvas } from '../render/pixels.js';
 
 const ICON = 40;
@@ -27,26 +28,19 @@ export class BuildBar {
   constructor({ sprites, hud, onSelect, describe }) {
     this.el = document.getElementById('buildbar');
     this.buttons = {};
-    const tools = [...BUILD_ORDER, 'abreissen'];
+    const tools = [...BUILD_ORDER, 'weg', 'abreissen'];
     tools.forEach((tool, k) => {
       const b = document.createElement('button');
       b.className = 'btn';
       const key = document.createElement('span');
       key.className = 'key';
-      key.textContent = tool === 'abreissen' ? 'X' : String(k + 1);
-      let icon;
-      if (tool === 'abreissen') {
-        icon = document.createElement('img');
-        icon.src = iconUrls().abreissen;
-        icon.className = 'bb-icon';
-      } else {
-        const variants = sprites[tool];
-        icon = buildingIcon(variants[tool === 'haus' ? 1 : 0]);
-      }
+      key.textContent = tool === 'abreissen' ? 'X' : tool === 'weg' ? '0' : String(k + 1);
+      const symbol = symbolCanvas(tool);
+      const icon = buildingIcon(symbol ?? sprites[tool][0]);
       b.append(icon, key);
       b.addEventListener('click', () => onSelect(tool));
       hud.hoverTooltip(b, () => describe(tool));
-      b.setAttribute('aria-label', tool === 'abreissen' ? TEXT.demolish : BUILDINGS[tool].name);
+      b.setAttribute('aria-label', tool === 'abreissen' ? TEXT.demolish : tool === 'weg' ? TEXT.pathTool : BUILDINGS[tool].name);
       this.el.appendChild(b);
       this.buttons[tool] = b;
     });

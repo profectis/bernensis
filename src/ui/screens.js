@@ -200,8 +200,9 @@ export class Screens {
     if (!rects.length) return;
     // Textfeld beim ersten Ziel: darunter, sonst darüber; im Bild halten
     const r = rects[0];
-    const bw = box.offsetWidth;
-    const bh = box.offsetHeight;
+    const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    const bw = box.offsetWidth * zoom;
+    const bh = box.offsetHeight * zoom;
     const gap = 12;
     let top = r.bottom + gap;
     if (top + bh > vh - 8) top = r.top - gap - bh;
