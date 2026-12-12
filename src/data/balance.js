@@ -117,3 +117,29 @@ export const STORY = {
   minGapMonths: 2,
   firstMonth: 2,
 };
+
+// Münzen (seit M5): Berner Pfennig, gerechnet in Pfund und Schilling. Intern zählt alles in Pfennig.
+export const MONEY = { pfennigPerSchilling: 12, schillingPerPfund: 20, start: 0 };
+
+// Markthandel: Jeder Markt verkauft pro Woche bis `perMarket` Einheiten von dem, was über
+// `keepShare` des Lagerplatzes liegt (mal Anteil besetzter Arbeitsplätze). Dazu Marktzoll je
+// Einwohner und Zoll von den Bauern der verbündeten Orte. Preise in Pfennig je Einheit.
+export const TRADE = {
+  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5 },
+  perMarket: 30,
+  keepShare: 0.5,
+  tollPerPerson: 1,
+  allyToll: 12,
+};
+
+// Burgrecht: nötiger Einfluss = influenceBase + perSize × Grösse des Ortes + perKm × Entfernung
+// (in km zum nächsten eigenen Ort); dazu ein Geschenk in Pfund.
+export const BURGRECHT = { influenceBase: 120, perSize: 90, perKm: 10, giftBase: 2, giftPerSize: 3 };
+
+// Pfand: Man leiht dem Herrn `share` des Kaufpreises und hält das Recht `years` Jahre. Danach
+// löst er es mit `redeemChance` aus (Geld zurück), sonst fällt es an den Spieler.
+// Verschuldete Herren (debt in places.js) lösen seltener aus.
+export const PLEDGE = { share: 0.6, years: 2, redeemChance: 0.35, redeemChanceDebt: 0.12 };
+
+// Einfluss aus der Herrschaft: je verbündetem Ort und je übernommenem Ort (mal Grösse)
+export const REALM_INFLUENCE = { perAlly: 10, perPlace: 40 };

@@ -1,4 +1,4 @@
-// Der Ort des Spielers: Gebäude und Wege (serialisierbar, liegt in state.town) plus
+// Ein Ort des Spielers: Gebäude und Wege (serialisierbar, liegt in state.towns[placeId]) plus
 // ein Laufzeit-Index für schnelle Abfragen (Belegung, Wege, Äcker), der nicht gespeichert wird.
 //
 // town = { placeId, layout, buildings: [{ type, x, y, w, h, variant, name?, eff?, fields?, served? }],
@@ -9,8 +9,11 @@ import { hash2 } from '../map/noise.js';
 import { layoutSettlement } from './settlement.js';
 import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
 
-/** Neuen Ort aus dem Ortskern-Layout und dem Anfangsbestand (places.js → start) anlegen. */
-export function createTown(map, place) {
+/**
+ * Neuen Ort aus dem Ortskern-Layout und dem Anfangsbestand (places.js → start) anlegen.
+ * withStart = false: nur der bestehende Ortskern (bei einer Übernahme).
+ */
+export function createTown(map, place, withStart = true) {
   const layout = layoutSettlement(map, place);
   const town = {
     placeId: place.id,
@@ -22,7 +25,7 @@ export function createTown(map, place) {
 
   // Betriebe des Anfangsbestands an guten Stellen nahe beim Ortskern anlegen
   const anchor = map.places.find((p) => p.id === place.id);
-  for (const [type, count] of Object.entries(place.start?.buildings ?? {})) {
+  for (const [type, count] of Object.entries(withStart ? place.start?.buildings ?? {} : {})) {
     for (let n = 0; n < count; n++) {
       const idx = indexTown(map, town);
       const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40);

@@ -2,6 +2,7 @@
 // Erreichte Stufen bleiben; state.stage ist die höchste erreichte.
 
 import { STAGES } from '../data/balance.js';
+import { allBuildings } from './towns.js';
 
 export const stageIndex = (state) => Math.max(0, STAGES.findIndex((s) => s.id === state.stage));
 export const stageOf = (state) => STAGES[stageIndex(state)];
@@ -17,7 +18,7 @@ export function stageChecks(state, stage, influenceTotal) {
   if (n.population) checks.push({ kind: 'population', have: state.population, need: n.population, ok: state.population >= n.population });
   if (n.influence) checks.push({ kind: 'influence', have: influenceTotal, need: n.influence, ok: influenceTotal >= n.influence });
   for (const types of n.buildings ?? []) {
-    checks.push({ kind: 'building', types, ok: state.town.buildings.some((b) => types.includes(b.type)) });
+    checks.push({ kind: 'building', types, ok: allBuildings(state).some((b) => types.includes(b.type)) });
   }
   if (n.places) {
     const have = state.ownedPlaceIds.size;

@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -27,6 +27,17 @@ const MIGRATIONS = {
       introSeen: true,
     };
     return { ...data, version: 3, state: s };
+  },
+  // 3 → 4: mehrere eigene Orte (towns statt town), Münzen und Herrschaft
+  3: (data) => {
+    const { town, ...rest } = data.state;
+    const s = {
+      ...rest,
+      towns: town ? { [rest.playerPlaceId]: town } : {},
+      money: 0,
+      realm: { allies: [], rights: {}, won: false, lastTrade: null },
+    };
+    return { ...data, version: 4, state: s };
   },
 };
 

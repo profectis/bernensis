@@ -9,6 +9,8 @@ import { PLACES_BY_ID } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH } from './time.js';
 import { theftRoll } from '../buildings/security.js';
 import { stageOf } from './stages.js';
+import { allBuildings } from './towns.js';
+import { rightsYield, realmInfluence, weekTrade, realmWeek } from './realm.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -31,7 +33,7 @@ export function townStats(state, month = dateOf(state.day).month) {
   let capacity = BALANCE.storageBase;
   const production = zero();
   let yearlyFood = 0;
-  const buildings = state.town?.buildings ?? [];
+  const buildings = allBuildings(state);
 
   for (const b of buildings) {
     const def = BUILDINGS[b.type];
@@ -60,6 +62,15 @@ export function townStats(state, month = dateOf(state.day).month) {
         production[r] += n * base * now;
       }
       if (r === 'nahrung') yearlyFood += n * base * avg;
+    }
+  }
+
+  // Erträge erworbener Rechte (Zehnt, Fischenz, Holzrecht) – das ganze Jahr gleich
+  if (state.realm) {
+    const fromRights = rightsYield(state).resources;
+    for (const r of RESOURCES) {
+      production[r] += fromRights[r];
+      if (r === 'nahrung') yearlyFood += fromRights[r];
     }
   }
 
@@ -160,6 +171,12 @@ function weekStep(state, s, events) {
     state.stats[key] = (state.stats[key] ?? 0) + 1;
     events.push(theft);
   }
+
+  // Markthandel und Herrschaft (src/core/realm.js)
+  if (state.realm) {
+    weekTrade(state, s);
+    events.push(...realmWeek(state));
+  }
 }
 
 /**
@@ -186,7 +203,7 @@ export function forecast(state) {
 /** Einfluss-Index und seine Teile. */
 export function influence(state) {
   let buildings = 0;
-  for (const b of state.town?.buildings ?? []) buildings += BUILDINGS[b.type].influence ?? INFLUENCE.perBuilding;
+  for (const b of allBuildings(state)) buildings += BUILDINGS[b.type].influence ?? INFLUENCE.perBuilding;
   const parts = {
     einwohner: state.population * INFLUENCE.perPerson,
     gebaeude: buildings,
@@ -194,6 +211,7 @@ export function influence(state) {
     winter: state.stats.goodWinters * INFLUENCE.perGoodWinter,
     stufe: stageOf(state).bonus?.influence ?? 0,
     ansehen: state.story?.influence ?? 0,
+    ...realmInfluence(state),
   };
   return { total: Math.max(0, Object.values(parts).reduce((a, b) => a + b, 0)), parts };
 }

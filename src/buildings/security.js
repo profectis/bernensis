@@ -4,6 +4,7 @@
 
 import { BALANCE, RESOURCES, THEFT, DIFFICULTY } from '../data/balance.js';
 import { BUILDINGS } from '../data/buildings.js';
+import { townList } from '../core/towns.js';
 
 const center = (b) => [b.x + b.w / 2, b.y + b.h / 2];
 
@@ -35,14 +36,28 @@ export function storageSites(buildings) {
   return sites;
 }
 
-/** Anteil der Vorräte (nach Lagerplatz), der im Umkreis einer Wache liegt: 0–1. */
-export function coverage(buildings) {
-  const guards = guardsOf(buildings);
-  const sites = storageSites(buildings);
+/** Vorratsstellen aller eigenen Orte, mit Angabe, ob sie bewacht sind. */
+function allSites(state) {
+  const groups = townList(state).map((t) => t.buildings);
+  const houses = groups.flat().filter((b) => BUILDINGS[b.type].housing).length;
+  const sites = [];
+  for (const buildings of groups) {
+    const guards = guardsOf(buildings);
+    for (const b of buildings) {
+      const def = BUILDINGS[b.type];
+      const weight = def.storage ?? (def.housing ? BALANCE.storageBase / houses : 0);
+      if (weight) sites.push({ b, weight, guarded: guards.some((g) => guardedBy(b, g)) });
+    }
+  }
+  return sites;
+}
+
+/** Anteil der Vorräte (nach Lagerplatz) aller eigenen Orte, der im Umkreis einer Wache liegt: 0–1. */
+export function coverage(state) {
+  const sites = allSites(state);
   const total = sites.reduce((s, x) => s + x.weight, 0);
   if (!total) return 1;
-  const covered = sites.filter((x) => guards.some((g) => guardedBy(x.b, g))).reduce((s, x) => s + x.weight, 0);
-  return covered / total;
+  return sites.filter((x) => x.guarded).reduce((s, x) => s + x.weight, 0) / total;
 }
 
 /**
@@ -50,17 +65,16 @@ export function coverage(buildings) {
  * Gibt ein Ereignis zurück ({ id: 'theft', resource, amount } oder { id: 'theftPrevented' }) oder null.
  */
 export function theftRoll(state, employment, rnd = Math.random) {
-  const buildings = state.town?.buildings ?? [];
   const size = Math.max(THEFT.sizeMin, Math.min(THEFT.sizeMax, state.population / THEFT.sizeRef));
   const factor = DIFFICULTY[state.difficulty]?.theft ?? 1; // Spielweise
   if (rnd() >= THEFT.weekly * size * factor) return null;
 
   // Ziel: eine Vorratsstelle, gewichtet nach Lagerplatz
-  const sites = storageSites(buildings);
+  const sites = allSites(state);
   const total = sites.reduce((s, x) => s + x.weight, 0);
   let pick = rnd() * total;
   const site = sites.find((x) => (pick -= x.weight) < 0) ?? sites[sites.length - 1];
-  if (site && isGuarded(site.b, buildings) && rnd() < THEFT.catchChance * employment) {
+  if (site?.guarded && rnd() < THEFT.catchChance * employment) {
     return { id: 'theftPrevented' };
   }
 

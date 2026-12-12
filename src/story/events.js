@@ -6,6 +6,7 @@ import { STORY, DIFFICULTY, RESOURCES } from '../data/balance.js';
 import { PLACES_BY_ID } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH, DAYS_PER_YEAR, START_DAY } from '../core/time.js';
 import { townStats } from '../core/economy.js';
+import { allBuildings } from '../core/towns.js';
 
 /** Story-Teil des Spielzustands. */
 export function storyState() {
@@ -14,7 +15,7 @@ export function storyState() {
 
 export const fillText = (text, state) => text.replaceAll('{ort}', PLACES_BY_ID[state.playerPlaceId].name);
 
-const hasAny = (state, types) => state.town.buildings.some((b) => types.includes(b.type));
+const hasAny = (state, types) => allBuildings(state).some((b) => types.includes(b.type));
 
 function eligible(ev, state, d, stats) {
   if (ev.places && !ev.places.includes(state.playerPlaceId)) return false;
@@ -66,7 +67,7 @@ export function storyTick(state, rnd = Math.random) {
 }
 
 export const canChoose = (state, choice) =>
-  Object.entries(choice.cost ?? {}).every(([r, n]) => state.resources[r] >= n);
+  Object.entries(choice.cost ?? {}).every(([r, n]) => (r === 'money' ? state.money ?? 0 : state.resources[r]) >= n);
 
 /**
  * Konkrete Folgen einer Wahl (oder eines Ereignisses ohne Wahl) beim jetzigen Stand:
@@ -77,11 +78,12 @@ export function resolveEffects(state, effects = {}, cost = {}) {
   const add = (r, n) => {
     res[r] = (res[r] ?? 0) + n;
   };
-  for (const [r, n] of Object.entries(cost)) add(r, -n);
+  let money = (effects.money ?? 0) - (cost.money ?? 0); // Pfennig
+  for (const [r, n] of Object.entries(cost)) if (r !== 'money') add(r, -n);
   for (const [r, n] of Object.entries(effects.resources ?? {})) add(r, n);
   for (const [r, f] of Object.entries(effects.share ?? {})) add(r, Math.round(state.resources[r] * f));
   for (const [type, gains] of Object.entries(effects.perBuilding ?? {})) {
-    const k = state.town.buildings.filter((b) => b.type === type).length;
+    const k = allBuildings(state).filter((b) => b.type === type).length;
     for (const [r, n] of Object.entries(gains)) add(r, n * k);
   }
   let population = effects.population ?? 0;
@@ -93,12 +95,14 @@ export function resolveEffects(state, effects = {}, cost = {}) {
     resources[r] = Math.max(-Math.floor(state.resources[r]), res[r]); // nicht mehr verlieren, als da ist
     if (!resources[r]) delete resources[r];
   }
-  return { resources, population, influence: effects.influence ?? 0, flag: effects.flag ?? null };
+  if (money < 0) money = Math.max(money, -Math.floor(state.money ?? 0));
+  return { resources, population, money, influence: effects.influence ?? 0, flag: effects.flag ?? null };
 }
 
 export function applyEffects(state, delta) {
   for (const [r, n] of Object.entries(delta.resources)) state.resources[r] = Math.max(0, state.resources[r] + n);
   state.population = Math.max(0, state.population + delta.population);
+  if (delta.money) state.money = Math.max(0, (state.money ?? 0) + delta.money);
   state.story.influence += delta.influence;
   if (delta.flag) state.story.flags[delta.flag] = true;
 }

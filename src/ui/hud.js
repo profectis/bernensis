@@ -42,7 +42,7 @@ export class Hud {
     // Ressourcen
     const icons = iconUrls();
     this.res = {};
-    for (const id of ['holz', 'brennholz', 'stein', 'nahrung', 'einwohner', 'einfluss']) {
+    for (const id of ['holz', 'brennholz', 'stein', 'nahrung', 'einwohner', 'einfluss', 'muenzen']) {
       const el = document.createElement('span');
       el.className = 'res';
       const img = document.createElement('img');

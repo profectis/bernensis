@@ -21,8 +21,14 @@ import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './
 import { Screens } from './ui/screens.js';
 import { PLACES, PLACES_BY_ID } from './data/places.js';
 import { BUILDINGS, BUILD_ORDER } from './data/buildings.js';
-import { BALANCE, RESOURCES, SEASONAL, STAGES } from './data/balance.js';
-import { INTROS, START_INFO, STAGE_TEXTS, EVENTS } from './data/story.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE } from './data/balance.js';
+import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
+import { RIGHTS } from './data/rights.js';
+import { allBuildings } from './core/towns.js';
+import {
+  statusOf, distanceKm, burgrechtNeeds, makeBurgrecht, rightsOf, heldRight, rightPrice, pledgeSum,
+  pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
+} from './core/realm.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
 import { createTown, indexTown, addBuilding, removeBuilding } from './buildings/town.js';
 import { coverage, isGuarded } from './buildings/security.js';
@@ -88,24 +94,31 @@ function defaultZoom() {
 function viewFor(map, mode, settlement) {
   const owned = state?.ownedPlaceIds ?? new Set(); // ohne Spielstand (Startbildschirm): keiner
   const ownedRegions = new Set([...owned].map((id) => map.regionIndexOf(id)).filter(Boolean));
+  const alliedRegions = new Set((state?.realm.allies ?? []).map((id) => map.regionIndexOf(id)).filter(Boolean));
   return {
     mode,
     homeRegion: mode === 'local' ? map.regionIndexOf(map.placeId) : 0,
     ownedRegions,
+    alliedRegions,
+    alliedPlaces: new Set(state?.realm.allies ?? []),
     ownedPlaces: owned,
     settlement,
   };
 }
 
+/** Der eigene Ort der offenen Ortskarte (oder null). */
+const ownTown = () => (current?.own ? state.towns[current.map.placeId] : null);
+
 function townView() {
-  return { objects: state.town.buildings, occupied: townIdx.occupied, path: townIdx.path, field: townIdx.field };
+  return { objects: ownTown().buildings, occupied: townIdx.occupied, path: townIdx.path, field: townIdx.field };
 }
 
 function activate(map, mode) {
-  const own = Boolean(state) && mode === 'local' && map.placeId === state.playerPlaceId;
+  const own = Boolean(state) && mode === 'local' && Boolean(state.towns[map.placeId]) && state.ownedPlaceIds.has(map.placeId);
   let settlement = null;
   if (own) {
-    townIdx = indexTown(map, state.town);
+    townIdx = indexTown(map, state.towns[map.placeId]);
+    current = { map, mode, own };
     settlement = townView();
   } else if (mode === 'local') {
     settlement = layoutSettlement(map, PLACES_BY_ID[map.placeId]);
@@ -160,9 +173,13 @@ async function openPlace(placeId) {
 
 /** Spiel mit einem Zustand beginnen (neu oder geladen) und den eigenen Ort öffnen. */
 async function enter(s) {
-  if (!s.town) {
+  if (!s.towns[s.playerPlaceId]) {
     const map = await loadMap(manifest.local[s.playerPlaceId]);
-    s.town = createTown(map, PLACES_BY_ID[s.playerPlaceId]);
+    s.towns[s.playerPlaceId] = createTown(map, PLACES_BY_ID[s.playerPlaceId]);
+  }
+  // Übernommene Orte mit Ortskarte sind bebaubar (falls ihr Ort noch fehlt: nur der Ortskern)
+  for (const id of s.ownedPlaceIds) {
+    if (!s.towns[id] && manifest.local[id]) s.towns[id] = createTown(await loadMap(manifest.local[id]), PLACES_BY_ID[id], false);
   }
   if (!s.stage) {
     // Siedlungsstufe beim Spielbeginn (oder nach dem Laden eines älteren Stands) still bestimmen
@@ -325,7 +342,142 @@ function effectSummary(delta) {
   const parts = Object.entries(delta.resources).map(([r, n]) => `${sign(n)} ${TEXT.resources[r]}`);
   if (delta.population) parts.push(TEXT.effectPopulation(sign(delta.population)));
   if (delta.influence) parts.push(TEXT.effectInfluence(sign(delta.influence)));
+  if (delta.money) parts.push(`${delta.money > 0 ? '+' : '−'}${TEXT.money(Math.abs(delta.money))}`);
   return parts.join(' · ');
+}
+
+// ---------------------------------------------------------------------------
+// Herrschaft: Burgrecht, Rechte, Übernahme (src/core/realm.js)
+
+/** Platzhalter in Herrschafts-Texten: {ort} eigener Ort, {platz} anderer Ort, {herr}, {recht}. */
+function realmText(text, placeId, right = null) {
+  const p = PLACES_BY_ID[placeId];
+  return fillText(text, state)
+    .replaceAll('{platz}', p.name)
+    .replaceAll('{herr}', p.lord ?? TEXT.lordDefault)
+    .replaceAll('{recht}', right ? RIGHTS[right].name : '');
+}
+
+/** Ertrag eines Rechts pro Woche als Text. */
+function rightYieldText(place, right) {
+  const def = RIGHTS[right];
+  const k = placeSize(place);
+  const parts = Object.entries(def.yields ?? {}).map(([r, n]) => `+${fmt(n * k)} ${TEXT.resources[r]}`);
+  if (def.money) parts.push(`+${TEXT.money(def.money * k)}`);
+  const week = parts.length ? TEXT.rightYield(parts.join(', ')) : '';
+  const inf = def.influence ? TEXT.rightInfluence(fmt(def.influence * k)) : '';
+  return [week, inf].filter(Boolean).join(TEXT.rightAnd);
+}
+
+/** Ansicht nach einer Änderung der Herrschaft auffrischen (Färbung, eigene Orte). */
+function refreshRealm(changedPlace = null) {
+  if (!current) return;
+  if (current.mode === 'local' && current.map.placeId === changedPlace) {
+    const cam = [camera.x, camera.y, camera.zoom];
+    activate(current.map, 'local');
+    camera.setZoom(cam[2]);
+    camera.centerOn(cam[0], cam[1]);
+    return;
+  }
+  renderer.view = viewFor(current.map, current.mode, current.settlement);
+  minimap.setMap(current.map, renderer);
+}
+
+function doBurgrecht(id) {
+  if (!makeBurgrecht(state, id, influence(state).total)) return;
+  const t = REALM_TEXTS.burgrecht;
+  hud.toast(TEXT.burgrechtMade(PLACES_BY_ID[id].name), 'good');
+  story({ title: realmText(t.title, id), text: [realmText(t.text, id)], art: PLACES_BY_ID[id].icon, choices: [{ label: TEXT.storyNext }] });
+  refreshRealm();
+  updateHud();
+}
+
+function doRight(kind, id, right) {
+  const p = PLACES_BY_ID[id];
+  const name = RIGHTS[right].name;
+  const ok = kind === 'buy' ? buyRight(state, id, right) : kind === 'pledge' ? pledgeRight(state, id, right) : buyOutPledge(state, id, right);
+  if (!ok) return;
+  if (kind === 'pledge') hud.toast(TEXT.rightPledged(name, p.name, dateOf(heldRight(state, id, right).until).year), 'good');
+  else hud.toast(TEXT.rightBought(name, p.name), 'good');
+  for (const ev of checkTakeovers(state)) onEvent(ev);
+  updateHud();
+}
+
+async function onTakeover(id) {
+  const p = PLACES_BY_ID[id];
+  const t = REALM_TEXTS.takeover;
+  const text = [realmText(t.text, id)];
+  if (manifest.local[id] && !state.towns[id]) {
+    // Orte mit Ortskarte werden bebaubar: Der Ortskern wird zum eigenen Ort, die Leute zu deinen
+    const map = await loadMap(manifest.local[id]);
+    state.towns[id] = createTown(map, p, false);
+    state.population += p.start?.population ?? 0;
+    text.push(realmText(REALM_TEXTS.takeoverMap, id));
+  }
+  text.push(TEXT.realmSummary(state.ownedPlaceIds.size, PLACES.length));
+  if (selectedPlace === id) selectPlace(null);
+  story({ title: realmText(t.title, id), text, art: p.icon, choices: [{ label: TEXT.storyNext }] });
+  refreshRealm(id);
+  updateHud();
+}
+
+/** Orts-Fenster (Übersicht): Status, Burgrecht, Rechte kaufen oder verpfänden, Ortskarte. */
+function placePanel(id) {
+  const p = PLACES_BY_ID[id];
+  const status = statusOf(state, id);
+  const lines = [{ text: TEXT.statusNames[status], cls: status === 'fremd' ? null : 'good' }];
+  lines.push({ text: id === state.playerPlaceId ? TEXT.homePlace : TEXT.lord(p.lord ?? TEXT.lordDefault) });
+  if (status !== 'eigen') lines.push({ text: TEXT.distance(fmt(distanceKm(state, p), 1)) });
+  const mark = (ok) => (ok ? '✓' : '✗');
+  if (status === 'fremd') {
+    const need = burgrechtNeeds(state, p);
+    const inf = influence(state).total;
+    const okInf = inf >= need.influence;
+    const okMoney = state.money >= need.gift;
+    lines.push({ text: TEXT.burgrechtInfo, cls: 'hint' });
+    lines.push({ text: TEXT.burgrechtNeeds, cls: 'label' });
+    lines.push({ text: `${mark(okInf)} ${TEXT.needInfluence(fmt(need.influence), fmt(inf))}`, cls: okInf ? 'good' : 'bad' });
+    lines.push({ text: `${mark(okMoney)} ${TEXT.needMoney(TEXT.money(need.gift), TEXT.money(state.money))}`, cls: okMoney ? 'good' : 'bad' });
+    lines.push({ button: { text: TEXT.burgrechtButton(TEXT.money(need.gift)), disabled: !(okInf && okMoney), onClick: () => doBurgrecht(id) } });
+  } else if (status === 'burgrecht') {
+    const rights = rightsOf(p);
+    const bought = rights.filter((r) => heldRight(state, id, r)?.held === 'kauf').length;
+    lines.push({ text: TEXT.rightsHead, cls: 'label' });
+    lines.push({ text: TEXT.rightsProgress(bought, rights.length) });
+    for (const r of rights) {
+      const def = RIGHTS[r];
+      const held = heldRight(state, id, r);
+      const st = !held ? TEXT.rightStates.herr : held.held === 'kauf' ? TEXT.rightStates.kauf : TEXT.rightStates.pfand(dateOf(held.until).year);
+      lines.push({ text: TEXT.rightLine(def.name, st), cls: held ? 'right good' : 'right' });
+      lines.push({ text: `${def.info} ${rightYieldText(p, r)}.`, cls: 'hint' });
+      if (!held) {
+        const price = rightPrice(p, r);
+        const sum = pledgeSum(p, r);
+        lines.push({ button: { text: TEXT.buyRight(def.name, TEXT.money(price)), disabled: state.money < price, onClick: () => doRight('buy', id, r) } });
+        lines.push({ button: { text: TEXT.pledgeRight(def.name, TEXT.money(sum), PLEDGE.years), disabled: state.money < sum, onClick: () => doRight('pledge', id, r) } });
+      } else if (held.held === 'pfand') {
+        const rest = pledgeBuyout(p, r, held);
+        lines.push({ button: { text: TEXT.buyOutPledge(def.name, TEXT.money(rest)), disabled: state.money < rest, onClick: () => doRight('buyout', id, r) } });
+      }
+    }
+    lines.push({ text: TEXT.pledgeHint, cls: 'hint' });
+    lines.push({ text: TEXT.takeoverHint, cls: 'hint' });
+  }
+  if (manifest.local[id]) lines.push({ button: { text: TEXT.openMap, onClick: () => openPlace(id) } });
+  inspector.show({ id: `place:${id}`, title: p.name, subtitle: TEXT.kinds[p.kind] ?? p.kind, lines });
+}
+
+let selectedPlace = null; // angeklickter Ort auf der Übersicht
+
+function selectPlace(id) {
+  selectedPlace = id;
+  if (id) {
+    selected = null;
+    renderer.selected = null;
+  } else {
+    inspector.hide();
+  }
+  updateInspector();
 }
 
 function showEvent(ev) {
@@ -422,6 +574,7 @@ function updateHud() {
   const values = Object.fromEntries(RESOURCES.map((r) => [r, fmt(Math.floor(res[r]))]));
   values.einwohner = `${fmt(state.population)} / ${fmt(s.housing)}`;
   values.einfluss = fmt(influence(state).total);
+  values.muenzen = TEXT.money(state.money);
   hud.setResources(values, low, full);
   const d = dateOf(state.day);
   hud.setDate(`${TEXT.date(d, TEXT.months[d.month])} · ${TEXT.seasons[d.season]}`);
@@ -443,6 +596,22 @@ function resourceTooltip(id) {
         ? [{ text: TEXT.noGrowthFood, cls: 'bad' }] : []),
       { text: TEXT.popHint, cls: 'hint' },
     ];
+  }
+  if (id === 'muenzen') {
+    const t = state.realm.lastTrade;
+    const lines = [
+      { text: `${TEXT.resources.muenzen}: ${TEXT.money(state.money)}`, cls: 'head' },
+      { text: TEXT.moneyHint },
+    ];
+    if (t) {
+      lines.push({ text: `${TEXT.incomeHead}: ${TEXT.money(t.total)}` });
+      for (const [k, v] of Object.entries(t.income)) if (v >= 1) lines.push({ text: TEXT.incomePart(TEXT.incomeParts[k], TEXT.money(v)) });
+      const sold = Object.entries(t.sold).map(([r, n]) => TEXT.amount(fmt(n), TEXT.resources[r])).join(', ');
+      if (sold) lines.push({ text: TEXT.soldLastWeek(sold) });
+    }
+    if (!allBuildings(state).some((b) => b.type === 'markt')) lines.push({ text: TEXT.noMarket, cls: 'bad' });
+    lines.push({ text: TEXT.moneyUse, cls: 'hint' });
+    return lines;
   }
   if (id === 'einfluss') {
     const inf = influence(state);
@@ -471,7 +640,7 @@ function resourceTooltip(id) {
   if (id === 'nahrung') lines.push({ text: TEXT.foodHint(fmt(BALANCE.foodPerPerson, 1)), cls: 'hint' });
   if (id === 'brennholz') lines.push({ text: TEXT.heatingHint(fmt(BALANCE.heatingWood + BALANCE.cookingWood, 2)), cls: 'hint' });
   if (id === 'holz') lines.push({ text: TEXT.buildHint, cls: 'hint' });
-  const safe = Math.round(coverage(state.town.buildings) * 100);
+  const safe = Math.round(coverage(state) * 100);
   lines.push({ text: TEXT.protectedShare(safe), cls: safe >= 75 ? 'good' : 'bad' });
   return lines;
 }
@@ -503,11 +672,16 @@ function buildingFacts(def, b = null, stats = null) {
   }
   if (def.storage) lines.push({ text: TEXT.storageInfo(def.storage) });
   if (def.guards) lines.push({ text: TEXT.guardsInfo(def.guards.radius, def.guards.watchmen) });
-  if (b && def.guards) lines.push({ text: TEXT.coverageInfo(Math.round(coverage(state.town.buildings) * 100)) });
+  if (b && def.guards) lines.push({ text: TEXT.coverageInfo(Math.round(coverage(state) * 100)) });
   if (b && def.storage) {
-    lines.push(isGuarded(b, state.town.buildings)
+    lines.push(isGuarded(b, ownTown()?.buildings ?? [])
       ? { text: TEXT.guardedYes, cls: 'good' }
       : { text: TEXT.guardedNo, cls: 'bad' });
+  }
+  if (def === BUILDINGS.markt) {
+    lines.push({ text: TEXT.tradeInfo(TRADE.perMarket, Math.round(TRADE.keepShare * 100)) });
+    const sold = Object.entries(state.realm.lastTrade?.sold ?? {}).map(([r, n]) => TEXT.amount(fmt(n), TEXT.resources[r])).join(', ');
+    if (b && sold) lines.push({ text: TEXT.soldLastWeek(sold), cls: 'good' });
   }
   if (def.workers) lines.push({ text: TEXT.workers(def.workers) });
   if (def.produces) {
@@ -541,12 +715,18 @@ let selected = null; // angeklicktes Gebäude im eigenen Ort
 function select(b) {
   selected = b;
   renderer.selected = b;
-  if (!b) inspector.hide();
+  if (b) selectedPlace = null;
+  if (!b && !selectedPlace) inspector.hide();
   updateInspector();
 }
 
 function updateInspector() {
-  if (!selected || !current?.own || !state.town.buildings.includes(selected)) {
+  if (selectedPlace) {
+    if (current?.mode === 'overview') placePanel(selectedPlace);
+    else selectPlace(null);
+    return;
+  }
+  if (!selected || !current?.own || !ownTown()?.buildings.includes(selected)) {
     if (selected) select(null);
     return;
   }
@@ -624,7 +804,7 @@ function demolish(b) {
     hud.toast(TEXT.cannotDemolish, 'bad');
     return;
   }
-  townIdx = removeBuilding(current.map, state.town, b);
+  townIdx = removeBuilding(current.map, ownTown(), b);
   pay(state, def.cost, -BALANCE.demolishRefund);
   hud.toast(TEXT.demolished(def.name));
   afterTownChange();
@@ -650,7 +830,7 @@ function applyTool() {
       return;
     }
     pay(state, BUILDINGS[p.type].cost);
-    townIdx = addBuilding(map, state.town, p.type, p.rect.x, p.rect.y).idx;
+    townIdx = addBuilding(map, ownTown(), p.type, p.rect.x, p.rect.y).idx;
   }
   afterTownChange();
 }
@@ -703,16 +883,13 @@ function tooltipLines(map, h) {
 
   if (h.place) {
     const p = PLACES_BY_ID[h.place.id];
+    const status = statusOf(state, p.id);
     lines.push({ text: p.name, cls: 'head' });
     lines.push({ text: TEXT.kinds[p.kind] ?? p.kind });
-    if (state.ownedPlaceIds.has(p.id)) lines.push({ text: TEXT.ownPlace, cls: 'good' });
+    lines.push({ text: TEXT.statusNames[status], cls: status === 'fremd' ? null : 'good' });
+    if (p.id !== state.playerPlaceId) lines.push({ text: TEXT.lord(p.lord ?? TEXT.lordDefault) });
     if (current.mode === 'overview') {
-      if (p.playable) {
-        lines.push({ text: TEXT.startPlace(TEXT.difficulty[p.difficulty]) });
-        lines.push({ text: TEXT.clickToOpen, cls: 'hint' });
-      } else {
-        lines.push({ text: TEXT.notPlayable, cls: 'hint' });
-      }
+      lines.push({ text: state.towns[p.id] ? TEXT.clickToOpen : TEXT.clickForDetails, cls: 'hint' });
     }
     return lines;
   }
@@ -785,6 +962,7 @@ function onAction(action) {
     case 'back':
       if (tool) setTool(null);
       else if (selected) select(null);
+      else if (selectedPlace) selectPlace(null);
       else showOverview();
       break;
     case 'center':
@@ -825,14 +1003,18 @@ const input = new Input(canvas, {
       applyTool();
     } else if (current?.own) {
       select(objectAt(current.settlement, current.map, ...(hover?.tile ?? [-1, -1])));
-    } else if (current?.mode === 'overview' && hover?.place && PLACES_BY_ID[hover.place.id]?.playable) {
-      openPlace(hover.place.id);
+    } else if (current?.mode === 'overview') {
+      // Eigene bebaubare Orte direkt öffnen, sonst das Orts-Fenster
+      const id = hover?.place?.id ?? null;
+      if (id && state.towns[id]) openPlace(id);
+      else selectPlace(id);
     }
   },
   onRightClick: () => {
     if (!state || screens.modalOpen) return;
     if (tool) setTool(null);
     else if (selected) select(null);
+    else if (selectedPlace) selectPlace(null);
     else if (current?.mode === 'local') showOverview();
   },
   onAction,
@@ -864,6 +1046,26 @@ window.addEventListener('resize', onResize);
 const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft']);
 const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented']);
 function onEvent(ev) {
+  // Herrschaft: Dialoge bzw. Meldungen
+  if (ev.id === 'takeover') {
+    onTakeover(ev.placeId);
+    return;
+  }
+  if (ev.id === 'pledgeFallen') {
+    const t = REALM_TEXTS.pledgeFallen;
+    story({ title: t.title, text: [realmText(t.text, ev.placeId, ev.right)], art: PLACES_BY_ID[ev.placeId].icon, choices: [{ label: TEXT.storyNext }] });
+    return;
+  }
+  if (ev.id === 'pledgeRedeemed') {
+    hud.toast(TEXT.pledgeRedeemed(RIGHTS[ev.right].name, PLACES_BY_ID[ev.placeId].name, TEXT.money(ev.paid)));
+    updateHud();
+    return;
+  }
+  if (ev.id === 'victory') {
+    const t = REALM_TEXTS.victory;
+    story({ title: t.title, text: t.text.map((x) => fillText(x, state)), art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] });
+    return;
+  }
   let text = TEXT.events[ev.id];
   if (ev.id === 'newYear') text = text(ev.year);
   else if (ev.id === 'theft') text = text(ev, TEXT.resources[ev.resource]);

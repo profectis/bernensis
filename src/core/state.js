@@ -5,6 +5,8 @@ import { PLACES_BY_ID } from '../data/places.js';
 import { RESOURCES } from '../data/balance.js';
 import { START_DAY } from './time.js';
 import { storyState } from '../story/events.js';
+import { realmState } from './realm.js';
+import { MONEY } from '../data/balance.js';
 
 /** Neuer Spielstand; difficulty: Spielweise (DIFFICULTY in balance.js). */
 export function createState(placeId, difficulty = 'normal') {
@@ -21,8 +23,11 @@ export function createState(placeId, difficulty = 'normal') {
     resources: Object.fromEntries(RESOURCES.map((r) => [r, start[r] ?? 0])),
     population: start.population,
     growthAcc: 0,
-    // Ort des Spielers: wird beim Spielbeginn angelegt (src/buildings/town.js)
-    town: null,
+    // Bebaubare Orte des Spielers { placeId: town }; der Startort wird beim Spielbeginn angelegt
+    // (src/buildings/town.js), übernommene Orte mit Ortskarte kommen dazu (src/core/realm.js)
+    towns: {},
+    money: MONEY.start, // Pfennig
+    realm: realmState(), // Burgrecht, Rechte, Pfänder
     warnings: {}, // zuletzt gemeldete Engpässe, damit Meldungen nicht dauernd erscheinen
     shortage: {}, // Engpässe der laufenden Woche (hunger, cold)
     stats: { goodWinters: 0, winterTrouble: false, thefts: 0, theftsPrevented: 0 },

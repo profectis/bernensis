@@ -39,7 +39,7 @@ export const TEXT = {
   date: (d, monthName) => `${d.dayOfMonth}. ${monthName} ${d.year}`,
 
   // Ressourcen
-  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', einwohner: 'Einwohner', einfluss: 'Einfluss' },
+  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
   stock: (n, cap) => `Im Lager: ${n} von ${cap}`,
   storageFullLine: 'Lager voll – was mehr anfällt, verdirbt.',
   lastsUntil: (month, year) => `Reicht bis etwa ${month} ${year}`,
@@ -49,6 +49,7 @@ export const TEXT = {
   influenceParts: {
     einwohner: 'Einwohner', gebaeude: 'Gebäude und besondere Bauten', jahre: 'Vollendete Jahre',
     winter: 'Winter ohne Not', stufe: 'Siedlungsstufe', ansehen: 'Ansehen aus Ereignissen',
+    buendnisse: 'Burgrechte', orte: 'Übernommene Orte', rechte: 'Herrschaftsrechte',
   },
   influencePart: (label, n) => `${label}: ${n}`,
   influenceHint: 'Einfluss wächst mit Einwohnern, Bauten und Beständigkeit. Später erwirbst du damit Rechte anderer Orte.',
@@ -125,6 +126,58 @@ export const TEXT = {
     theftPrevented: 'Die Nachtwache hat Diebe vertrieben – die Vorräte sind sicher.',
   },
 
+  // Münzen (Berner Pfennig): 1 Pfund = 20 Schilling = 240 Pfennig
+  money: (d) => {
+    const n = Math.max(0, Math.floor(d));
+    const lb = Math.floor(n / 240);
+    const s = Math.floor((n % 240) / 12);
+    const p = n % 12;
+    const parts = [];
+    if (lb) parts.push(`${lb.toLocaleString('de-CH')} Pfd`);
+    if (s) parts.push(`${s} Sch`);
+    if (p && !lb) parts.push(`${p} Pf`);
+    return parts.join(' ') || '0 Pf';
+  },
+  moneyHint: '1 Pfund = 20 Schilling = 240 Pfennig. Münzen bringt der Markt: Er verkauft Überschuss und erhebt Zoll.',
+  incomeHead: 'Einnahmen letzte Woche',
+  incomeParts: { markt: 'Verkauf am Markt', zoll: 'Marktzoll', buendnis: 'Zoll aus verbündeten Orten', rechte: 'Herrschaftsrechte' },
+  incomePart: (label, m) => `${label}: ${m}`,
+  noMarket: 'Ohne Markt kein Handel – baue einen Markt.',
+  soldLastWeek: (parts) => `Verkauft: ${parts}`,
+  tradeInfo: (n, p) => `Verkauft bis ${n} Einheiten Überschuss pro Woche (was über ${p} % des Lagers liegt) und erhebt Marktzoll`,
+  moneyUse: 'Mit Münzen erwirbst du Burgrechte und Herrschaftsrechte anderer Orte (Klick auf einen Ort in der Übersicht).',
+
+  // Orte und Herrschaft (src/core/realm.js)
+  statusNames: { eigen: 'Gehört dir', burgrecht: 'Burgrecht mit dir', fremd: 'Fremder Ort' },
+  lord: (name) => `Herr: ${name}`,
+  lordDefault: 'der Grundherr',
+  distance: (km) => `Entfernung: ${km} km`,
+  burgrechtInfo: 'Mit einem Burgrecht wird der Ort dein Verbündeter. Danach verkauft oder verpfändet sein Herr dir Rechte.',
+  burgrechtNeeds: 'Für ein Burgrecht braucht es:',
+  needInfluence: (need, have) => `${need} Einfluss (jetzt ${have})`,
+  needMoney: (m, have) => `Geschenk: ${m} (du hast ${have})`,
+  burgrechtButton: (m) => `Burgrecht schliessen – Geschenk ${m}`,
+  rightsHead: 'Herrschaftsrechte',
+  rightStates: { herr: 'beim Herrn', kauf: 'gehört dir', pfand: (year) => `dein Pfand bis ${year}` },
+  rightLine: (name, st) => `${name}: ${st}`,
+  rightYield: (parts) => `Bringt ${parts} pro Woche`,
+  rightInfluence: (n) => `Einfluss +${n}, solange es dir gehört`,
+  rightAnd: '; ',
+  buyRight: (name, m) => `${name} kaufen – ${m}`,
+  pledgeRight: (name, m, years) => `Als Pfand nehmen – ${m}, ${years} Jahre`,
+  buyOutPledge: (name, m) => `${name} ganz kaufen – noch ${m}`,
+  pledgeHint: 'Pfand: Du leihst dem Herrn Geld und erhältst das Recht auf Zeit. Löst er es nicht aus, gehört es dir.',
+  takeoverHint: 'Gehören dir alle Rechte, übernimmst du den Ort.',
+  rightsProgress: (n, m) => `Rechte: ${n} von ${m} gekauft`,
+  openMap: 'Ortskarte öffnen',
+  clickForDetails: 'Klick: Einzelheiten',
+  homePlace: 'Dein Stammort',
+  burgrechtMade: (place) => `Burgrecht mit ${place} geschlossen!`,
+  rightBought: (right, place) => `${right} von ${place} gehört jetzt dir.`,
+  rightPledged: (right, place, year) => `${right} von ${place} ist bis ${year} dein Pfand.`,
+  pledgeRedeemed: (right, place, m) => `${place} hat ${right} ausgelöst – du erhältst ${m} zurück.`,
+  realmSummary: (owned, total) => `Dir gehören ${owned} von ${total} Orten im Kanton.`,
+
   // Startbildschirm
   startSub: 'Ein Aufbauspiel im alten Kanton Bern, anno 1300',
   startChoose: 'Wähle deinen Ort',
@@ -185,7 +238,7 @@ export const TEXT = {
     ['Linke oder mittlere Maustaste ziehen', 'Karte verschieben'],
     ['W A S D / Pfeiltasten', 'Karte verschieben'],
     ['Mausrad / + −', 'Zoomen'],
-    ['Klick auf einen Startort', 'Ortskarte öffnen'],
+    ['Klick auf einen Ort (Übersicht)', 'Burgrecht, Rechte kaufen, Ortskarte öffnen'],
     ['1 – 9', 'Gebäude zum Bauen wählen'],
     ['Klick auf ein Gebäude', 'Einzelheiten, Holzfäller einstellen'],
     ['X / Entf', 'Abreissen'],
@@ -197,6 +250,6 @@ export const TEXT = {
     ['M', 'Minikarte ein/aus'],
     ['H', 'Diese Hilfe'],
   ],
-  helpNote: 'Version 1 · Meilenstein 4: Startauswahl, Story-Ereignisse und Siedlungsstufen.',
+  helpNote: 'Version 1 · Meilenstein 5: Münzen, Burgrecht, Herrschaftsrechte und Übernahme.',
   close: 'Schliessen',
 };

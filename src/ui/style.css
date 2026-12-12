@@ -296,3 +296,10 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #story-choices .btn:disabled .detail { color: var(--red); }
 .place-card, #story-choices .btn, #start-continue { white-space: normal; }
 .start-panel { overflow-x: hidden; }
+
+/* --- Orts-Fenster (M5) --- */
+#inspect { max-height: calc(100vh - 150px); overflow-y: auto; }
+#inspect .line-btn { display: block; width: 100%; margin: 3px 0; padding: 4px 8px; font-size: 12px; text-align: left; white-space: normal; }
+#inspect .line-btn:disabled { opacity: 0.5; cursor: default; }
+#inspect .label { font-weight: bold; }
+#inspect .right { margin-top: 6px; color: var(--parchment); }

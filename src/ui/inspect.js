@@ -22,7 +22,8 @@ export class Inspector {
   /**
    * content: { title, subtitle?, lines: [{ text, cls? }],
    *            choice?: { label, options: [{ text, active, onClick }] },
-   *            action?: { text, onClick } }
+   *            action?: { text, onClick }, buttons?: [{ text, onClick, disabled?, cls? }] }
+   * lines können statt Text eine Knopfzeile sein: { button: { text, onClick, disabled? } }
    */
   show(content) {
     // Nur neu aufbauen, wenn sich etwas geändert hat – sonst gehen Klicks verloren
@@ -34,7 +35,16 @@ export class Inspector {
     close.addEventListener('click', () => this.onClose());
     const parts = [close, node('div', 'head', content.title)];
     if (content.subtitle) parts.push(node('div', 'sub', content.subtitle));
-    for (const { text, cls } of content.lines) parts.push(node('div', cls ?? null, text));
+    for (const line of content.lines) {
+      if (line.button) {
+        const b = node('button', 'btn line-btn', line.button.text);
+        b.disabled = Boolean(line.button.disabled);
+        b.addEventListener('click', line.button.onClick);
+        parts.push(b);
+      } else {
+        parts.push(node('div', line.cls ?? null, line.text));
+      }
+    }
     if (content.choice) {
       parts.push(node('div', 'label', content.choice.label));
       const seg = node('div', 'seg');

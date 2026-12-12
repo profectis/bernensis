@@ -39,6 +39,20 @@ const SPRITES = {
       'k.......',
     ], 1, 0);
   },
+  muenzen: (pb) => {
+    // Stapel Pfennige
+    pb.stamp([
+      '..mmmm...',
+      '.mOEEOm..',
+      '.mmOOmm..',
+      '.mOEEOmm.',
+      '.mmOOmmEm',
+      '.mOEEOOOm',
+      '.mmOOmEEm',
+      '..mmmmOOm',
+      '.....mmm.',
+    ], 0, 0);
+  },
   stein: (pb) => {
     stoneBlock(pb, 0, 4, 4, 4);
     stoneBlock(pb, 4, 4, 5, 4);

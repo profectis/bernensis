@@ -16,6 +16,7 @@
 //   resources { nahrung: 20 }  fester Betrag   share { nahrung: -0.1 }  Anteil des Vorrats
 //   perBuilding { hof: { nahrung: 8 } }       je Gebäude dieses Typs
 //   population 4 · populationShare -0.03 · influence 10 (Ansehen, zählt zum Einfluss) · flag 'name'
+//   money 60 (Pfennig; als Kosten: cost.money)
 
 export const INTROS = {
   bern: {
@@ -67,6 +68,30 @@ export const STAGE_TEXTS = {
   },
 };
 
+// Herrschaft (src/core/realm.js): {ort} = eigener Ort, {platz} = der andere Ort, {herr}, {recht}
+export const REALM_TEXTS = {
+  burgrecht: {
+    title: 'Burgrecht mit {platz}',
+    text: 'Unter der Linde wird der Brief gesiegelt: {platz} und {ort} stehen einander bei, und die Leute von {platz} kommen auf deinen Markt. Auch der Herr ({herr}) lässt nun mit sich über seine Rechte reden.',
+  },
+  pledgeFallen: {
+    title: 'Ein Pfand verfällt',
+    text: 'Der Herr ({herr}) kann das Pfand nicht auslösen. {recht} in {platz} gehört nun für immer dir.',
+  },
+  takeover: {
+    title: '{platz} gehört dir',
+    text: 'Mit dem letzten Recht ist {platz} an {ort} übergegangen. Die Leute schwören dir Treue, und das Land färbt sich in deinen Farben.',
+  },
+  takeoverMap: 'Die Ortskarte von {platz} ist jetzt bebaubar – ihre Einwohner zählen zu deinen.',
+  victory: {
+    title: 'Der ganze Kanton',
+    text: [
+      'Von Bremgarten bis an den Fuss der Stockhornkette hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das Land an Aare und Thunersee.',
+      'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+    ],
+  },
+};
+
 const SPRING_SUMMER = [3, 4, 5, 6, 7, 8];
 const WINTER = [0, 1, 11];
 
@@ -81,6 +106,7 @@ export const EVENTS = [
     choices: [
       { label: 'Bauholz gegen Korn tauschen', cost: { holz: 20 }, effects: { resources: { nahrung: 30 } } },
       { label: 'Stein gegen Salz und Korn tauschen', cost: { stein: 15 }, effects: { resources: { nahrung: 20 } } },
+      { label: 'Korn gegen Münzen verkaufen', cost: { nahrung: 20 }, effects: { money: 120 } },
       { label: 'Weiterziehen lassen' },
     ],
   },
@@ -280,7 +306,7 @@ export const EVENTS = [
     cooldownYears: 1,
     weight: 3,
     choices: [
-      { label: 'Die Pilger bewirten', cost: { nahrung: 10 }, effects: { influence: 15, resources: { holz: 12 } } },
+      { label: 'Die Pilger bewirten', cost: { nahrung: 10 }, effects: { influence: 15, resources: { holz: 12 }, money: 48 } },
       { label: 'Nur einen Segen erbitten', effects: { influence: 3 } },
     ],
   },
