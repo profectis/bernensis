@@ -105,6 +105,14 @@ Friedlich und historisch passend – Bern hat sein Territorium weitgehend durch 
 2. **Rechte kaufen oder als Pfand nehmen:** Jeder fremde Ort hat 2–4 Rechte (z. B. Twing und Bann, Zehnt, Markt-/Zollrecht, Burg). Rechte kosten Münzen; alternativ leiht man dem verschuldeten Herrn Geld gegen ein Pfand – wird es nicht ausgelöst, fällt das Recht an den Spieler (Story-Ereignis).
 3. **Übernahme:** Sind alle Rechte eines Ortes erworben, gehört er dem Spieler; seine Region färbt sich, seine Ortskarte wird bebaubar.
 
+Umsetzung (seit M5):
+- **Münzen** in `state.money` (Pfennig), angezeigt als Pfd/Sch/Pf (`TEXT.money`). Einnahmen wöchentlich in `src/core/realm.js` (`weekTrade`): Jeder Markt verkauft Überschuss über `TRADE.keepShare` des Lagers, dazu Marktzoll je Einwohner, Zoll aus verbündeten Orten und Erträge der Rechte. Ereignisse können `money` bringen oder kosten.
+- **Rechte** als Daten in `src/data/rights.js` (Preis in Pfund, Erträge, Einfluss), je Ort `lord`, `rights`, `debt` in `places.js` (sonst `DEFAULT_RIGHTS` nach Art). Preise und Erträge mal `PLACE_SIZE`.
+- **Burgrecht** (`BURGRECHT`): Einfluss nach Grösse und Entfernung zum nächsten eigenen Ort, plus Geschenk. Danach Rechte kaufen oder als **Pfand** nehmen (`PLEDGE`): Nach Ablauf löst der Herr mit `redeemChance` aus (Geld zurück), sonst fällt das Recht an den Spieler (Dialog). Pfänder lassen sich vorher ganz kaufen.
+- **Übernahme**, wenn alle Rechte gekauft sind: Ort in `ownedPlaceIds`, Gebiet golden (Burgrecht: blau), Orte mit Ortskarte werden bebaubar (`state.towns[placeId]`, nur der bestehende Ortskern; ihre Einwohner kommen dazu). **Sieg**, wenn alle Orte dem Spieler gehören (`realm.won`), danach geht das Spiel weiter.
+- **Mehrere Orte:** `state.towns = { placeId: town }`; Einwohner und Vorräte sind gemeinsam, Wirtschaft, Stufen und Ereignisse rechnen über alle Gebäude (`src/core/towns.js`), die Wach-Abdeckung je Ort. Orts-Fenster und Kantonsfärbung in `src/main.js` bzw. `renderer.js`/`minimap.js`.
+- Spielstand-Version 4 (Umwandlung von 3: `town` → `towns`, Münzen, Herrschaft).
+
 ## Startorte
 
 - **Bern (leicht):** Aareschlaufe, viel Ackerland und Handel, hohe Ansprüche der Bevölkerung. 1191 von Herzog Berchtold V. von Zähringen gegründet; der Legende nach nach dem ersten erlegten Tier, einem Bären, benannt.
@@ -136,7 +144,7 @@ Umsetzung (seit M3):
 | **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
 | **M3** ✓ | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
 | **M4** ✓ | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
-| **M5** | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
+| **M5** ✓ | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
 
 ## Arbeitsweise

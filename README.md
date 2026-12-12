@@ -27,7 +27,7 @@ Dann im Browser <http://localhost:8000> öffnen.
 |---|---|
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
-| Klick auf Bern, Thun oder Reutigen | Ortskarte öffnen |
+| Klick auf einen Ort (Übersicht) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
 | `1` – `9` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus) |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück) |
@@ -39,9 +39,8 @@ Dann im Browser <http://localhost:8000> öffnen.
 | `M` | Minikarte ein/aus |
 | `H` | Hilfe |
 
-Bis zur Startauswahl (M4) beginnt ein neues Spiel in Bern. Zum Ausprobieren der anderen Orte:
-<http://localhost:8000/?ort=thun> bzw. `?ort=reutigen` – das startet dort ein neues Spiel und
-überschreibt den gespeicherten Stand.
+Testhilfe: <http://localhost:8000/?ort=thun> (bzw. `bern`, `reutigen`) startet sofort ein neues Spiel
+dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 
 ## Stand
 
@@ -61,5 +60,11 @@ Bis zur Startauswahl (M4) beginnt ein neues Spiel in Bern. Zum Ausprobieren der 
   Spielweise (Gemütlich, Normal, Rau), Story-Einleitung je Ort, Ereignisse mit Entscheidungen
   (Händler, Pilger, Wölfe, Hagel, Zehnt, Bär im Bremgartenwald, Wallfahrt in Reutigen …) und
   Siedlungsstufen Dorf → Marktflecken → Stadt → Region (Bedingungen im Tooltip neben dem Titel).
+- Meilenstein 5: Münzen (Berner Pfennig, gerechnet in Pfund und Schilling) aus dem Markt – er
+  verkauft Überschuss und erhebt Zoll. Mit Einfluss und einem Geschenk schliesst du ein Burgrecht mit
+  einem fremden Ort, dann kaufst du seine Herrschaftsrechte (Twing und Bann, Zehnt, Markt- und
+  Zollrecht, Burg, Kirchensatz, Fischenz, Holzrecht) oder nimmst sie als Pfand. Gehören dir alle
+  Rechte, ist der Ort deiner: Sein Gebiet färbt sich golden, Bern, Thun und Reutigen werden bebaubar.
+  Gehört dir der ganze Kanton, hast du gewonnen – und spielst weiter, so lange du willst.
 
 Planung und Eckdaten: [CLAUDE.md](CLAUDE.md). Kartendaten erzeugen: [tools/README.md](tools/README.md).
