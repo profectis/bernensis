@@ -24,7 +24,9 @@ import { QuestPanel } from './ui/quests.js';
 import { armsUrl } from './render/sprites/arms.js';
 import { initRivals, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
-import { PLACES, PLACES_BY_ID } from './data/places.js';
+import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
+import { CANTONS, CANTONS_BY_ID } from './data/cantons.js';
+import { RIVALS, RIVALRY } from './data/rivals.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
@@ -269,23 +271,50 @@ function centerOnPlace(map, placeId) {
   if (p) camera.centerOn((p.x + 0.5) * TILE, (p.y + 0.5) * TILE);
 }
 
-async function showOverview() {
-  if (current?.mode === 'overview') return;
-  const map = await loadMap(manifest.overview);
+/** Kanton des Spielers (ohne Spielstand: Bern). */
+const playerCanton = () => (state ? cantonOf(state.playerPlaceId) : 'bern');
+
+async function showOverview(canton = playerCanton()) {
+  if (current?.mode === 'overview' && current.canton === canton) return;
+  const map = await loadMap(manifest.overviews?.[canton] ?? manifest.overview);
   activate(map, 'overview');
+  current.canton = canton;
+  if (overviewCamera?.canton !== canton) overviewCamera = null;
   if (overviewCamera) {
     camera.setZoom(overviewCamera.zoom);
     camera.centerOn(overviewCamera.x, overviewCamera.y);
   } else {
     camera.setZoom(defaultZoom());
-    centerOnPlace(map, state?.playerPlaceId ?? 'bern');
+    const first = state?.playerPlaceId ?? placesOf(canton).find((p) => p.playable)?.id;
+    centerOnPlace(map, first);
   }
+}
+
+/** Schweizer Karte (Startbildschirm): Kantone mit ihren Wappen. */
+async function showLand() {
+  if (!manifest.land) return false;
+  if (current?.mode !== 'land') {
+    const map = await loadMap(manifest.land);
+    activate(map, 'land');
+    camera.setZoom(1);
+    camera.centerOn((map.width / 2) * TILE, (map.height / 2) * TILE);
+  }
+  return true;
+}
+
+/** Kanton auf der Schweizer Karte hervorheben und ins Bild rücken (rechts vom Startfenster). */
+function focusCanton(id) {
+  if (current?.mode !== 'land') return;
+  const r = current.map.regionIndexOf(id);
+  renderer.view.focusRegion = r;
+  const reg = current.map.regions[r - 1];
+  if (reg?.x !== undefined) titleTarget = [(reg.x + 0.5) * TILE - (0.2 * camera.vw) / camera.zoom, (reg.y + 0.5) * TILE];
 }
 
 async function openPlace(placeId) {
   const path = manifest.local[placeId];
   if (!path) return;
-  if (current?.mode === 'overview') overviewCamera = { x: camera.x, y: camera.y, zoom: camera.zoom };
+  if (current?.mode === 'overview') overviewCamera = { x: camera.x, y: camera.y, zoom: camera.zoom, canton: current.canton };
   hud.setLoading(TEXT.loading);
   try {
     const map = await loadMap(path);
@@ -418,7 +447,6 @@ async function showTitle() {
     state.speed = 0;
     doSave(true);
   }
-  await showOverview();
   const saved = running ? null : savePreview();
   let resume = null;
   if (running) resume = TEXT.backToGame;
@@ -428,31 +456,64 @@ async function showTitle() {
   }
   hud.hideTooltip();
   questPanel.render([]);
-  screens.showStart({
-    places: PLACES.filter((p) => p.playable).map((p) => ({
-      id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty,
-      info: START_INFO[p.id] ?? '', population: p.start.population,
-    })),
+  const common = {
     resume,
     note: running || saved ? TEXT.startOverwrite : '',
     onResume: async () => {
       if (running) {
         screens.hideStart();
         if (back) await openPlace(back);
+        else await showOverview();
         setSpeed(resumeSpeed || 1);
         updateHud();
       } else {
         await doLoad();
       }
     },
-    onStart: (placeId, mode) => startNew(placeId, mode),
-    onFocus: (placeId) => {
-      const p = current?.mode === 'overview' && current.map.places.find((q) => q.id === placeId);
-      if (!p) return;
-      // Ort rechts vom Startfenster zeigen
-      titleTarget = [(p.x + 0.5) * TILE - (0.2 * camera.vw) / camera.zoom, (p.y + 0.5) * TILE];
-    },
-  });
+  };
+  const playable = CANTONS.filter((c) => c.playable && (manifest.overviews?.[c.id] ?? (c.id === 'bern' && manifest.overview)));
+
+  // Schritt 2: Ort im gewählten Kanton (Regionskarte im Hintergrund)
+  const showPlaces = async (cantonId) => {
+    await showOverview(cantonId);
+    screens.showStart({
+      ...common,
+      step: 'place',
+      canton: CANTONS_BY_ID[cantonId].name,
+      places: placesOf(cantonId).filter((p) => p.playable).map((p) => ({
+        id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty,
+        info: START_INFO[p.id] ?? '', population: p.start.population,
+      })),
+      onStart: (placeId, mode) => startNew(placeId, mode),
+      rivals: (mode) => RIVALS.filter((r) => (r.canton ?? 'bern') === cantonId).slice(0, (RIVALRY[mode] ?? RIVALRY.normal).count).map((r) => r.short),
+      onFocus: (placeId) => {
+        const p = current?.mode === 'overview' && current.map.places.find((q) => q.id === placeId);
+        if (!p) return;
+        // Ort rechts vom Startfenster zeigen
+        titleTarget = [(p.x + 0.5) * TILE - (0.2 * camera.vw) / camera.zoom, (p.y + 0.5) * TILE];
+      },
+      onBack: playable.length > 1 && manifest.land ? showCantons : null,
+    });
+  };
+  // Schritt 1: Kanton auf der Schweizer Karte
+  async function showCantons() {
+    if (playable.length < 2 || !(await showLand())) {
+      await showPlaces(playable[0]?.id ?? 'bern');
+      return;
+    }
+    screens.showStart({
+      ...common,
+      step: 'canton',
+      cantons: playable.map((c) => ({
+        id: c.id, name: c.name, arms: c.arms,
+        info: `${c.lage} ${TEXT.cantonStarts(placesOf(c.id).filter((p) => p.playable).map((p) => p.name).join(', '))}`,
+      })),
+      others: CANTONS.filter((c) => !playable.includes(c)).map((c) => ({ id: c.id, name: c.name, arms: c.arms, lage: c.lage })),
+      onCanton: (id) => showPlaces(id),
+      onFocus: focusCanton,
+    });
+  }
+  await showCantons();
 }
 
 /** Story-Dialog anzeigen; das Spiel ruht, bis alle Dialoge geschlossen sind. */
@@ -619,7 +680,7 @@ async function onTakeover(id) {
     state.population += p.start?.population ?? 0;
     text.push(realmText(REALM_TEXTS.takeoverMap, id));
   }
-  text.push(TEXT.realmSummary(state.ownedPlaceIds.size, PLACES.length));
+  text.push(TEXT.realmSummary(state.ownedPlaceIds.size, placesOf(playerCanton()).length));
   if (selectedPlace === id) selectPlace(null);
   story({ title: realmText(t.title, id), text, art: p.icon, choices: [{ label: TEXT.storyNext }] });
   refreshRealm(id);
@@ -1536,7 +1597,7 @@ function onEvent(ev) {
     return;
   }
   if (ev.id === 'victory') {
-    const t = REALM_TEXTS.victory;
+    const t = REALM_TEXTS.victoryByCanton?.[playerCanton()] ?? REALM_TEXTS.victory;
     story({ title: t.title, text: t.text.map((x) => fillText(x, state)), art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] });
     return;
   }

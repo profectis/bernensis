@@ -11,6 +11,7 @@ import { townStats } from '../core/economy.js';
 import { allBuildings, townList } from '../core/towns.js';
 import { isHouse, levelOf } from '../core/housing.js';
 import { whenMet, resolveEffects, applyEffects } from './events.js';
+import { cantonOf } from '../data/places.js';
 
 export const QUESTS_BY_ID = Object.fromEntries(QUESTS.map((q) => [q.id, q]));
 
@@ -81,6 +82,7 @@ export function eligibleQuests(state) {
   const qs = state.quests;
   return QUESTS.filter((q) => {
     if (q.places && !q.places.includes(state.playerPlaceId)) return false;
+    if (q.canton && q.canton !== cantonOf(state.playerPlaceId)) return false;
     if (qs.active.some((a) => a.id === q.id)) return false;
     const seen = qs.seen[q.id];
     if (seen !== undefined && (q.once || state.day - seen < (q.cooldownYears ?? 1) * DAYS_PER_YEAR)) return false;

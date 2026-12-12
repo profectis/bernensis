@@ -273,7 +273,12 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
   padding: 8px 12px;
 }
 .place-card img { grid-row: span 2; width: 84px; image-rendering: pixelated; justify-self: center; }
+.place-card img.arms { width: 55px; }
 .place-card .name { font-weight: bold; font-size: 17px; color: var(--parchment); }
+#start-back { margin: 4px 0 -4px; }
+#start-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--straw); }
+#start-more span { width: 100%; }
+#start-more img { width: 22px; image-rendering: pixelated; cursor: help; }
 .place-card .name .diff { font-weight: normal; font-size: 13px; color: var(--straw); margin-left: 8px; }
 .place-card .name .diff.leicht { color: var(--green); }
 .place-card .name .diff.schwer { color: var(--red); }

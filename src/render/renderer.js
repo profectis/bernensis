@@ -17,6 +17,7 @@ import { drawText } from './font.js';
 import { armsCanvas } from './sprites/arms.js';
 import { hash2, valueNoise } from '../map/noise.js';
 import { PLACES_BY_ID } from '../data/places.js';
+import { CANTONS_BY_ID } from '../data/cantons.js';
 
 const CHUNK = 32; // Tiles pro Chunk-Kante
 const SNOW_LINE = 2050;
@@ -539,7 +540,10 @@ export class Renderer {
     const owned = this.view.ownedRegions;
     const allied = this.view.alliedRegions ?? new Set();
     const overview = this.view.mode === 'overview';
+    const land = this.view.mode === 'land'; // Schweizer Karte: Regionen = Kantone
+    const focus = land ? this.view.focusRegion ?? 0 : 0;
     const hoverRegion = overview ? hover?.region ?? 0 : 0;
+    const national = [];
     const foreign = [];
     const highlight = [];
     const own = [];
@@ -548,7 +552,15 @@ export class Renderer {
     const rr = overview ? this.view.rivalRegions ?? new Map() : new Map();
 
     const edge = (a, b, rect) => {
-      if (!a || !b || a === b) return;
+      if (a === b) return;
+      if (!a || !b) {
+        if (land) national.push(rect); // Landesgrenze
+        return;
+      }
+      if (land && (a === focus || b === focus)) {
+        own.push(rect);
+        return;
+      }
       if (owned.has(a) || owned.has(b)) own.push(rect);
       else if (a === hoverRegion || b === hoverRegion) highlight.push(rect);
       else if (allied.has(a) || allied.has(b)) ally.push(rect);
@@ -568,7 +580,8 @@ export class Renderer {
         if (x + 1 < W && x <= tx1) edge(r, reg[i + 1], [(x + 1) * TILE, y * TILE, 0]);
         if (y + 1 < m.height && x <= tx1) edge(r, reg[i + W], [x * TILE, (y + 1) * TILE, 1]);
         const rv = overview && r ? this.view.rivalRegions?.get(r) : null;
-        const kind = !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : rv ? `${rv.color}${rv.owned ? 1 : 0}` : 0;
+        const kind = land ? (!r ? 3 : r === focus ? 1 : 0)
+          : !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : rv ? `${rv.color}${rv.owned ? 1 : 0}` : 0;
         if (run && run.kind !== kind) {
           tint.push(run);
           run = null;
@@ -581,8 +594,8 @@ export class Renderer {
       // eigene Gebiete golden, Burgrechte blau, Rivalen in ihrer Farbe (verbündet schwächer)
       for (const t of tint) {
         const rival = typeof t.kind === 'string';
-        ctx.globalAlpha = rival ? (t.kind.endsWith('1') ? 0.16 : 0.08) : 0.2;
-        ctx.fillStyle = hex(rival ? t.kind[0] : t.kind === 1 ? 'O' : 'L');
+        ctx.globalAlpha = rival ? (t.kind.endsWith('1') ? 0.16 : 0.08) : t.kind === 3 ? 0.45 : 0.2;
+        ctx.fillStyle = hex(rival ? t.kind[0] : t.kind === 1 ? 'O' : t.kind === 3 ? 'k' : 'L');
         ctx.fillRect(t.x * TILE, t.y * TILE, t.n * TILE, TILE);
       }
       ctx.globalAlpha = 1;
@@ -606,6 +619,8 @@ export class Renderer {
         }
       }
     }
+    ctx.fillStyle = hex('k');
+    for (const [x, y, horiz] of national) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
     ctx.fillStyle = hex('N');
     for (const [x, y, horiz] of ally) ctx.fillRect(x - (horiz ? 0 : 1), y - (horiz ? 1 : 0), horiz ? TILE : 2, horiz ? 2 : TILE);
     ctx.fillStyle = hex('D');
@@ -770,6 +785,8 @@ export class Renderer {
       }
     }
 
+    if (this.view.mode === 'land') this.drawCantons(ctx, camera);
+
     for (const p of this.visiblePlaces()) {
       const r = this.placeRect(p);
       const sx = ox + (r.x + r.w / 2) * z;
@@ -788,5 +805,25 @@ export class Renderer {
         ctx.drawImage(arms, Math.round(sx - w / 2 - arms.width * as - 2 * s), Math.round(sy - 2 * as), arms.width * as, arms.height * as);
       }
     }
+  }
+
+  /** Schweizer Karte: grosse Kantonswappen mit Namen (Grösse nach Fläche des Kantons). */
+  drawCantons(ctx, camera) {
+    const m = this.map;
+    const z = camera.zoom;
+    const { ox, oy } = camera.origin();
+    const s = this.labelScale;
+    const focus = this.view.focusRegion ?? 0;
+    m.regions.forEach((r, i) => {
+      if (r.x === undefined) return;
+      const canton = CANTONS_BY_ID[r.id];
+      const arms = armsCanvas(canton?.arms);
+      const k = (r.tiles > 300 ? 5 : r.tiles > 90 ? 4 : 3) * z;
+      const sx = ox + (r.x + 0.5) * TILE * z;
+      const sy = oy + (r.y + 0.5) * TILE * z;
+      if (arms) ctx.drawImage(arms, Math.round(sx - (arms.width * k) / 2), Math.round(sy - arms.height * k + 2 * k), arms.width * k, arms.height * k);
+      const color = i + 1 === focus ? 'O' : canton?.playable ? 'p' : 'u';
+      drawText(ctx, r.name, sx, sy + 4 * k, { scale: s, align: 'center', color, outline: '0' });
+    });
   }
 }

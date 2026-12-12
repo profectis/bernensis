@@ -7,7 +7,7 @@
 //                 rivals, rivalOwned, rivalAllies, rivalRights (Rivalen: src/core/rivals.js) }
 // state.money: Pfennig (Gleitkomma, angezeigt abgerundet)
 
-import { PLACES, PLACES_BY_ID } from '../data/places.js';
+import { PLACES_BY_ID, cantonOf, placesOf } from '../data/places.js';
 import { RIGHTS, DEFAULT_RIGHTS, PLACE_SIZE } from '../data/rights.js';
 import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY } from '../data/balance.js';
 import { DAYS_PER_YEAR } from './time.js';
@@ -205,14 +205,15 @@ export function realmWeek(state, rnd = Math.random) {
 /** Orte übernehmen, deren Rechte alle gekauft sind. */
 export function checkTakeovers(state) {
   const events = [];
-  for (const place of PLACES) {
+  const places = placesOf(cantonOf(state.playerPlaceId)); // gewonnen ist, wenn der eigene Kanton dir gehört
+  for (const place of places) {
     if (isOwned(state, place.id) || !isAlly(state, place.id) || !allRightsBought(state, place)) continue;
     state.ownedPlaceIds.add(place.id);
     state.realm.allies = state.realm.allies.filter((id) => id !== place.id);
     clearRivalPlace(state, place.id);
     events.push({ id: 'takeover', placeId: place.id });
   }
-  if (!state.realm.won && PLACES.every((p) => isOwned(state, p.id))) {
+  if (!state.realm.won && places.every((p) => isOwned(state, p.id))) {
     state.realm.won = true;
     events.push({ id: 'victory' });
   }

@@ -2,11 +2,12 @@
 
 export const TEXT = {
   title: 'Bernensis',
-  pageTitle: 'Bernensis – Kanton Bern um 1300',
+  pageTitle: 'Bernensis – Aufbauspiel in der Eidgenossenschaft um 1300',
   loading: 'Karte wird geladen …',
   loadError: 'Die Karte konnte nicht geladen werden.',
 
-  viewOverview: 'Regionskarte · Kanton Bern',
+  viewOverview: (name) => `Regionskarte · ${name}`,
+  viewLand: 'Eidgenossenschaft um 1300',
   viewLocal: (name) => `Ortskarte · ${name}`,
   scale: (m) => `1 Feld ≈ ${m} m`,
 
@@ -235,8 +236,15 @@ export const TEXT = {
   realmSummary: (owned, total) => `Dir gehören ${owned} von ${total} Orten im Kanton.`,
 
   // Startbildschirm
-  startSub: 'Ein Aufbauspiel im alten Kanton Bern, anno 1300',
+  startSub: 'Ein Aufbauspiel in der alten Eidgenossenschaft, anno 1300',
   startChoose: 'Wähle deinen Ort',
+  startChooseIn: (canton) => `Wähle deinen Ort im Kanton ${canton}`,
+  startChooseCanton: 'Wähle deinen Kanton',
+  startNext: 'Weiter',
+  startBackCanton: '◂ Anderer Kanton',
+  cantonStarts: (names) => `Startorte: ${names}.`,
+  cantonsLater: 'Weitere Kantone folgen:',
+  cantonLater: (name, lage) => `${name}: ${lage} (folgt später)`,
   startMode: 'Spielweise',
   startGo: 'Beginnen',
   startDifficulty: (d) => `Schwierigkeit ${d}`,
@@ -245,10 +253,11 @@ export const TEXT = {
   resumeSave: (name, date) => `Weiterspielen: ${name}, ${date}`,
   backToGame: 'Zurück zum Spiel',
   modes: { gemuetlich: 'Gemütlich', normal: 'Normal', rau: 'Rau' },
+  // rivals: Kurznamen der Rivalen dieser Spielweise im gewählten Kanton (src/data/rivals.js)
   modeInfo: {
-    gemuetlich: 'Die Leute essen und heizen weniger, Diebe und Unglück sind selten. Ein gemächlicher Rivale (Kyburg).',
-    normal: 'So, wie das Spiel gedacht ist. Zwei Rivalen (Kyburg, Savoyen) werben um die Orte.',
-    rau: 'Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger. Drei schnelle Rivalen, dazu Habsburg.',
+    gemuetlich: (rivals) => `Die Leute essen und heizen weniger, Diebe und Unglück sind selten. Ein gemächlicher Rivale (${rivals.join(', ')}).`,
+    normal: (rivals) => `So, wie das Spiel gedacht ist. Zwei Rivalen (${rivals.join(', ')}) werben um die Orte.`,
+    rau: (rivals) => `Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger. Drei schnelle Rivalen (${rivals.join(', ')}).`,
   },
 
   // Story und Ereignisse (Inhalte in src/data/story.js)

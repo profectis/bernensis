@@ -152,7 +152,7 @@ export class Hud {
   }
 
   setView(map) {
-    const label = map.level === 'overview' ? TEXT.viewOverview : TEXT.viewLocal(map.name);
+    const label = map.level === 'land' ? TEXT.viewLand : map.level === 'overview' ? TEXT.viewOverview(map.name) : TEXT.viewLocal(map.name);
     $('hud-view').textContent = label;
     // Wappen des Ortes neben dem Namen der Ortskarte
     const arms = map.level === 'local' && map.placeId ? armsUrl(map.placeId) : null;
@@ -164,7 +164,7 @@ export class Hud {
       $('hud-view').prepend(img);
     }
     $('hud-scale').textContent = TEXT.scale(map.metersPerTile);
-    $('btn-back').hidden = map.level === 'overview';
+    $('btn-back').hidden = map.level !== 'local';
     $('attribution').textContent = map.attribution;
   }
 

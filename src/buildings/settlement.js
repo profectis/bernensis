@@ -127,6 +127,11 @@ export function layoutSettlement(map, place) {
       const tx = Math.max(xa, cx - 6);
       if (ground(tx, cy)) build('turm', tx, cy);
     }
+    if (hasLandmark('schloss')) {
+      // Burg am Westende der Gasse, möglichst erhöht (z. B. Frauenfeld über der Murg)
+      const spot = bestSpot('schloss', 12, (x, y) => -Math.abs(x - (cx - 10)) - Math.abs(y - (cy - 2)) * 2 + elev(x, y) * 0.1);
+      if (spot) build('schloss', ...spot);
+    }
     if (hasLandmark('markt')) {
       // Marktplatz an der Hauptgasse, westlich der Kirche
       const spot = bestSpot('markt', 8, (x, y) => -Math.abs(x - (cx - 3)) - Math.abs(y - (cy + 1)) * 2);

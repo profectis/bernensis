@@ -6,6 +6,7 @@ import { DIFFICULTY_ORDER } from '../data/balance.js';
 import { buildPlaceIcons } from '../render/sprites/places.js';
 import { VERSION } from '../data/version.js';
 import { TUTORIAL_TEXT } from '../data/tutorial.js';
+import { armsUrl } from '../render/sprites/arms.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -34,50 +35,81 @@ export class Screens {
   }
 
   /**
-   * places: [{ id, name, icon, difficulty, info, population }]
-   * resume: Text für „Weiterspielen" oder null; onResume(), onStart(placeId, mode), onFocus(placeId)
+   * Zwei Schritte:
+   *   step 'canton': cantons [{ id, name, arms, info }], others [{ id, name, arms, lage }] (folgen),
+   *     onCanton(id), onFocus(id)
+   *   step 'place': canton (Name), places [{ id, name, icon, difficulty, info, population }],
+   *     onStart(placeId, mode), onFocus(placeId), onBack() (zurück zur Kantonswahl),
+   *     rivals(mode) → Kurznamen der Rivalen
+   * resume: Text für „Weiterspielen" oder null; onResume()
    */
-  showStart({ places, resume, onResume, onStart, onFocus, note }) {
-    let place = places[0].id;
-    let mode = 'normal';
+  showStart({ step = 'place', cantons = [], others = [], canton = null, places = [], rivals = () => [], resume, onResume, onStart, onFocus, onCanton, onBack, note }) {
+    const cantonStep = step === 'canton';
+    let mode = this.mode ?? 'normal';
     $('start-title').textContent = TEXT.title;
     $('start-sub').textContent = TEXT.startSub;
-    $('start-choose').textContent = TEXT.startChoose;
+    $('start-choose').textContent = cantonStep ? TEXT.startChooseCanton : canton ? TEXT.startChooseIn(canton) : TEXT.startChoose;
     $('start-mode-label').textContent = TEXT.startMode;
-    $('start-go').textContent = TEXT.startGo;
-    $('start-note').textContent = note ?? '';
+    $('start-go').textContent = cantonStep ? TEXT.startNext : TEXT.startGo;
+    $('start-note').textContent = cantonStep ? '' : note ?? '';
     $('start-version').textContent = TEXT.version(VERSION);
     $('start-guide').textContent = TEXT.guideLink;
+    for (const id of ['start-mode-label', 'start-modes', 'start-mode-info']) $(id).hidden = cantonStep;
+    $('start-more').hidden = !cantonStep || !others.length;
+    const back = $('start-back');
+    back.hidden = cantonStep || !onBack;
+    back.textContent = TEXT.startBackCanton;
+    back.onclick = () => onBack?.();
 
     const cont = $('start-continue');
     cont.hidden = !resume;
     cont.textContent = resume ?? '';
     cont.onclick = () => onResume();
 
-    const cards = places.map((p) => {
+    const items = cantonStep ? cantons : places;
+    let chosen = items[0]?.id;
+    const go = (id) => (cantonStep ? onCanton(id) : onStart(id, mode));
+    const cards = items.map((p) => {
       const b = document.createElement('button');
       b.className = 'btn place-card';
       const img = document.createElement('img');
-      img.src = this.iconUrls[p.icon] ?? '';
+      img.src = (cantonStep ? armsUrl(p.arms) : this.iconUrls[p.icon]) ?? '';
+      if (cantonStep) img.className = 'arms';
       img.alt = '';
       const name = document.createElement('div');
       name.className = 'name';
       name.textContent = p.name;
-      const diff = document.createElement('span');
-      diff.className = `diff ${p.difficulty}`;
-      diff.textContent = TEXT.startDifficulty(TEXT.difficulty[p.difficulty]);
-      name.appendChild(diff);
+      if (!cantonStep) {
+        const diff = document.createElement('span');
+        diff.className = `diff ${p.difficulty}`;
+        diff.textContent = TEXT.startDifficulty(TEXT.difficulty[p.difficulty]);
+        name.appendChild(diff);
+      }
       const info = document.createElement('div');
       info.className = 'info';
-      info.textContent = `${p.info} ${TEXT.startPopulation(p.population)}`;
+      info.textContent = cantonStep ? p.info : `${p.info} ${TEXT.startPopulation(p.population)}`;
       b.append(img, name, info);
       b.addEventListener('click', () => pick(p.id));
-      b.addEventListener('dblclick', () => onStart(p.id, mode));
+      b.addEventListener('dblclick', () => go(p.id));
       b.addEventListener('mouseenter', () => onFocus(p.id));
-      b.addEventListener('mouseleave', () => onFocus(place));
+      b.addEventListener('mouseleave', () => onFocus(chosen));
       return [p.id, b];
     });
     $('start-places').replaceChildren(...cards.map(([, b]) => b));
+
+    // Kantone, die noch folgen: kleine Wappen mit Erklärung
+    const more = [document.createElement('span')];
+    more[0].textContent = TEXT.cantonsLater;
+    for (const c of others) {
+      const img = document.createElement('img');
+      img.src = armsUrl(c.arms) ?? '';
+      img.alt = c.name;
+      img.title = TEXT.cantonLater(c.name, c.lage);
+      img.addEventListener('mouseenter', () => onFocus(c.id));
+      img.addEventListener('mouseleave', () => onFocus(chosen));
+      more.push(img);
+    }
+    $('start-more').replaceChildren(...more);
 
     const modes = DIFFICULTY_ORDER.map((m) => {
       const b = document.createElement('button');
@@ -89,18 +121,19 @@ export class Screens {
     $('start-modes').replaceChildren(...modes.map(([, b]) => b));
 
     const pick = (id) => {
-      place = id;
+      chosen = id;
       for (const [k, b] of cards) b.classList.toggle('active', k === id);
       onFocus(id);
     };
     const setMode = (m) => {
       mode = m;
+      this.mode = m; // bleibt beim Wechsel zwischen den Schritten
       for (const [k, b] of modes) b.classList.toggle('active', k === m);
-      $('start-mode-info').textContent = TEXT.modeInfo[m];
+      $('start-mode-info').textContent = TEXT.modeInfo[m](rivals(m));
     };
-    pick(place);
+    if (chosen) pick(chosen);
     setMode(mode);
-    $('start-go').onclick = () => onStart(place, mode);
+    $('start-go').onclick = () => chosen && go(chosen);
     $('start').hidden = false;
     document.body.classList.add('title');
   }

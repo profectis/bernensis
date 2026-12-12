@@ -8,7 +8,7 @@
 // state.realm.rivalRights { 'ort:recht': rivalId }
 
 import { RIVALS, RIVALRY, RIVAL_RULES } from '../data/rivals.js';
-import { PLACES, PLACES_BY_ID } from '../data/places.js';
+import { PLACES_BY_ID, cantonOf, placesOf } from '../data/places.js';
 import { BURGRECHT } from '../data/balance.js';
 import { START_DAY } from './time.js';
 import { placeSize, rightsOf, rightPrice, heldRight, isOwned, isAlly, PFUND } from './realm.js';
@@ -28,7 +28,8 @@ export function initRivals(state) {
   realm.rivalAllies = {};
   realm.rivalRights = {};
   const n = (RIVALRY[state.difficulty] ?? RIVALRY.normal).count;
-  for (const r of RIVALS.slice(0, n)) {
+  const canton = cantonOf(state.playerPlaceId);
+  for (const r of RIVALS.filter((q) => (q.canton ?? 'bern') === canton).slice(0, n)) {
     realm.rivals[r.id] = { target: null, progress: 0, nextRight: null, warned: false };
     for (const seat of r.seats) {
       const p = PLACES_BY_ID[seat];
@@ -118,9 +119,10 @@ const free = (state, placeId) => claimable(state, placeId) && !Object.values(sta
 /** Nächstes Ziel: der nächste freie Ort zu einem eigenen Ort des Rivalen. */
 function pickTarget(state, rivalId, rnd) {
   const realm = state.realm;
-  const own = PLACES.filter((p) => realm.rivalOwned[p.id] === rivalId || realm.rivalAllies[p.id] === rivalId);
+  const places = placesOf(cantonOf(state.playerPlaceId));
+  const own = places.filter((p) => realm.rivalOwned[p.id] === rivalId || realm.rivalAllies[p.id] === rivalId);
   if (!own.length) return null;
-  const options = PLACES.filter((p) => free(state, p.id))
+  const options = places.filter((p) => free(state, p.id))
     .map((p) => ({ p, d: Math.min(...own.map((o) => dist(o, p))) * (0.85 + rnd() * 0.3) }))
     .sort((a, b) => a.d - b.d);
   return options[0]?.p.id ?? null;
