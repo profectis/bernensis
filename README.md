@@ -5,11 +5,14 @@ und Vanilla JavaScript (ES-Module), ohne Framework und ohne Build-Schritt.
 
 ## Lokal starten
 
-Im Projektordner einen statischen Server starten – eine der beiden Varianten:
+Im Projektordner den Entwicklungsserver starten:
 
 ```
-python -m http.server 8000
+python tools/serve.py
 ```
+
+Er funktioniert wie `python -m http.server 8000`, verbietet dem Browser aber das Zwischenspeichern –
+sonst lädt er nach einem Update teils noch alte Programmteile. Alternativ mit Node:
 
 ```
 npx serve -l 8000 .
@@ -25,7 +28,8 @@ Dann im Browser <http://localhost:8000> öffnen.
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
 | Klick auf Bern, Thun oder Reutigen | Ortskarte öffnen |
-| `1` – `6` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Holzfäller, Steinbruch, Markt, Kapelle) |
+| `1` – `8` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle) |
+| Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück) |
 | Linksklick | Bauen bzw. abreissen |
 | Rechtsklick, `Esc` | Werkzeug abbrechen, sonst zurück zur Übersicht |
@@ -43,7 +47,9 @@ Bis zur Startauswahl (M4) beginnt ein neues Spiel in Bern. Zum Ausprobieren der 
 
 - Meilenstein 1: Übersichtskarte und Ortskarten (Platzhalter-Geografie im endgültigen
   Kartenformat), Pixelart-Darstellung, Kamera, Tooltips.
-- Meilenstein 2: Bauleiste mit Vorschau und Platzierungsregeln, Holz, Stein, Nahrung und Einwohner,
-  Wochen-Ticks mit Produktion und Verbrauch, Bevölkerungswachstum, Speichern und Laden.
+- Meilenstein 2: Bauleiste mit Vorschau und Platzierungsregeln, Bauholz, Brennholz, Stein, Nahrung
+  und Einwohner, Lagerhäuser, Fischerhütten, Jahreszeiten mit Ernte im Spätsommer und Heizen im
+  Winter, Vorrats-Prognose, Einfluss-Index, Bevölkerungswachstum, Speichern und Laden.
+  Ein Spieljahr dauert bei normaler Geschwindigkeit 12 Minuten.
 
 Planung und Eckdaten: [CLAUDE.md](CLAUDE.md). Kartendaten erzeugen: [tools/README.md](tools/README.md).

@@ -23,7 +23,7 @@ node tools/build-maps.mjs
 Ohne Node (lokaler Server muss laufen):
 
 ```
-python -m http.server 8000
+python tools/serve.py
 python tools/build-maps-ohne-node.py
 ```
 

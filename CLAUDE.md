@@ -21,7 +21,7 @@ Inspiration Manor Lords, aber bewusst simpel: Wachstum und Atmosphäre statt Mik
 ## Technik
 
 - HTML5 Canvas + Vanilla JavaScript (ES-Module), **kein Framework, kein Build-Schritt nötig**.
-- Lokal: beliebiger statischer Server, z. B. `npx serve .` oder `python -m http.server 8000`. Später GitHub Pages (statisch, daher ohne Build deploybar).
+- Lokal: `python tools/serve.py` (statischer Server ohne Browser-Cache, Port 8000) oder `npx serve .`. Später GitHub Pages (statisch, daher ohne Build deploybar).
 - Auf dem Entwicklungsrechner ist (Stand M1) kein Node installiert, Python schon. Karten deshalb mit `python tools/build-maps-ohne-node.py` (Edge headless, Server muss laufen) oder mit Node `node tools/build-maps.mjs` erzeugen – siehe `tools/README.md`.
 - Erzeugte Karten (`src/data/maps/`) werden committet; nach Änderungen an `tools/mapgen/` oder `src/data/places.js` neu erzeugen.
 - Pixelart: 16×16-Tiles, nur ganzzahlige Skalierung, `ctx.imageSmoothingEnabled = false`.
@@ -83,13 +83,15 @@ Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/bui
 
 ## Spielmechanik (Version 1)
 
-- **Ressourcen:** Holz, Stein, Nahrung, Einwohner (erweiterbar; Münzen/Ansehen ab M5).
-- **Gebäude:** Wohnhaus, Hof, Holzfäller, Steinbruch, Markt, Kirche/Kapelle.
+- **Ressourcen:** Bauholz, Brennholz, Stein, Nahrung, Einwohner; Lagerplatz begrenzt (Lagerhaus erweitert, Überschuss verdirbt). Münzen ab M5.
+- **Gebäude:** Wohnhaus, Hof, Fischerhütte, Holzfäller (Bauholz/Brennholz pro Gebäude einstellbar), Steinbruch, Lagerhaus, Markt, Kirche/Kapelle.
 - **Terrain:** Wiese, Wald, Fels, Fluss, See (+ Hang/Gebirge aus Höhendaten). Platzierungsregeln, z. B. Holzfäller nahe Wald, Steinbruch nahe Fels.
-- **Jahreszeiten:** Im Winter wächst keine Nahrung, Holzverbrauch zum Heizen steigt.
-- **Bevölkerung** wächst bei genug Nahrung und Wohnraum.
+- **Jahreszeiten** (Wirtschaft seit M2): Höfe ernten vor allem im Spätsommer, im Winter nichts; Fischer fangen das ganze Jahr (im Winter etwas weniger); Brennholz zum Heizen steigt im Winter stark. Ortsklima in `places.js` (`climate`, z. B. Reutigen: härtere Winter). Tooltips sagen voraus, bis wann Nahrung und Brennholz reichen.
+- **Bevölkerung** wächst bei freiem Wohnraum, Brennholz und genug Nahrung im Jahresmittel; bei Hunger oder Kälte ziehen Leute weg.
+- **Einfluss:** Index aus Einwohnern, Gebäuden (besondere Bauten zählen mehr), vollendeten Jahren und Wintern ohne Not (`INFLUENCE` in `balance.js`). Grundlage, um in M5 Rechte anderer Orte zu erwerben.
+- **Währung (Vorschlag für M5):** Berner Pfennig als Münze, gerechnet in Pfund und Schilling (1 Pfund = 20 Schilling = 240 Pfennig). Einnahmen entstehen erst mit dem Handel am Markt; Rechte kosten Pfund, Einfluss entscheidet, wer überhaupt verkauft.
 - **Stufen:** Dorf → Marktflecken → Stadt → Region.
-- **Zeit:** 1 Tick = 1 Woche, 48 Wochen = 1 Jahr; Geschwindigkeit Pause/1×/2×/4×. Alle Zahlen in `src/data/balance.js`, Gebäudewerte in `src/data/buildings.js`; die Rechnung in `src/core/economy.js`.
+- **Zeit:** 1 Tick = 1 Tag, 7 Tage = 1 Woche, 4 Wochen = 1 Monat; ein Jahr dauert bei 1× 12 Minuten; Geschwindigkeit Pause/1×/3×/8×. Spielbeginn im März. Alle Zahlen in `src/data/balance.js`, Gebäudewerte in `src/data/buildings.js`; die Rechnung in `src/core/economy.js`.
 - **Spielstand:** `localStorage` (Schlüssel `bernensis.spielstand`) mit Versionsnummer; ändert sich das Format, `SAVE_VERSION` erhöhen und eine Umwandlung in `MIGRATIONS` (`src/core/save.js`) ergänzen.
 
 ### Übernahme: „Herrschaftsrechte erwerben" (Vorschlag)
@@ -117,7 +119,7 @@ Cozy: warme Erdtöne, Rauch aus Kaminen, abends gelb leuchtende Fenster. Winter:
 |---|---|---|
 | **M1** ✓ | Karte, Rendering, Kamera | Platzhalter-Übersichtskarte im finalen Datenformat (Aare, Thunersee, Kander, Stockhornkette, Wald, Regionen Bern/Thun/Reutigen), Palette + Terrain-Sprites, Kamera (ziehen, Mausrad-Zoom in ganzen Stufen, Tasten), Hover-Tooltip (Terrain, Region), Wechsel Übersicht ↔ Ortskarte per Klick auf einen Ort, Quellenangabe-Platz in der Ecke |
 | **M2** ✓ | Gebäude & Ressourcen | Bauleiste, Platzierungsregeln mit Vorschau, Produktion/Verbrauch im Tick, Ressourcen-HUD, Wohnhäuser + Bevölkerungswachstum, Speichern/Laden (localStorage) |
-| **M3** | Jahreszeiten & Stimmung | Jahres- und Tageszyklus, Winter-Effekte (keine Ernte, Heizholz), Schnee-Palette, Rauch, leuchtende Fenster am Abend |
+| **M3** | Jahreszeiten & Stimmung | Tageszyklus, sichtbare Jahreszeiten (Schnee-Palette, Herbstlaub, reife Felder), Rauch, leuchtende Fenster am Abend – die Wirtschaft der Jahreszeiten steckt seit M2 drin |
 | **M4** | Startauswahl & Story | Startbildschirm mit Ortswahl und Schwierigkeit, Story-Einleitungen, Ereignis-System mit ersten Ereignissen, Siedlungsstufen |
 | **M5** | Übernahme | Münzen/Ansehen, Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | später | Echte Daten | `tools/`-Konverter für DHM25/swissTLM3D/Gemeindegrenzen → `src/data/maps/`, weitere Gemeinden, Eidgenossenschaft |
