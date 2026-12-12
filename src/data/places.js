@@ -7,7 +7,7 @@
 // start: Anfangsbestand beim Spielbeginn – Einwohner, Vorräte und Betriebe, die
 //   rund um den Ortskern an passenden Stellen angelegt werden.
 // climate: Abweichungen vom Mittelland – heating (Faktor auf Brennholz im Winter),
-//   harvest (Faktor auf die Ernte der Höfe).
+//   harvest (Faktor auf die Ernte der Höfe), snow (Monate mit Schnee, Januar … Dezember).
 // Neue Orte = neuer Eintrag hier; Story-Texte folgen in M4 in eigenen Daten-Dateien.
 
 export const PLACES = [
@@ -44,7 +44,8 @@ export const PLACES = [
       landmarks: [{ type: 'kapelle', name: 'Marien-Wallfahrtskapelle' }],
     },
     start: { population: 22, holz: 50, brennholz: 30, stein: 20, nahrung: 40, buildings: { hof: 1, holzfaeller: 1 } },
-    climate: { heating: 1.4, harvest: 0.85 }, // Nordhang der Stockhornkette: lange, harte Winter
+    // Nordhang der Stockhornkette: lange, harte Winter, Schnee von November bis März
+    climate: { heating: 1.4, harvest: 0.85, snow: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1] },
   },
 
   // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.

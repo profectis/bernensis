@@ -116,16 +116,20 @@ function generateBase(base, variant) {
   return pb;
 }
 
-/** Baut den Atlas. src(base, variant, shade) liefert die Quellkoordinaten. */
-export function buildTerrainAtlas() {
+/**
+ * Baut den Atlas für ein Jahreszeiten-Aussehen (src/render/seasons.js).
+ * sx/sy liefern die Quellkoordinaten zu Variante, Schattierung und Grundart.
+ */
+export function buildTerrainAtlas(look = null) {
   const cols = VARIANTS * SHADES.length;
   const canvas = makeCanvas(cols * TILE, BASES.length * TILE);
   const ctx = canvas.getContext('2d');
   BASES.forEach((base, b) => {
     for (let v = 0; v < VARIANTS; v++) {
-      const pb = generateBase(base, v);
+      // im Winter liegt auch auf den Voralpen Schnee
+      const pb = generateBase(look?.snow && base === 'gebirge' ? 'schnee' : base, v);
       SHADES.forEach((shade, si) => {
-        ctx.drawImage(pb.toCanvas(shade), (v * SHADES.length + si) * TILE, b * TILE);
+        ctx.drawImage(pb.toCanvas(shade, look), (v * SHADES.length + si) * TILE, b * TILE);
       });
     }
   });

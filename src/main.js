@@ -12,6 +12,8 @@ import { BuildBar } from './ui/buildbar.js';
 import { Inspector } from './ui/inspect.js';
 import { createState } from './core/state.js';
 import { Clock, dateOf } from './core/time.js';
+import { Effects, lightAt } from './render/effects.js';
+import { snowyMonth } from './render/seasons.js';
 import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
 import { saveGame, loadGame } from './core/save.js';
 import { PLACES_BY_ID } from './data/places.js';
@@ -664,6 +666,23 @@ function onEvent(ev) {
   hud.toast(text, BAD_EVENTS.has(ev.id) ? 'bad' : ev.id === 'goodWinter' ? 'good' : null);
 }
 
+/** Jahreszeit, Licht, Rauch und Schneefall für das aktuelle Bild. */
+function atmosphere(dt) {
+  const { month } = dateOf(state.day);
+  const climate = current.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null;
+  renderer.setSeason(month, climate);
+  const snowy = snowyMonth(month, climate);
+  // Rauch: Kochfeuer das ganze Jahr, im Winter wird geheizt – ohne Brennholz bleiben die Kamine kalt
+  const heat = Math.min(1, SEASONAL.heizen[month] * (climate?.heating ?? 1));
+  const cold = current.own && state.resources.brennholz < 1;
+  return {
+    dt,
+    light: lightAt(clock.dayPhase, month, snowy),
+    smoke: cold ? 0.04 : 0.2 + 0.8 * heat,
+    snowfall: snowy ? Effects.snowfall(state.day) : 0,
+  };
+}
+
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
@@ -677,7 +696,7 @@ function frame(now) {
     saveTimer = 0;
     doSave(true);
   }
-  renderer.draw(camera, now / 1000, hover);
+  renderer.draw(camera, now / 1000, hover, atmosphere(dt));
   minimap.draw(camera);
   requestAnimationFrame(frame);
 }
@@ -718,6 +737,7 @@ window.bernensis = {
     return state;
   },
   camera,
+  clock,
   renderer,
   openPlace,
   showOverview,

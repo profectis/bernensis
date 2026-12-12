@@ -41,6 +41,16 @@ export const SEASONAL = {
   ernte: [0, 0, 0.3, 0.6, 1, 1.2, 1.4, 1.6, 1.4, 0.8, 0.3, 0], // Höfe: im Winter ruhen die Felder
   fischfang: [0.7, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.7], // Fischer: auch im Winter, etwas weniger
   heizen: [1, 0.9, 0.6, 0.3, 0.1, 0, 0, 0, 0.1, 0.4, 0.7, 1],
+  schnee: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], // Schnee liegt (nur Aussehen; Ortsklima kann abweichen)
+};
+
+// Tag und Nacht (nur Stimmung, unabhängig von den Tages-Ticks): ein Tageslauf in Echtzeit-Sekunden.
+// Der helle Teil ist im Sommer länger als im Winter; das Spiel beginnt am Morgen.
+export const DAY_CYCLE = {
+  seconds: 150,
+  daylightSummer: 0.75, // Anteil des Tageslaufs mit Tageslicht im Juni/Juli
+  daylightWinter: 0.6, // … im Dezember/Januar (Nächte lang, aber nicht ermüdend)
+  startPhase: 0.08,
 };
 
 // Einfluss: Index für Grösse und Beständigkeit des Ortes – später Grundlage, um Rechte

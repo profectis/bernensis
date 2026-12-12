@@ -16,7 +16,7 @@ export const PALETTE = {
   // Warme Akzente: Licht, Dachziegel
   E: '#f4c95d', F: '#e08a3c', G: '#b5472f', H: '#7a2c25',
   // Blüten, Winterblau
-  J: '#ece2ea', L: '#8aa6bd', M: '#c3d7e2',
+  J: '#ece2ea', L: '#8aa6bd', M: '#c3d7e2', I: '#d5dee2', // I: Schnee im Schatten
   // Wappenfarben
   N: '#2f4b8f', O: '#e2b43b', P: '#c8372d',
 };

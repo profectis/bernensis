@@ -1,10 +1,15 @@
 // Canvas-Renderer: Terrain wird in Chunks vorgerendert (statisch), darüber liegen
-// pro Bild die veränderlichen Ebenen: Gemeindegrenzen, Orte, Glitzern, Hover, Beschriftungen.
+// pro Bild die veränderlichen Ebenen: Äcker, Gemeindegrenzen, Orte, Glitzern, Hover, Beschriftungen,
+// und die Stimmung (src/render/effects.js): Rauch, Schneefall, Tageslicht, Fensterlicht.
+// Wechselt das Aussehen der Jahreszeit, werden Sprites neu erzeugt und die Chunks nach und nach
+// neu gezeichnet (bis dahin bleibt der alte Chunk stehen).
 
 import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
-import { buildBuildingSprites, buildPathPieces, buildFieldTiles, buildBridgePieces } from './sprites/buildings.js';
+import { buildBuildingSprites, buildPathPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
+import { LOOKS, lookFor, fieldStage, FIELD_KINDS } from './seasons.js';
+import { Effects, seedOf } from './effects.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
 import { drawText } from './font.js';
@@ -34,13 +39,14 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: false });
-    this.atlas = buildTerrainAtlas();
-    this.decor = buildDecorSprites();
     this.icons = buildPlaceIcons();
-    this.buildings = buildBuildingSprites();
-    this.pathPieces = buildPathPieces();
-    this.fieldTiles = buildFieldTiles();
     this.bridges = buildBridgePieces();
+    this.effects = new Effects();
+    this.fieldTiles = new Map(); // 'stufe:art' → Canvas
+    this.month = 5;
+    this.climate = null;
+    this.lookGen = 0;
+    this.applyLook(LOOKS.sommer);
     this.preview = null; // Bauvorschau, von main.js gesetzt
     this.selected = null; // angeklicktes Gebäude
     this.map = null;
@@ -60,6 +66,34 @@ export class Renderer {
     this.ctx.imageSmoothingEnabled = false;
     this.dpr = dpr;
     return [w, h];
+  }
+
+  /** Jahreszeit setzen (Monat 0 = Januar, Ortsklima aus places.js). */
+  setSeason(month, climate) {
+    this.month = month;
+    this.climate = climate;
+    const look = lookFor(month, climate);
+    if (look !== this.look) this.applyLook(look);
+  }
+
+  applyLook(look) {
+    this.look = look;
+    this.atlas = buildTerrainAtlas(look);
+    this.decor = buildDecorSprites(look);
+    this.buildings = buildBuildingSprites(look);
+    this.pathPieces = buildPathPieces(look);
+    this.lookGen++; // vorhandene Chunks gelten als veraltet
+  }
+
+  fieldTile(kind) {
+    const stage = fieldStage(kind, this.month, this.climate);
+    const key = `${stage}:${kind}`;
+    let t = this.fieldTiles.get(key);
+    if (!t) {
+      t = buildFieldTile(stage, kind);
+      this.fieldTiles.set(key, t);
+    }
+    return t;
   }
 
   get labelScale() {
@@ -96,7 +130,7 @@ export class Renderer {
       for (const f of o.fields ?? []) {
         const x = f % m.width;
         const y = Math.floor(f / m.width);
-        fieldKind[f] = 1 + ((Math.floor(x / 2) + Math.floor(y / 3) * 2) % this.fieldTiles.length);
+        fieldKind[f] = 1 + ((Math.floor(x / 2) + Math.floor(y / 3) * 2) % FIELD_KINDS.length);
       }
     }
     const blocked = new Uint8Array(N);
@@ -105,7 +139,7 @@ export class Renderer {
     }
     if (this.blocked) {
       for (let i = 0; i < N; i++) {
-        if (blocked[i] === this.blocked[i] && fieldKind[i] === this.fieldKind[i]) continue;
+        if (blocked[i] === this.blocked[i]) continue;
         const x = i % m.width;
         const y = Math.floor(i / m.width);
         // Bäume ragen bis ein Tile in den Nachbar-Chunk
@@ -142,7 +176,8 @@ export class Renderer {
         this.prio[i] = BASE_PRIORITY[base];
         this.variant[i] = Math.floor(hash2(x, y, 5) * 4);
         // Blumenwiesen als zusammenhängende Flächen
-        this.flowers[i] = base === 'wiese' && valueNoise(x / 7, y / 7, 77) > 0.62 ? 1 : 0;
+        // (Rauschwert in Prozent; welche Schwelle gilt, hängt von der Jahreszeit ab)
+        this.flowers[i] = base === 'wiese' ? Math.floor(valueNoise(x / 7, y / 7, 77) * 100) : 0;
         if (t.water) {
           this.isWater[i] = 1;
           continue;
@@ -166,10 +201,14 @@ export class Renderer {
     const key = cy * 10000 + cx;
     let c = this.chunks.get(key);
     if (!c) {
-      c = this.buildChunk(cx, cy);
+      c = { canvas: this.buildChunk(cx, cy), gen: this.lookGen };
       this.chunks.set(key, c);
     }
     return c;
+  }
+
+  rebuildChunk(cx, cy) {
+    this.chunks.set(cy * 10000 + cx, { canvas: this.buildChunk(cx, cy), gen: this.lookGen });
   }
 
   /** Höchstens einen fehlenden Nachbar-Chunk pro Bild vorab zeichnen (ruckelfreies Scrollen). */
@@ -178,8 +217,9 @@ export class Renderer {
     const maxY = Math.ceil(this.map.height / CHUNK) - 1;
     for (let cy = Math.max(0, cy0); cy <= Math.min(maxY, cy1); cy++) {
       for (let cx = Math.max(0, cx0); cx <= Math.min(maxX, cx1); cx++) {
-        if (!this.chunks.has(cy * 10000 + cx)) {
-          this.getChunk(cx, cy);
+        const c = this.chunks.get(cy * 10000 + cx);
+        if (!c || c.gen !== this.lookGen) {
+          this.rebuildChunk(cx, cy);
           return;
         }
       }
@@ -228,14 +268,6 @@ export class Renderer {
       }
     }
 
-    // 1c. Äcker
-    for (let y = y0; y < y1; y++) {
-      for (let x = x0; x < x1; x++) {
-        const k = this.fieldKind[y * W + x];
-        if (k) g.drawImage(this.fieldTiles[k - 1], (x - x0) * TILE, (y - y0) * TILE);
-      }
-    }
-
     // 2. Ufer: heller Kies-/Schaumrand, wo Wasser an Land grenzt
     const water = (x, y) => (m.inBounds(x, y) ? this.isWater[y * W + x] : 1);
     for (let y = y0; y < y1; y++) {
@@ -251,7 +283,7 @@ export class Renderer {
         ];
         for (const [on, ax, ay, aw, ah, bx, by, bw, bh] of edges) {
           if (!on) continue;
-          g.fillStyle = hex('o');
+          g.fillStyle = hex(this.look.shore);
           g.fillRect(ax, ay, aw, ah);
           g.fillStyle = hex('A');
           g.fillRect(bx, by, bw, bh);
@@ -305,10 +337,17 @@ export class Renderer {
     const D = this.decor;
     const h = (k) => hash2(x, y, 100 + k);
 
-    const tree = (tx, ty, conifer) => {
-      const spr = conifer ? D.conifer : D.tree;
-      g.drawImage(conifer ? D.coniferShadow : D.treeShadow, px + tx + 1, py + ty + 1);
-      g.drawImage(spr[shade], px + tx, py + ty);
+    const tree = (tx, ty, conifer, k = 0) => {
+      if (conifer) {
+        g.drawImage(D.coniferShadow, px + tx + 1, py + ty + 1);
+        g.drawImage(D.conifer[shade], px + tx, py + ty);
+        return;
+      }
+      // Laubbaum: Art je Baum zufällig (Herbstfarben, kahl, blühend)
+      const v = Math.floor(h(70 + k) * D.trees.length);
+      const blossom = D.blossom && h(80 + k) < this.look.blossom;
+      g.drawImage(D.treeShadows[v], px + tx + 1, py + ty + 1);
+      g.drawImage(blossom ? D.blossom[shade] : D.trees[v][shade], px + tx, py + ty);
     };
 
     if (id === 'wald') {
@@ -317,10 +356,10 @@ export class Renderer {
       slots.forEach(([sx, sy], k) => {
         if (h(k) < 0.12) return; // kleine Lichtungen
         const conifer = elev > 950 ? h(k + 10) < 0.85 : h(k + 10) < 0.25;
-        tree(sx + Math.floor(h(k + 20) * 3), sy + Math.floor(h(k + 30) * 3), conifer);
+        tree(sx + Math.floor(h(k + 20) * 3), sy + Math.floor(h(k + 30) * 3), conifer, k);
       });
     } else if (id === 'wiese' || id === 'hang') {
-      if (this.flowers[i]) {
+      if (this.flowers[i] >= this.look.flowers * 100) {
         // Margeriten, Hahnenfuss, Glockenblumen – Lage und Farbe je Feld zufällig
         const count = 2 + Math.floor(h(40) * 4);
         for (let k = 0; k < count; k++) {
@@ -338,7 +377,7 @@ export class Renderer {
       // Auf der Ortskarte etwas mehr Einzelbäume und Büsche (Hecken, Obstbäume)
       const r = this.view.mode === 'local' ? h(1) * 0.75 : h(1);
       if (r < 0.035) tree(2 + Math.floor(h(2) * 6), 2 + Math.floor(h(3) * 6), h(4) < 0.3);
-      else if (r < 0.07) g.drawImage(D.bush[shade], px + 3 + Math.floor(h(2) * 8), py + 3 + Math.floor(h(3) * 9));
+      else if (r < 0.07) g.drawImage(D.bush[Math.floor(h(6) * D.bush.length)][shade], px + 3 + Math.floor(h(2) * 8), py + 3 + Math.floor(h(3) * 9));
       else if (id === 'hang' && r < 0.12) this.drawRock(g, px + 3 + Math.floor(h(2) * 8), py + 3 + Math.floor(h(3) * 9), shade);
     } else if (id === 'fels') {
       this.drawRock(g, px + 2 + Math.floor(h(2) * 8), py + 2 + Math.floor(h(3) * 9), shade);
@@ -354,7 +393,10 @@ export class Renderer {
   // -------------------------------------------------------------------------
   // Bild zeichnen
 
-  draw(camera, time, hover) {
+  /**
+   * env (optional, von main.js): { dt, light: effects.lightAt(…), smoke: 0–1, snowfall: 0–1 }.
+   */
+  draw(camera, time, hover, env = null) {
     const ctx = this.ctx;
     const m = this.map;
     const { width: cw, height: ch } = this.canvas;
@@ -370,36 +412,97 @@ export class Renderer {
     const tx1 = Math.min(m.width - 1, Math.floor((cw - ox) / z / TILE));
     const ty1 = Math.min(m.height - 1, Math.floor((ch - oy) / z / TILE));
 
-    // Terrain-Chunks
+    // Terrain-Chunks; veraltete (andere Jahreszeit) innerhalb eines Zeitbudgets neu zeichnen
     const size = CHUNK * TILE * z;
     const cx0 = Math.floor(tx0 / CHUNK);
     const cy0 = Math.floor(ty0 / CHUNK);
     const cx1 = Math.floor(tx1 / CHUNK);
     const cy1 = Math.floor(ty1 / CHUNK);
+    const stale = [];
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {
-        ctx.drawImage(this.getChunk(cx, cy), ox + cx * size, oy + cy * size, size, size);
+        const c = this.getChunk(cx, cy);
+        if (c.gen !== this.lookGen) stale.push([cx, cy]);
+        ctx.drawImage(c.canvas, ox + cx * size, oy + cy * size, size, size);
       }
     }
-    this.prefetchChunk(cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1);
+    const t0 = performance.now();
+    for (const [cx, cy] of stale) {
+      this.rebuildChunk(cx, cy);
+      if (performance.now() - t0 > 6) break;
+    }
+    if (!stale.length) this.prefetchChunk(cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1);
 
     // Welt-Ebenen
     ctx.setTransform(z, 0, 0, z, ox, oy);
+    this.drawFields(ctx, tx0, ty0, tx1, ty1);
     this.drawGlints(ctx, time, tx0, ty0, tx1, ty1);
     this.drawPaths(ctx, tx0, ty0, tx1, ty1);
     this.drawBorders(ctx, hover, tx0, ty0, tx1, ty1);
+    const visible = this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
+    this.drawPlaces(ctx);
+
+    // Stimmung: Rauch, Schneefall, Tageslicht, Fenster
+    const fx = this.effects;
+    if (env) {
+      const chimneys = [];
+      for (const o of visible) {
+        for (const [x, y] of this.spriteOf(o).chimneys ?? []) {
+          const wx = o.x * TILE + x;
+          const wy = o.y * TILE + y;
+          chimneys.push([wx, wy, seedOf(wx, wy)]);
+        }
+      }
+      fx.updateSmoke(env.dt, chimneys, env.smoke, time);
+      fx.drawSmoke(ctx, this.look.snow);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      fx.updateSnow(env.dt, cw, ch, env.snowfall, z);
+      fx.drawSnow(ctx, cw, ch, z, ox, oy);
+      fx.drawTint(ctx, cw, ch, env.light);
+      ctx.setTransform(z, 0, 0, z, ox, oy);
+      const windows = [];
+      for (const o of visible) {
+        for (const [x, y] of this.spriteOf(o).windows ?? []) {
+          const wx = o.x * TILE + x;
+          const wy = o.y * TILE + y;
+          windows.push([wx, wy, seedOf(wx, wy)]);
+        }
+      }
+      fx.drawLights(ctx, windows, env.light, time);
+      if (this.view.mode === 'overview') {
+        fx.drawPlaceGlow(ctx, this.visiblePlaces().map((p) => {
+          const r = this.placeRect(p);
+          return [r.x + r.w / 2, r.y + r.h / 2 + 2, r.w / 12];
+        }), env.light);
+      }
+    }
+
     if (hover?.tile) this.drawTileHover(ctx, hover.tile);
-    this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
     if (this.preview) this.drawPreview(ctx, this.preview);
     if (this.selected) {
       const o = this.selected;
       this.outline(ctx, o.x * TILE - 1, o.y * TILE - 1, o.w * TILE + 2, o.h * TILE + 2, 'O');
     }
-    this.drawPlaces(ctx);
 
     // Beschriftungen in Bildschirm-Pixeln
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.drawLabels(ctx, camera);
+  }
+
+  drawFields(ctx, tx0, ty0, tx1, ty1) {
+    if (!this.settlement) return;
+    const W = this.map.width;
+    for (let y = ty0; y <= ty1; y++) {
+      for (let x = tx0; x <= tx1; x++) {
+        const k = this.fieldKind[y * W + x];
+        if (k) ctx.drawImage(this.fieldTile(k - 1), x * TILE, y * TILE);
+      }
+    }
+  }
+
+  spriteOf(o) {
+    const variants = this.buildings[o.type];
+    return variants[o.variant % variants.length];
   }
 
   drawGlints(ctx, time, tx0, ty0, tx1, ty1) {
@@ -476,12 +579,15 @@ export class Renderer {
     }
   }
 
+  /** Sichtbare Gebäude zeichnen; gibt sie zurück (für Rauch und Fensterlicht). */
   drawBuildings(ctx, tx0, ty0, tx1, ty1) {
+    const visible = [];
     for (const o of this.sortedObjects) {
       if (o.x + o.w < tx0 - 1 || o.x > tx1 + 1 || o.y + o.h < ty0 - 1 || o.y > ty1 + 1) continue;
-      const variants = this.buildings[o.type];
-      ctx.drawImage(variants[o.variant % variants.length], o.x * TILE, o.y * TILE);
+      ctx.drawImage(this.spriteOf(o), o.x * TILE, o.y * TILE);
+      visible.push(o);
     }
+    return visible;
   }
 
   /**
@@ -504,7 +610,7 @@ export class Renderer {
     for (const i of p.area) {
       const x = (i % W) * TILE;
       const y = Math.floor(i / W) * TILE;
-      if (p.areaKind === 'field') ctx.drawImage(this.fieldTiles[1], x, y);
+      if (p.areaKind === 'field') ctx.drawImage(this.fieldTile(1), x, y);
       else ctx.fillRect(x, y, TILE, TILE);
     }
     const { x, y, w, h } = p.rect;

@@ -1,7 +1,7 @@
 // Spielzeit: ein Tick ist ein Tag. 7 Tage = 1 Woche, 4 Wochen = 1 Monat, 12 Monate = 1 Jahr.
 // Die Uhr wandelt Echtzeit je nach Geschwindigkeit in Tages-Ticks um.
 
-import { BALANCE, SEASON_OF_MONTH } from '../data/balance.js';
+import { BALANCE, DAY_CYCLE, SEASON_OF_MONTH } from '../data/balance.js';
 
 export const DAYS_PER_MONTH = BALANCE.daysPerWeek * BALANCE.weeksPerMonth;
 export const DAYS_PER_YEAR = DAYS_PER_MONTH * 12;
@@ -24,12 +24,15 @@ export function dateOf(day) {
 export class Clock {
   constructor() {
     this.acc = 0;
+    // Tageslauf für Licht und Stimmung (0 = Sonnenaufgang), läuft in Echtzeit, ruht in der Pause
+    this.dayPhase = DAY_CYCLE.startPhase;
   }
 
   /** Anzahl fälliger Tages-Ticks für dt Sekunden bei Geschwindigkeitsstufe speed (Index in BALANCE.speeds). */
   update(dt, speed) {
     const factor = BALANCE.speeds[speed] ?? 1;
     if (!factor) return 0;
+    this.dayPhase = (this.dayPhase + dt / DAY_CYCLE.seconds) % 1;
     this.acc += (dt * factor * DAYS_PER_MONTH) / BALANCE.secondsPerMonth;
     const ticks = Math.floor(this.acc);
     this.acc -= ticks;

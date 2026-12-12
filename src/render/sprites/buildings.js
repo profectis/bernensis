@@ -1,13 +1,13 @@
 // Gebäude auf der Ortskarte (Draufsicht, 1 Tile = 16 px ≈ 20 m).
 // Varianten werden einmal gezeichnet und als Canvas zwischengespeichert.
 
-import { PixelBuffer } from '../pixels.js';
+import { PixelBuffer, SNOW_GROUND as G, SNOW_ROOF_MID } from '../pixels.js';
 import { TILE } from './terrain.js';
-import { ROOF, house, houseV, hipRoof, stoneBlock, tower, turret, wallRect } from './draw.js';
+import { ROOF, chimneyAt, house, houseV, hipRoof, stoneBlock, tower, turret, wallRect } from './draw.js';
 
 // Grössen in Tiles: src/data/buildings.js
 
-function buildHouses() {
+function buildHouses(look) {
   // Dachart, Ausrichtung, Breite, Höhe
   const specs = [
     ['stroh', 'h', 12, 9], ['schindel', 'h', 11, 8], ['stroh', 'v', 9, 12],
@@ -18,11 +18,11 @@ function buildHouses() {
     const x = Math.floor((TILE - 1 - w) / 2);
     const y = Math.floor((TILE - 1 - h) / 2);
     // kleiner Vorplatz auf der Südseite
-    pb.rect(x + 2, y + h, Math.max(3, w - 5), 2, 'n');
+    pb.rect(x + 2, y + h, Math.max(3, w - 5), 2, 'n', G);
     pb.set(x + 3, y + h + 1, 'o');
     if (dir === 'h') house(pb, x, y, w, h, roof);
     else houseV(pb, x, y, w, h, roof);
-    return pb.toCanvas();
+    return pb.toCanvas(0, look);
   });
   // Varianten 6–8: Reihenhäuser über die ganze Tile-Breite, First parallel zur Gasse.
   // Nebeneinander ergeben sie geschlossene Häuserzeilen wie in der Berner Altstadt.
@@ -30,25 +30,25 @@ function buildHouses() {
     const pb = new PixelBuffer(TILE, TILE);
     house(pb, 0, 2 + k, TILE, 11 - k, roof);
     pb.rect(0, 2 + k, 1, 11 - k, ROOF[roof][0]); // Brandmauer zum Nachbarhaus
-    return pb.toCanvas();
+    return pb.toCanvas(0, look);
   });
   return [...single, ...row];
 }
 
-function buildTower() {
+function buildTower(look) {
   const pb = new PixelBuffer(TILE, TILE);
-  pb.rect(1, 1, 14, 14, 'o');
+  pb.rect(1, 1, 14, 14, 'o', G);
   tower(pb, 3, 2, 10, 'ziegel');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildChapel() {
+function buildChapel(look) {
   const pb = new PixelBuffer(2 * TILE, TILE);
   // Friedhofsmauer
   wallRect(pb, 1, 1, 29, 13);
-  pb.rect(2, 2, 27, 11, 'c');
+  pb.rect(2, 2, 27, 11, 'c', SNOW_ROOF_MID);
   // Schiff mit eingezogenem Chor im Osten
-  house(pb, 7, 3, 15, 8, 'schindel', false);
+  house(pb, 7, 3, 15, 8, 'schindel', false, true);
   house(pb, 21, 4, 5, 6, 'schindel', false);
   // Dachreiter im Westen
   pb.rect(8, 5, 3, 3, 'u');
@@ -59,36 +59,36 @@ function buildChapel() {
     pb.set(gx, gy, 'u');
     pb.set(gx, gy + 1, 's');
   }
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildChurch() {
+function buildChurch(look) {
   const pb = new PixelBuffer(3 * TILE, 2 * TILE);
-  pb.rect(1, 2, 46, 28, 'o');
+  pb.rect(1, 2, 46, 28, 'o', G);
   // Schiff, Chor, Westturm
-  house(pb, 12, 8, 24, 14, 'schiefer', false);
+  house(pb, 12, 8, 24, 14, 'schiefer', false, true);
   house(pb, 35, 10, 8, 10, 'schiefer', false);
   tower(pb, 4, 10, 9, 'schiefer');
   // Kirchhof-Bäumchen
   pb.stamp(['.cd.', 'cdec', '.bc.'], 40, 3);
   pb.stamp(['.cd.', 'cdec', '.bc.'], 40, 24);
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildCastle() {
+function buildCastle(look) {
   const pb = new PixelBuffer(2 * TILE, 2 * TILE);
   // Ringmauer mit Hof
-  pb.rect(2, 2, 28, 28, 'o');
+  pb.rect(2, 2, 28, 28, 'o', G);
   wallRect(pb, 1, 1, 30, 30);
   // Bergfried mit vier Ecktürmen (Schloss Thun)
-  houseV(pb, 9, 8, 14, 14, 'schiefer', false);
+  houseV(pb, 9, 8, 14, 14, 'schiefer', false, true);
   turret(pb, 7, 6);
   turret(pb, 20, 6);
   turret(pb, 7, 19);
   turret(pb, 20, 19);
   // Tor im Süden
   pb.rect(14, 30, 4, 1, 'k');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
 /** Streusel aus Paletten-Schlüsseln auf Pixel einer Grundfarbe (deterministisch). */
@@ -107,17 +107,17 @@ function speckle(pb, base, keys, seed) {
   }
 }
 
-function buildFarm() {
+function buildFarm(look) {
   const pb = new PixelBuffer(2 * TILE, 2 * TILE);
   // Hofplatz
-  pb.rect(1, 1, 30, 29, 'n');
+  pb.rect(1, 1, 30, 29, 'n', G);
   speckle(pb, 'n', [['o', 9], ['m', 13]], 3);
   // Gemüsegarten mit Beeten
   pb.rect(2, 22, 12, 6, 'l');
   for (let x = 3; x < 13; x += 2) pb.rect(x, 23, 1, 4, x % 4 === 1 ? 'd' : 'c');
   // Bauernhaus mit mächtigem Walmdach (Stroh), Speicher, Heuhaufen
   hipRoof(pb, 2, 2, 17, 17, 'stroh');
-  pb.set(12, 6, 'r');
+  chimneyAt(pb, 12, 6);
   house(pb, 22, 3, 8, 7, 'schindel', false);
   pb.stamp(['.oo.', 'oonn', 'onnm', '.mm.'], 23, 14);
   pb.stamp(['.oo.', 'onnm', '.mm.'], 26, 18);
@@ -127,12 +127,12 @@ function buildFarm() {
   // Zaun
   for (let x = 1; x < 31; x++) pb.set(x, 30, x % 3 === 0 ? 'k' : 'l');
   for (let y = 1; y < 31; y++) pb.set(30, y, y % 3 === 0 ? 'k' : 'l');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildWoodcutter() {
+function buildWoodcutter(look) {
   const pb = new PixelBuffer(TILE, TILE);
-  pb.rect(1, 2, 14, 13, 'n');
+  pb.rect(1, 2, 14, 13, 'n', G);
   speckle(pb, 'n', [['m', 7], ['o', 11]], 5);
   house(pb, 1, 1, 8, 6, 'schindel');
   // Holzstapel (Stirnseiten hell)
@@ -146,12 +146,12 @@ function buildWoodcutter() {
   pb.stamp(['ll', 'll'], 12, 7);
   pb.set(13, 6, 's');
   pb.set(14, 6, 'k');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildQuarry() {
+function buildQuarry(look) {
   const pb = new PixelBuffer(TILE, TILE);
-  pb.rect(1, 1, 14, 14, 't');
+  pb.rect(1, 1, 14, 14, 't', G);
   speckle(pb, 't', [['s', 5], ['u', 8]], 7);
   house(pb, 9, 1, 6, 5, 'schindel', false);
   stoneBlock(pb, 2, 3, 4, 3);
@@ -162,13 +162,13 @@ function buildQuarry() {
   pb.rect(11, 8, 1, 6, 'l');
   pb.rect(11, 8, 4, 1, 'm');
   pb.set(14, 9, 'k');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildMarket() {
+function buildMarket(look) {
   const pb = new PixelBuffer(2 * TILE, 2 * TILE);
   // Gepflästerter Platz
-  pb.rect(1, 1, 30, 30, 'u');
+  pb.rect(1, 1, 30, 30, 'u', G);
   for (let y = 1; y < 31; y++) for (let x = 1; x < 31; x++) if ((x + 2 * y) % 5 === 0) pb.set(x, y, 't');
   // Brunnen in der Mitte
   pb.stamp(['.ssss.', 'sszzss', 'szAzys', 'szzyys', 'ssyyss', '.ssss.'], 13, 13);
@@ -186,12 +186,12 @@ function buildMarket() {
   stall(21, 3, 'N', 'D');
   stall(3, 20, 'O', 'p');
   stall(21, 20, 'c', 'f');
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildStorehouse() {
+function buildStorehouse(look) {
   const pb = new PixelBuffer(2 * TILE, TILE);
-  pb.rect(1, 1, 30, 14, 'n');
+  pb.rect(1, 1, 30, 14, 'n', G);
   speckle(pb, 'n', [['o', 9], ['m', 11]], 11);
   // Langer Speicher mit Schindeldach und Ladeluke
   house(pb, 2, 1, 27, 9, 'schindel', false);
@@ -207,12 +207,12 @@ function buildStorehouse() {
     pb.rect(27, 11 + k, 3, 1, 'm');
     pb.set(29, 11 + k, 'o');
   }
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-function buildFisher() {
+function buildFisher(look) {
   const pb = new PixelBuffer(TILE, TILE);
-  pb.rect(1, 1, 14, 14, 'o');
+  pb.rect(1, 1, 14, 14, 'o', G);
   speckle(pb, 'o', [['n', 6], ['p', 9]], 13);
   houseV(pb, 1, 1, 7, 8, 'stroh');
   // Trockengestell mit Netz und Fischen
@@ -224,45 +224,47 @@ function buildFisher() {
   // Kieloben liegender Weidling und Korb
   pb.stamp(['.mmmmm.', 'mnnnnnm', '.lllll.'], 1, 11);
   pb.stamp(['.m.', 'mym', '.m.'], 11, 11);
-  return pb.toCanvas();
+  return pb.toCanvas(0, look);
 }
 
-export function buildBuildingSprites() {
+/** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
+export function buildBuildingSprites(look = null) {
   return {
-    lagerhaus: [buildStorehouse()],
-    fischer: [buildFisher()],
-    hof: [buildFarm()],
-    holzfaeller: [buildWoodcutter()],
-    steinbruch: [buildQuarry()],
-    markt: [buildMarket()],
-    haus: buildHouses(),
-    turm: [buildTower()],
-    kapelle: [buildChapel()],
-    kirche: [buildChurch()],
-    schloss: [buildCastle()],
+    lagerhaus: [buildStorehouse(look)],
+    fischer: [buildFisher(look)],
+    hof: [buildFarm(look)],
+    holzfaeller: [buildWoodcutter(look)],
+    steinbruch: [buildQuarry(look)],
+    markt: [buildMarket(look)],
+    haus: buildHouses(look),
+    turm: [buildTower(look)],
+    kapelle: [buildChapel(look)],
+    kirche: [buildChurch(look)],
+    schloss: [buildCastle(look)],
   };
 }
 
-/** Wegstücke für alle 16 Kombinationen von Nachbarn (Bit 1=N, 2=O, 4=S, 8=W). */
-export function buildPathPieces() {
+/** Wegstücke für alle 16 Kombinationen von Nachbarn (Bit 1=N, 2=O, 4=S, 8=W); im Winter Schneematsch. */
+export function buildPathPieces(look = null) {
+  const [base, light, dark] = look?.snow ? ['u', 't', 'n'] : ['n', 'o', 'm'];
   const pieces = [];
   for (let mask = 0; mask < 16; mask++) {
     const pb = new PixelBuffer(TILE, TILE);
     const a = 6;
     const b = 9;
-    pb.rect(a, a, b - a + 1, b - a + 1, 'n');
-    if (mask & 1) pb.rect(a, 0, b - a + 1, a, 'n');
-    if (mask & 2) pb.rect(b, a, TILE - b, b - a + 1, 'n');
-    if (mask & 4) pb.rect(a, b, b - a + 1, TILE - b, 'n');
-    if (mask & 8) pb.rect(0, a, a, b - a + 1, 'n');
+    pb.rect(a, a, b - a + 1, b - a + 1, base);
+    if (mask & 1) pb.rect(a, 0, b - a + 1, a, base);
+    if (mask & 2) pb.rect(b, a, TILE - b, b - a + 1, base);
+    if (mask & 4) pb.rect(a, b, b - a + 1, TILE - b, base);
+    if (mask & 8) pb.rect(0, a, a, b - a + 1, base);
     // Fahrspuren und Kiesel
     for (let i = 0; i < TILE * TILE; i++) {
       const x = i % TILE;
       const y = Math.floor(i / TILE);
-      if (pb.get(x, y) !== 'n') continue;
+      if (pb.get(x, y) !== base) continue;
       const r = ((x * 73856093) ^ (y * 19349663) ^ (mask * 83492791)) >>> 0;
-      if (r % 7 === 0) pb.set(x, y, 'o');
-      else if (r % 11 === 0) pb.set(x, y, 'm');
+      if (r % 7 === 0) pb.set(x, y, light);
+      else if (r % 11 === 0) pb.set(x, y, dark);
     }
     pieces.push(pb.toCanvas());
   }
@@ -288,21 +290,34 @@ export function buildBridgePieces() {
   return [horizontal.toCanvas(), vertical.toCanvas()];
 }
 
-/** Äcker der drei Zelgen: Brache (gepflügt), junge Saat, reifes Korn – mit Grasrain rechts und unten. */
-export function buildFieldTiles() {
-  const kinds = [
-    ['n', 'm', null],
-    ['m', 'n', 'd'],
-    ['o', 'n', 'E'],
-  ];
-  return kinds.map(([a, b, sprout], k) => {
-    const pb = new PixelBuffer(TILE, TILE);
-    for (let y = 0; y < TILE; y++) {
-      pb.rect(0, y, TILE, 1, y % 3 === 2 ? b : a);
-      if (sprout && y % 3 === 1) for (let x = (y + k) % 2; x < TILE; x += 2) pb.set(x, y, sprout);
-    }
-    pb.rect(TILE - 1, 0, 1, TILE, 'c');
-    pb.rect(0, TILE - 1, TILE, 1, 'c');
-    return pb.toCanvas();
-  });
+// Äcker je Wachstumsstufe (src/render/seasons.js): [Grundfarbe, Furche, Tupfen, Tupfen-Abstand]
+const FIELD_LOOK = {
+  brache: ['d', 'c', 'e', 3],
+  gepfluegt: ['n', 'm', 'l', 5],
+  saat: ['n', 'm', 'd', 2],
+  gruen: ['c', 'b', 'd', 2],
+  hoch: ['d', 'c', 'e', 2],
+  gelb: ['e', 'd', 'f', 2],
+  reif: ['o', 'n', 'E', 2],
+  garben: ['p', 'o', 'n', 4],
+  stoppeln: ['o', 'n', 'p', 3],
+  schnee: ['C', 'M', 'n', 7],
+};
+
+/** Ein Acker-Tile in Stufe stage; kind (0–2) versetzt das Muster. Grasrain rechts und unten. */
+export function buildFieldTile(stage, kind) {
+  const [base, furrow, dot, every] = FIELD_LOOK[stage];
+  const pb = new PixelBuffer(TILE, TILE);
+  for (let y = 0; y < TILE; y++) {
+    pb.rect(0, y, TILE, 1, y % 3 === 2 ? furrow : base);
+    if (y % 3 === 1) for (let x = (y + kind) % every; x < TILE; x += every) pb.set(x, y, dot);
+  }
+  if (stage === 'garben') {
+    // Garben zum Trocknen aufgestellt
+    for (const [gx, gy] of [[2, 2], [9, 4], [5, 9], [11, 11]]) pb.stamp(['.o.', 'onm', '.m.'], (gx + kind * 3) % 13, gy);
+  }
+  const rain = stage === 'schnee' ? 'M' : 'c';
+  pb.rect(TILE - 1, 0, 1, TILE, rain);
+  pb.rect(0, TILE - 1, TILE, 1, rain);
+  return pb.toCanvas();
 }
