@@ -1,0 +1,77 @@
+// Minikarte: 1 Pixel pro Tile, mit Relief, eigenem Gebiet und Kamera-Ausschnitt.
+
+import { RGB, hex, shadeKey } from './palette.js';
+import { TILE } from './sprites/terrain.js';
+import { makeCanvas } from './pixels.js';
+
+export class Minimap {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.base = null;
+    this.map = null;
+  }
+
+  setMap(map, renderer) {
+    this.map = map;
+    const { width: W, height: H } = map;
+    const base = makeCanvas(W, H);
+    const bctx = base.getContext('2d');
+    const img = bctx.createImageData(W, H);
+    const owned = renderer.view.ownedRegions;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const t = map.terrainAt(x, y);
+        let key = shadeKey(t.color, Math.max(-2, Math.min(1, renderer.shade[i])));
+        if (t.id === 'gebirge' && map.elevation[i] > 2050) key = 'C';
+        const r = map.region[i];
+        if (renderer.view.mode === 'overview' && owned.has(r)) {
+          const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
+            const nx = x + dx;
+            const ny = y + dy;
+            return map.inBounds(nx, ny) && map.region[ny * W + nx] !== r;
+          });
+          if (edge) key = 'O';
+        }
+        img.data.set([...RGB[key], 255], i * 4);
+      }
+    }
+    bctx.putImageData(img, 0, 0);
+    this.base = base;
+
+    // Ganzzahlige Skalierung in Geräte-Pixeln
+    const dpr = window.devicePixelRatio || 1;
+    const k = Math.max(1, Math.round((180 * dpr) / W));
+    this.canvas.width = W * k;
+    this.canvas.height = H * k;
+    this.canvas.style.width = `${(W * k) / dpr}px`;
+    this.canvas.style.height = `${(H * k) / dpr}px`;
+    this.scale = k;
+    this.ctx.imageSmoothingEnabled = false;
+  }
+
+  draw(camera) {
+    if (!this.base) return;
+    const k = this.scale;
+    const ctx = this.ctx;
+    ctx.drawImage(this.base, 0, 0, this.base.width * k, this.base.height * k);
+    const [wx0, wy0] = camera.screenToWorld(0, 0);
+    const [wx1, wy1] = camera.screenToWorld(camera.vw, camera.vh);
+    const x = Math.round((wx0 / TILE) * k);
+    const y = Math.round((wy0 / TILE) * k);
+    const w = Math.round(((wx1 - wx0) / TILE) * k);
+    const h = Math.round(((wy1 - wy0) / TILE) * k);
+    ctx.fillStyle = hex('D');
+    ctx.fillRect(x, y, w, k);
+    ctx.fillRect(x, y + h - k, w, k);
+    ctx.fillRect(x, y, k, h);
+    ctx.fillRect(x + w - k, y, k, h);
+  }
+
+  /** CSS-Pixel innerhalb der Minikarte → Welt-Pixel. */
+  toWorld(cssX, cssY) {
+    const dpr = window.devicePixelRatio || 1;
+    return [((cssX * dpr) / this.scale) * TILE, ((cssY * dpr) / this.scale) * TILE];
+  }
+}
