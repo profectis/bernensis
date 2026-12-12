@@ -1,0 +1,46 @@
+// Speichern und Laden über localStorage. Der Spielstand trägt eine Versionsnummer;
+// ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
+
+const KEY = 'bernensis.spielstand';
+export const SAVE_VERSION = 1;
+
+// MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
+const MIGRATIONS = {};
+
+function toJSON(state) {
+  return { ...state, ownedPlaceIds: [...state.ownedPlaceIds] };
+}
+
+function fromJSON(data) {
+  return { ...data, ownedPlaceIds: new Set(data.ownedPlaceIds) };
+}
+
+export function saveGame(state) {
+  const data = { version: SAVE_VERSION, savedAt: new Date().toISOString(), state: toJSON(state) };
+  localStorage.setItem(KEY, JSON.stringify(data));
+  return data.savedAt;
+}
+
+/** Spielstand laden oder null, wenn keiner vorhanden ist. Wirft bei unlesbaren Ständen. */
+export function loadGame() {
+  const raw = localStorage.getItem(KEY);
+  if (!raw) return null;
+  let data = JSON.parse(raw);
+  if (typeof data.version !== 'number' || data.version > SAVE_VERSION) {
+    throw new Error(`Unbekannte Spielstand-Version ${data.version}`);
+  }
+  while (data.version < SAVE_VERSION) {
+    const migrate = MIGRATIONS[data.version];
+    if (!migrate) throw new Error(`Keine Umwandlung für Version ${data.version}`);
+    data = migrate(data);
+  }
+  return { state: fromJSON(data.state), savedAt: data.savedAt };
+}
+
+export function hasSave() {
+  return localStorage.getItem(KEY) !== null;
+}
+
+export function deleteSave() {
+  localStorage.removeItem(KEY);
+}
