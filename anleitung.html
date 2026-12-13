@@ -77,9 +77,9 @@
 
   <h2>Die Oberfläche</h2>
   <table>
-    <tr><td>Oben links</td><td>Vorräte (Bauholz, Brennholz, Stein, Nahrung), Einwohner / Wohnraum, Einfluss und Münzen. Mit der Maus darüberfahren zeigt Ertrag, Verbrauch und wie lange es reicht. Daneben Siedlungsstufe und Datum.</td></tr>
+    <tr><td>Oben links</td><td>Vorräte (Bauholz, Brennholz, Stein, Nahrung; Brot, Fleisch, Wolle und Tuch erscheinen, sobald du sie brauchst), Einwohner / Wohnraum, Einfluss und Münzen. Mit der Maus darüberfahren zeigt Ertrag, Verbrauch und wie lange es reicht. Daneben Siedlungsstufe und Datum.</td></tr>
     <tr><td>Oben rechts</td><td>Pause und Geschwindigkeit (1×, 3×, 8×), Regionskarte, Menü (Speichern, Laden, Neues Spiel) und Hilfe.</td></tr>
-    <tr><td>Unten</td><td>Baumenü mit allen Gebäuden.</td></tr>
+    <tr><td>Unten</td><td>Baumenü in sechs Gruppen: Ein Klick öffnet die Gruppe als kleine Reihe darüber.</td></tr>
     <tr><td>Unten links</td><td>Minikarte (Taste <kbd>M</kbd> oder Einstellungen: normal, klein, aus).</td></tr>
   </table>
 
@@ -87,7 +87,7 @@
   <table>
     <tr><td>Ziehen (linke oder mittlere Taste)</td><td>Karte verschieben (auch <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Pfeile)</td></tr>
     <tr><td>Mausrad, <kbd>+</kbd> <kbd>−</kbd></td><td>Zoomen</td></tr>
-    <tr><td><kbd>1</kbd> – <kbd>9</kbd>, <kbd>Q</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd></td><td>Gebäude wählen, dann Linksklick zum Bauen</td></tr>
+    <tr><td><kbd>1</kbd> – <kbd>6</kbd></td><td>Gebäudegruppe öffnen und ihr erstes Gebäude wählen; dieselbe Taste nochmals wählt das nächste. Dann Linksklick zum Bauen.</td></tr>
     <tr><td><kbd>0</kbd></td><td>Weg bauen: Klick auf den Anfang, dann auf das Ende</td></tr>
     <tr><td><kbd>X</kbd></td><td>Abreissen (halbe Kosten zurück), auch Wege</td></tr>
     <tr><td>Rechtsklick, <kbd>Esc</kbd></td><td>Abbrechen bzw. zurück zur Regionskarte</td></tr>
@@ -98,23 +98,40 @@
 
   <h2>Gebäude</h2>
   <p>Beim Platzieren zeigt die Vorschau grün (geht) oder rot – der Tooltip sagt dann, was fehlt.</p>
+  <p><strong>Gruppen und Freischalten:</strong> Die Gebäude stehen in sechs Gruppen (Taste in Klammern). Am Anfang
+    gibt es nur das Nötigste; weitere Gebäude kommen dazu, sobald dein Ort sie braucht – etwa Mühle, Bäckerei,
+    Schäferei und Weberei, wenn das erste Haus aufsteigt, die Jagdhütte mit dem ersten Markt, die Feuerwache nach dem
+    ersten Brand oder ab 120 Einwohnern. Eine Meldung sagt dann, warum, und ein Punkt markiert das Neue.
+    Der Tooltip über einer Gruppe nennt auch, was noch gesperrt ist und wodurch es frei wird.</p>
+  <p><strong>Unterhalt:</strong> Jedes Gebäude braucht ein wenig Bauholz und Stein, damit es nicht verfällt
+    (siehe Tooltip über Bauholz bzw. Stein). Fehlt beides im Lager, arbeiten alle Betriebe schlechter.</p>
   <p><strong>Wege:</strong> Normalerweise bekommt jedes neue Gebäude von selbst einen Weg. Wer lieber selbst plant, stellt im
     Menü unter <em>Einstellungen</em> auf „Selbst bauen" und legt Wege mit <kbd>0</kbd> an (Klick auf Anfang und Ende;
     über Flüsse entstehen Brücken, die Bauholz kosten). Betriebe ohne Weg arbeiten dann nur halb so gut.</p>
   <table>
+    <tr><th colspan="2">Wohnen (1)</th></tr>
     <tr><td>Wohnhaus</td><td>Beginnt als Hütte für 5 Leute und steigt auf, wenn die Bewohner haben, was sie brauchen (siehe unten).</td></tr>
+    <tr><th colspan="2">Nahrung (2)</th></tr>
     <tr><td>Hof</td><td>Legt Äcker an und erntet vor allem im Spätsommer, im Winter nichts. Braucht offene Wiese.</td></tr>
     <tr><td>Fischerhütte</td><td>Weniger Nahrung als ein Hof, dafür das ganze Jahr. Muss am Wasser stehen.</td></tr>
+    <tr><td>Jagdhütte</td><td>Jäger bringen Fleisch aus dem Wald, am meisten im Herbst. Braucht viel Wald in der Nähe.</td></tr>
+    <tr><td>Mühle</td><td>Wassermühle direkt am Fluss; mahlt Korn für bis zu 3 Bäckereien.</td></tr>
+    <tr><td>Bäckerei</td><td>Backt aus Nahrung (Korn) und etwas Brennholz Brot. Braucht eine Mühle im Ort.</td></tr>
+    <tr><th colspan="2">Rohstoffe und Handwerk (3)</th></tr>
     <tr><td>Holzfäller</td><td>Braucht Wald. Per Klick aufs Gebäude stellst du ein, wie viel Bau- bzw. Brennholz er schlägt.</td></tr>
     <tr><td>Steinbruch</td><td>Braucht Fels, einen Hang oder ein Flussufer in der Nähe.</td></tr>
+    <tr><td>Schäferei</td><td>Schafstall mit Pferch auf offener Wiese oder am Hang; die Schur im Frühsommer bringt Wolle.</td></tr>
+    <tr><td>Weberei</td><td>Webt aus Wolle Tuch, das die Bürgerhäuser wollen – und das am Markt gut bezahlt wird.</td></tr>
+    <tr><th colspan="2">Lager und Handel (4)</th></tr>
     <tr><td>Lagerhaus</td><td>Mehr Lagerplatz. Was nicht ins Lager passt, verdirbt.</td></tr>
     <tr><td>Markt</td><td>Verkauft Überschuss gegen Münzen und erhebt Zoll. Muss an einem Weg liegen.</td></tr>
+    <tr><th colspan="2">Gemeinwesen und Schutz (5)</th></tr>
     <tr><td>Kapelle</td><td>Mehr Zuzug und Einfluss.</td></tr>
     <tr><td>Wachthaus</td><td>Nachtwächter schützen Vorräte und Häuser in der Nähe vor Dieben.</td></tr>
-    <tr><td>Brunnen (<kbd>Q</kbd>)</td><td>Frisches Wasser für die Häuser im Umkreis von 6 Feldern.</td></tr>
-    <tr><td>Mühle (<kbd>E</kbd>)</td><td>Wassermühle direkt am Fluss; mahlt Korn für bis zu 3 Bäckereien.</td></tr>
-    <tr><td>Bäckerei (<kbd>R</kbd>)</td><td>Backt aus Nahrung (Korn) und etwas Brennholz Brot. Braucht eine Mühle im Ort.</td></tr>
-    <tr><td>Kanzlei (<kbd>T</kbd>)</td><td>Der Stadtschreiber schliesst selbst Burgrechte mit Orten bis 25 km und kauft ihre Rechte, sobald Einfluss und Geld reichen – je Kanzlei ein Schritt pro Woche. Per Klick stellst du ein, wie viel er ausgeben darf: Ruht, Vorsichtig (höchstens die halbe Kasse je Schritt) oder Eifrig. Muss an einem Weg liegen.</td></tr>
+    <tr><td>Brunnen</td><td>Frisches Wasser für die Häuser im Umkreis von 6 Feldern – und Löschwasser: Ein Brand in der Nähe wird manchmal gelöscht.</td></tr>
+    <tr><td>Feuerwache</td><td>Die Burschen mit den Ledereimern, Leitern und Feuerhaken löschen Brände im Umkreis von 9 Feldern fast immer, bevor sie sich ausbreiten. Bürgerhäuser wollen eine in der Nähe.</td></tr>
+    <tr><th colspan="2">Herrschaft (6)</th></tr>
+    <tr><td>Kanzlei</td><td>Der Stadtschreiber schliesst selbst Burgrechte mit Orten bis 25 km und kauft ihre Rechte, sobald Einfluss und Geld reichen – je Kanzlei ein Schritt pro Woche. Per Klick stellst du ein, wie viel er ausgeben darf: Ruht, Vorsichtig (höchstens die halbe Kasse je Schritt, kein neues Burgrecht, wenn die Verwaltung voll ist) oder Eifrig. Jede Kanzlei verwaltet zudem 6 übernommene Orte (siehe unten). Frei ab dem Marktflecken mit einem Verbündeten. Muss an einem Weg liegen.</td></tr>
   </table>
 
   <h3>Wohnstufen</h3>
@@ -123,8 +140,8 @@
     Fahre mit der Maus über ein Haus: Der Tooltip zeigt ✓ und ✗ für jeden Wunsch.</p>
   <table>
     <tr><td>Hütte</td><td>5 Einwohner – keine Ansprüche.</td></tr>
-    <tr><td>Haus</td><td>7 Einwohner – Brennholz im Lager, ein Markt (12 Felder) und eine Kirche oder Kapelle (16 Felder) in der Nähe.</td></tr>
-    <tr><td>Bürgerhaus</td><td>10 Einwohner – dazu ein Brunnen (6 Felder), Brot im Lager und der Schutz einer Wache.</td></tr>
+    <tr><td>Haus</td><td>7 Einwohner – Brennholz und Fleisch im Lager, ein Markt (12 Felder) und eine Kirche oder Kapelle (16 Felder) in der Nähe.</td></tr>
+    <tr><td>Bürgerhaus</td><td>10 Einwohner – dazu ein Brunnen (6 Felder), Brot und Tuch im Lager, der Schutz einer Wache und eine Feuerwache (9 Felder) in der Nähe.</td></tr>
   </table>
 
   <h2>Durchs Jahr</h2>
@@ -133,6 +150,10 @@
     <li><strong>Sommer:</strong> Die Höfe ernten – lege Vorräte an. <strong>Winter:</strong> Kein Ertrag auf den Feldern, viel Brennholz zum Heizen. Fischer fangen weiter.</li>
     <li>Leute ziehen zu, wenn es freien Wohnraum, Brennholz und übers Jahr genug Nahrung gibt. Bei Hunger oder Kälte ziehen sie weg.</li>
     <li>Ab und zu passiert etwas – Händler, Pilger, Wölfe, Hagel … Du entscheidest, wie du reagierst.</li>
+    <li><strong>Brände:</strong> Je grösser der Ort, desto eher bricht ein Feuer aus – Strohdächer, Bäckereien und
+      Schmieden brennen leichter. Ohne Löschhilfe greift es auf Nachbarhäuser über; ein abgebranntes Lagerhaus verliert
+      seine Vorräte. Eine Feuerwache in der Nähe löscht fast immer, ein Brunnen manchmal. Ziegeldächer (Bürgerhäuser)
+      brennen am wenigsten.</li>
   </ul>
 
   <h3>Aufträge und Bitten</h3>
@@ -148,7 +169,8 @@
     <li><strong>Münzen verdienen:</strong> Baue einen Markt. Er verkauft, was über die Hälfte deines Lagers hinausgeht, und erhebt Zoll.</li>
     <li><strong>Burgrecht schliessen:</strong> Klicke in der Regionskarte auf einen anderen Ort. Mit genug Einfluss und einem Geschenk wird er dein Verbündeter (blau).</li>
     <li><strong>Rechte erwerben:</strong> Twing und Bann, Zehnt, Markt- und Zollrecht, Burg … Du kannst sie kaufen oder als Pfand nehmen (günstiger, aber auf Zeit – löst der Herr das Pfand nicht aus, gehört das Recht dir).</li>
-    <li><strong>Übernehmen:</strong> Gehören dir alle Rechte, ist der Ort deiner (golden). Jeden übernommenen Ort kannst du dann auch bebauen.</li>
+    <li><strong>Übernehmen:</strong> Gehören dir alle Rechte, ist der Ort deiner (golden). Jeden übernommenen Ort kannst du dann auch bebauen. Jedes weitere Burgrecht wird etwas teurer, je mehr Orte du schon hast.</li>
+    <li><strong>Regieren:</strong> Übernommene Orte wollen regiert sein (siehe unten).</li>
     <li><strong>Gewinnen:</strong> wenn dir alle Orte im Kanton gehören. Danach kannst du weiterspielen.</li>
   </ol>
   <p><strong>Was kann ich gerade erwerben?</strong> Links unter den Aufträgen steht die Liste <em>Herrschaft</em>:
@@ -156,6 +178,19 @@
     fehlt. Ein Klick darauf zeigt den Ort auf der Regionskarte; dort tragen solche Orte ein goldenes <strong>!</strong>
     hinter dem Namen. Wird etwas neu erschwinglich, meldet das Spiel es. Wer sich nicht selbst kümmern will, baut eine
     <strong>Kanzlei</strong>: Sie übernimmt die umliegenden Orte Schritt für Schritt von selbst.</p>
+
+  <h3>Vögte, Treue und Abgaben</h3>
+  <p>Jeder übernommene Ort braucht einen <strong>Vogt</strong>. Die Vögte kosten jede Woche Münzen, je grösser der Ort
+    und je grösser dein Land, desto mehr (Tooltip über den Münzen). Ohne Kanzlei verwaltest du 4 Orte gut, jede Kanzlei
+    6 mehr. Bist du darüber, ist die Verwaltung <em>überlastet</em> und alle Orte verlieren Treue.</p>
+  <p>Jeder Ort hat eine <strong>Treue</strong> (0–100), die sich langsam ihrem Ziel nähert. Sie sinkt mit der Entfernung
+    zu deinem Hauptort, mit strengen Abgaben, einer überlasteten Verwaltung oder Not (Hunger, Kälte); sie steigt mit
+    milden Abgaben und mit eigenen Leuten im Ort. Ein Klick auf den Ort in der Regionskarte zeigt, woraus sie sich
+    zusammensetzt. Unter 50 bringen seine Rechte weniger ein; unter 20 kann sich ein Ort ohne eigene Ortskarte
+    <strong>lossagen</strong> – dann ist er verloren, oft an einen Rivalen. Ein <strong>Fest</strong> (einmal im Jahr, im
+    Fenster des Ortes) hebt die Treue sofort. Unruhige Orte stehen zuoberst in der Liste <em>Herrschaft</em>.</p>
+  <p>Die <strong>Abgaben</strong> stellst du in derselben Liste mit einem Klick um: <em>Milde</em> (weniger Erträge, mehr
+    Treue), <em>Üblich</em> oder <em>Streng</em> (mehr Erträge, viel weniger Treue).</p>
 
   <h3>Rivalen</h3>
   <p>Du bist nicht allein: Die Grafen von Kyburg (orange), die Grafen von Savoyen (rot) und die Herzöge von Habsburg (grau)
@@ -179,6 +214,8 @@
     <li>Rechtzeitig vor dem Winter auf mehr Brennholz umstellen (Klick auf den Holzfäller).</li>
     <li>Ein Lagerhaus, bevor die Vorräte voll sind – sonst verdirbt der Überschuss.</li>
     <li>Ein Wachthaus, sobald der Ort grösser wird: Diebe kommen öfter, je mehr Leute da sind.</li>
+    <li>Ein Steinbruch gehört früh dazu: Ohne Stein verfallen die Gebäude langsam.</li>
+    <li>Nicht zu schnell erobern: Lieber eine Kanzlei mehr bauen, bevor die Verwaltung überlastet ist.</li>
   </ul>
 
   <h2>Rückmeldungen</h2>

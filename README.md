@@ -28,7 +28,7 @@ Dann im Browser <http://localhost:8000> öffnen.
 | Linke/mittlere Maustaste ziehen, WASD, Pfeiltasten | Karte verschieben |
 | Mausrad, `+` / `−` | Zoomen (ganzzahlige Stufen) |
 | Klick auf einen Ort (Regionskarte) | Orts-Fenster: Burgrecht, Rechte kaufen oder als Pfand nehmen, Ortskarte öffnen; eigene Orte mit Ortskarte öffnen sich direkt |
-| `1` – `9`, `Q` `E` `R` oder Klick in der Bauleiste | Gebäude wählen (Wohnhaus, Hof, Fischerhütte, Holzfäller, Steinbruch, Lagerhaus, Markt, Kapelle, Wachthaus, Brunnen, Mühle, Bäckerei) |
+| `1` – `6` oder Klick in der Bauleiste | Gebäudegruppe öffnen (Wohnen, Nahrung, Rohstoffe, Lager und Handel, Gemeinwesen, Herrschaft); dieselbe Taste nochmals wählt das nächste Gebäude der Gruppe |
 | Klick auf ein eigenes Gebäude | Einzelheiten; beim Holzfäller Bauholz/Brennholz einstellen |
 | `0` | Weg bauen (Klick auf Anfang, dann Ende; Brücken kosten Bauholz) |
 | `X`, `Entf` | Abreissen (halbe Baukosten zurück), auch Wege |
@@ -91,6 +91,12 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.8.4: Rivalen ohne Ort und Burgrecht sind besiegt (Meldung, Ansehen, ihre übrigen Rechte fallen an
   die Herren zurück); flüssiger Wechsel zurück auf die Regionskarte (Karte und Chunks bleiben
   gespeichert, Zeitbudget mit Platzhalter, schnellere Minikarte, begrenzter Schneefall).
+- Meilenstein 9 (0.9.0), Spieltiefe – Wachstum kostet etwas: Vögte für jeden übernommenen Ort
+  (wöchentliche Kosten, Verwaltung je Kanzlei), Treue der Orte mit Abgaben (milde, üblich, streng),
+  Festen und Aufständen, Unterhalt der Gebäude aus Holz und Stein, teurere Burgrechte mit wachsendem
+  Land. Neue Ketten: Jagdhütte → Fleisch für Häuser, Schäferei → Wolle → Weberei → Tuch für
+  Bürgerhäuser. Brände und die Feuerwache mit Ledereimern. Bauleiste in sechs Gruppen (Tasten 1–6) mit
+  Untermenü; Gebäude werden freigeschaltet, sobald der Ort sie braucht.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
