@@ -4,6 +4,7 @@
 // Ereignis:
 //   id, title, text            Kopf und Text (2–3 Sätze)
 //   places                     nur in diesen Startorten (ids aus places.js); fehlt = überall
+//   tags                       nur in Orten dieser Landschaften (LANDSCAPES in places.js: see, berg, jura …)
 //   when                       Bedingungen, alle müssen gelten:
 //     months [0–11], minYear, minPopulation, maxPopulation, freeHousing (freie Wohnplätze),
 //     buildings [[typ, …], …]  (je Gruppe mindestens eines), notFlag, flag
@@ -67,6 +68,871 @@ export const INTROS = {
       'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
     ],
   },
+  // --- recherchierte Einleitungen (HLS u. a.), der Schlusssatz nach Art des Ortes ---
+  koeniz: {
+    title: 'Köniz, im Frühjahr 1300',
+    text: [
+      'Südwestlich von Bern liegt Köniz an alten Wegen, umgeben von Hügeln, Weilern und Einzelhöfen. Seit 1226 gehört das Haus der Augustiner dem Deutschen Orden, der im Dorf Gericht hält und von Zinsen und Zehnten lebt.',
+      'Die Ordensritter haben ihren Wirtschaftshof mit einer Mauer umgeben. Die Kirche Peter und Paul war lange auch Pfarrkirche für Bern, das erst 1276 eine eigene Pfarrei erhielt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  muri: {
+    title: 'Muri, im Frühjahr 1300',
+    text: [
+      'Auf sonnigen Terrassen über dem rechten Ufer der Aare liegen Muri und Gümligen. Die Freiherren von Montenach haben Güter und Kirchensatz an das Kloster Interlaken verkauft, und seit dem Krieg von 1298 gebietet hier die Stadt Bern.',
+      'Unter der Michaelskirche ruhen Mauern eines römischen Gutshofs. Muri zählt zu den Kirchspielen rund um die Stadt, deren Markt nur eine Wegstunde entfernt ist.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  bolligen: {
+    title: 'Bolligen, im Frühjahr 1300',
+    text: [
+      'An der Strasse von Bern nach Burgdorf liegt Bolligen, Mitte eines grossen Kirchspiels mit vielen Weilern und Höfen. Die Burg Gerenstein der Herren von Montenach hat Bern 1298 gebrochen; seither reicht der Arm der Stadt bis hierher.',
+      'Im Dorf treffen sich Boten Berns und der Grafen von Kyburg zu Verhandlungen. Den Kirchensatz hat Ulrich vom Stein 1274 dem Kloster Interlaken geschenkt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  bremgarten: {
+    title: 'Bremgarten, im Frühjahr 1300',
+    text: [
+      'In einer Schlaufe der Aare, unterhalb von Bern, sitzen die Herren von Bremgarten. Ihre Burg und das ummauerte Städtchen daneben hat Bern vor zwei Jahren nach dem Gefecht am Donnerbühl zerstört.',
+      'Ausserhalb der Mauern steht die alte Michaelskirche, und eine Fähre führt über den Fluss. Die Herren sind geschwächt, und bald könnten die Johanniter von Münchenbuchsee Herrschaft, Kirche und Fähre übernehmen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  worb: {
+    title: 'Worb, im Frühjahr 1300',
+    text: [
+      'Im oberen Worblental, umgeben von Ackerdörfern, wacht die Burg Worb mit Bergfried und Palas. Herrschaft und Burg haben vor einigen Jahrzehnten die Freiherren von Kien geerbt.',
+      'Neben der Mauritiuskirche leben Bauern, die mit Trimstein und Richigen die Weiden im Gschneitwald teilen. Die Kien sind Bürger von Bern, doch ihre Schulden wachsen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  belp: {
+    title: 'Belp, im Frühjahr 1300',
+    text: [
+      'Wo die Gürbe aus ihrem Tal ins Belpmoos tritt, liegt Belp links der Aare. Hier herrschen die Freiherren von Belp-Montenach, doch ihre Burg am Belpberg hat Bern 1298 nach dem Gefecht am Dornbühl zerstört.',
+      'Gürbe und Aare treten oft über die Ufer und setzen das Moos unter Wasser. Die Freiherren suchen den Frieden mit Bern und hoffen, bald im Dorf eine neue Burg bauen zu dürfen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  muensingen: {
+    title: 'Münsingen, im Frühjahr 1300',
+    text: [
+      'Am Hang über dem Talboden der Aare liegt Münsingen, eine Station am Weg von Bern ins Oberland. Die Grafen von Kyburg haben die Herrschaft ihren Dienstleuten, den Senn von Münsingen, zu Lehen gegeben; deren Burg steht mitten im Dorf.',
+      'Die Martinskirche ist Mitte einer grossen Pfarrei, und im Boden liegen Reste eines römischen Bades. Noch steht die Burg der Senn, doch Bern blickt misstrauisch auf die Leute der Kyburger.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  konolfingen: {
+    title: 'Konolfingen, im Frühjahr 1300',
+    text: [
+      'Am Hang über einem moorigen Talboden liegt das Bauerndorf Konolfingen an der Hohsträss. Hier tagt das Landgericht der Grafen von Kyburg, mit Gerichtsstätte und Galgen; das Dorfgericht gehört zur Herrschaft Münsingen.',
+      'Zur Kirche gehen die Leute nach Münsingen. Die nasse Weide im Moos am Kiesenbach teilt man mit Stalden, Niederhünigen und Ursellen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wichtrach: {
+    title: 'Wichtrach, im Frühjahr 1300',
+    text: [
+      'Rechts der Aare, an der Landstrasse von Bern nach Thun, liegt Wichtrach mit seiner Mauritiuskirche. Grund, Gericht und Kirche gehören dem fernen Kloster Einsiedeln, das Landgericht den Grafen von Kyburg.',
+      'Auch die Klöster Interlaken, Fraubrunnen und Frienisberg haben hier Güter. Bei der Kirche liegen die Mauern einer grossen römischen Villa, und der breite Talboden bietet Acker und Weide.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  gerzensee: {
+    title: 'Gerzensee, im Frühjahr 1300',
+    text: [
+      'Auf einer Terrasse über einem kleinen See liegt Gerzensee, zwischen dem Belpberg und der Aare. Die Herrschaft ist unter mehrere Herren geteilt; auf dem Hügel Festi steht die Burg der Freiherren von Kramburg.',
+      'Mittelpunkt des Dorfes ist die Marienkirche, schon 1228 genannt. Auf dem Bergrücken liegen verstreute Höfe, und das Ackerland ist knapp.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  oberdiessbach: {
+    title: 'Oberdiessbach, im Frühjahr 1300',
+    text: [
+      'Im Tal der Chise, am Fuss der Falkenfluh, liegt Diessbach. Der Hof kam 1218 aus dem Erbe der Zähringer an die Grafen von Kyburg, und über dem Tal steht die Burg Diessenberg.',
+      'Zur Herrschaft gehören Höfe in Hauben, Aeschlen, Bleiken und am Kurzenberg. Das Land ist hügelig, die Höfe liegen verstreut zwischen Wald und Weide.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  kiesen: {
+    title: 'Kiesen, im Frühjahr 1300',
+    text: [
+      'Wo Chise und Rotache in die Aare münden, liegt das kleine Dorf Kiesen mit seinen Einzelhöfen. Das Kloster Interlaken besitzt hier Güter und Vogteirechte, und bei einem Hof steht eine Burg.',
+      'Zur Kirche gehen die Leute nach Wichtrach. Die Aare bringt Fische, aber auch Hochwasser in die Au.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  riggisberg: {
+    title: 'Riggisberg, im Frühjahr 1300',
+    text: [
+      'Zwischen Längenberg und Gurnigel liegt Riggisberg über dem Gürbetal. Das Priorat Rüeggisberg besitzt hier Güter, und die Herrschaft ist mit Burgistein verbunden.',
+      'Kirchlich gehört das Dorf zur grossen Pfarrei Thurnen, hat aber eine Kapelle mit romanischem Chorturm. Die Herren von Riggisberg sind Burger von Freiburg geworden und haben hier kaum noch Besitz.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  schwarzenburg: {
+    title: 'Schwarzenburg, im Frühjahr 1300',
+    text: [
+      'Zwischen Sense und Schwarzwasser liegt das Land der Grasburg, die auf einem Sandsteinsporn über der Sense steht. Die Burg ist Reichsgut; für den König aus dem Haus Habsburg verwalten sie Ritter aus Freiburg als Reichsvögte.',
+      'Zur Kirche gehen die Leute nach Wahlern, auf den Hügel. Die Vögte halten die Burg oft als Pfand, und bald könnte sie in die Hand der Grafen von Savoyen fallen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wattenwil: {
+    title: 'Wattenwil, im Frühjahr 1300',
+    text: [
+      'Am Osthang des Gurnigels, im oberen Gürbetal, verteilen sich die Höfe von Wattenwil. Der Ort gehört zur Landgrafschaft Burgund links der Aare, über die die Grafen von Neuenburg-Nidau gebieten.',
+      'Eine Burg gibt es nicht, wohl aber eine Richtstätte mit Galgen, und die Pfarrkirche steht in Thurnen. Die wilde Gürbe und Erdrutsche plagen den Talboden.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  blumenstein: {
+    title: 'Bluomenstein, im Frühjahr 1300',
+    text: [
+      'Im obersten Gürbetal, am Rand des Stockentals, liegt Bluomenstein. Über dem Fallbach steht die Burg der Herren, denen auch die Kirche gehört.',
+      'Oberhalb des Dorfes steht die alte Niklauskirche, die bald einem Neubau weichen soll. Ringsum steigt das Land zu Wald und Weiden an.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  uetendorf: {
+    title: 'Uetendorf, im Frühjahr 1300',
+    text: [
+      'Auf Moränenhügeln westlich der Aare liegt Uetendorf, einst ein burgundischer Königshof, den Kaiser Otto III. 994 dem Kloster Selz im Elsass schenkte. Nach dem Ort nennen sich Herren, die im Rat von Bern sitzen.',
+      'Zur Kirche gehen die Leute nach Amsoldingen. Kander und Glütschbach überschwemmen die gemeinsamen Weiden, und man muss Wehre bauen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  thierachern: {
+    title: 'Thierachern, im Frühjahr 1300',
+    text: [
+      'Am linken Ufer der Aare, unweit von Thun, liegt Thierachern mit Wahlen und Egg. Das Dorfgericht gehört zur Herrschaft der Freiherren von Strättligen.',
+      'Die Martinskirche zählt zu den alten Kirchen rund um den Thunersee. Die Kander fliesst durch die Allmend zur Aare, und gegen ihr Hochwasser braucht es mühsame Wehre.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  amsoldingen: {
+    title: 'Amsoldingen, im Frühjahr 1300',
+    text: [
+      'Am kleinen Amsoldingersee, zwischen Thun und Stockhorn, bestimmt das Chorherrenstift das Leben im Dorf. Die Chorherren von Sankt Mauritius haben Pfründen, Güter und Rechte bis an den Thunersee.',
+      'Ihre grosse Kirche ist alt und zum Teil aus Steinen der Römerstadt Aventicum gebaut. Bald gibt sich das Stift neue Satzungen und eine Schule.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  steffisburg: {
+    title: 'Steffisburg, im Frühjahr 1300',
+    text: [
+      'Am Ausgang des Zulgtals, nördlich von Thun, liegt Steffisburg. Es gehört zum Äusseren Amt der Grafschaft Thun der Grafen von Kyburg, deren Dienstleute hier Güter haben.',
+      'Den Kirchensatz der Stephanskirche hält das Kloster Interlaken. Am Dorfbach drehen sich Wasserräder, und an den Hängen wachsen Reben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  hilterfingen: {
+    title: 'Hilterfingen, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer des Thunersees, unterhalb von Oberhofen, liegt Hilterfingen. Die Freiherren von Oberhofen haben den Ort dem Stift Amsoldingen geschenkt; ein Ammann aus dem Dorf verwaltet Grund und Gericht für die Chorherren.',
+      'Die Andreaskirche am See ist eine der ältesten am Ufer. Zwischen Wasser und Hang ist das Ackerland knapp, umso wichtiger sind Reben und Fischfang.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sigriswil: {
+    title: 'Sigriswil, im Frühjahr 1300',
+    text: [
+      'Hoch über dem rechten Ufer des Thunersees verteilen sich die Bäuerten von Sigriswil. Das Land gehört zum Äusseren Amt der Grafschaft Thun der Grafen von Kyburg; Gericht hält man im Freigericht an der Lauenen.',
+      'Die Galluskirche und die Alpen im Justistal gehören dem Kloster Interlaken. Die Leute roden den Bergwald, und die Kyburger sind knapp bei Kasse.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  spiez: {
+    title: 'Spiez, im Frühjahr 1300',
+    text: [
+      'Auf einem Rücken zwischen Kander und Thunersee liegt Spiez, ein Städtchen mit Mauer und Tor unter der Burg. Burg und Ort sind Reichslehen; die Freiherren von Strättligen teilen sie mit anderen Adelsfamilien.',
+      'Seit 1280 hält das Städtchen jede Woche Markt, und die alte Laurentiuskirche steht seit Jahrhunderten am See. Im Südwesten bedroht die Kander die Felder.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wimmis: {
+    title: 'Wimmis, im Frühjahr 1300',
+    text: [
+      'Vor der Simmenporte, zwischen Simmenfluh und Burgfluh und unter dem Niesen, liegt Wimmis mit Burg und Städtchen. Burg und Vogtei gehören den Freiherren von Weissenburg, die weit ins Simmental gebieten.',
+      'Wer mit Vieh, Salz, Korn oder Wein ins Simmental zieht, muss hier vorbei. Doch vor zwei Jahren haben Berner Truppen das Städtchen geplündert, und der Streit ist nicht beigelegt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  laupen: {
+    title: 'Laupen, im Frühjahr 1300',
+    text: [
+      'Auf einem Sandsteinsporn über der Sense, nahe ihrer Mündung in die Saane, wacht die Reichsburg Laupen über das Städtchen. Seit 1275 hat es ein Stadtrecht nach Berner Vorbild; die Burg verwalten Vögte für den König aus dem Haus Habsburg.',
+      'Laupen liegt an der Strasse zwischen Bern und Freiburg, mitten zwischen zwei Rivalen. Bald sucht das Städtchen ein Bündnis mit Bern.',
+      'Mache Laupen stark, bevor es andere tun.',
+    ],
+  },
+  biel: {
+    title: 'Biel, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Juras, zwischen See und der Schlucht der Schüss, liegt Biel auf seinem Felsvorsprung. Der Bischof von Basel hat das Städtchen vor gut siebzig Jahren gegründet; sein Meier wacht über die Bürger, denen er vor vier Jahren eine Handfeste gab.',
+      'Am Jurahang wachsen Reben, im See wird gefischt, die Handwerker bilden Zünfte. Seit 1279 ist Biel mit Bern im Burgrecht verbunden, ein Band, das den Bischof noch beschäftigen wird.',
+      'Führe Biel zu Grösse – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  nidau: {
+    title: 'Nidau, im Frühjahr 1300',
+    text: [
+      'Wo die Zihl den Bielersee verlässt, steht die Burg Nidau mitten im Wasser, von Flussarmen umschlossen. Hier sitzen die Grafen von Neuenburg-Nidau; die Burg tragen sie vom Bischof von Basel zu Lehen.',
+      'Um die Burg liegt erst eine kleine Vorburg, das befestigte Städtchen entsteht noch. Das Wasser schützt gut, doch ringsum ist nasses Land und fester Boden knapp.',
+      'Mache Nidau stark, bevor es andere tun.',
+    ],
+  },
+  bueren: {
+    title: 'Büren, im Frühjahr 1300',
+    text: [
+      'Unter dem Städtiberg drängt sich Büren in den Engpass zwischen Hang und Aare. Oben steht die Burg der Grafen von Strassberg, eines Zweigs des Hauses Neuenburg, die dem Ort vor vierzig Jahren das Stadtrecht gaben.',
+      'Am Ufer legen die Aareschiffe an, an der Landstrasse wird umgeladen, und am Fluss erhebt man Zoll. Einen Markt gibt es, doch zwischen Berg und Wasser bleibt wenig Land.',
+      'Mache Büren stark, bevor es andere tun.',
+    ],
+  },
+  aarberg: {
+    title: 'Aarberg, im Frühjahr 1300',
+    text: [
+      'Auf einer Insel zwischen der Aare und einem Nebenarm liegt das ummauerte Städtchen Aarberg. Die Grafen von Aarberg, ein Zweig des Hauses Neuenburg, halten hier den einzigen Übergang über die Aare zwischen Bern und Büren.',
+      'Händler und Pilger ziehen über die Brücken, und vor dem Brückenkopf steht das alte Pilgerspital Bargenbrück. Jahrmärkte beleben die Gasse zwischen den Holzhäusern, doch auf der Insel ist kaum Platz für Äcker.',
+      'Mache Aarberg stark, bevor es andere tun.',
+    ],
+  },
+  erlach: {
+    title: 'Erlach, im Frühjahr 1300',
+    text: [
+      'Auf einem Sporn des Jolimont am oberen Ende des Bielersees liegen Burg und Städtchen Erlach. Die Grafen von Neuenburg-Nidau gaben ihm Handfeste und Markt; Lehensherr ist seit 1265 Savoyen, die Burg hüten Ritter von Erlach.',
+      'An den Hängen reift Wein, Fischer und Schiffleute leben vom See. Draussen im Wasser liegt die St. Petersinsel, und unweit beten die Mönche von St. Johannsen.',
+      'Mache Erlach stark, bevor es andere tun.',
+    ],
+  },
+  ins: {
+    title: 'Ins, im Frühjahr 1300',
+    text: [
+      'Ins liegt am Südhang des Schaltenrains, hoch über dem weiten Grossen Moos. Das Dorf gehört zur Herrschaft Erlach der Grafen von Neuenburg-Nidau; auf dem Hügel stand einst die Hasenburg der Grafen von Fenis.',
+      'Unten dehnt sich das Moos, nass und unwegsam, bis an den Neuenburgersee. Die Marienkirche ist alt, und am Hügel liegen Grabhügel aus uralter Zeit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  lyss: {
+    title: 'Lyss, im Frühjahr 1300',
+    text: [
+      'Lyss liegt am Lyssbach, wo er aus den Hügeln in die Ebene der Aare tritt. Das Dorf gehört zur Herrschaft der Grafen von Aarberg, eine Wegstunde flussaufwärts.',
+      'Zwei Kirchen hat der Ort: Jene von Oberlyss gehörte einst dem fernen Kloster Saint-Maurice, jene von Niederlyss ist jünger. Aare und Bach haben die Ebene aufgeschüttet, und Hochwasser ist hier nichts Neues.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  twann: {
+    title: 'Twann, im Frühjahr 1300',
+    text: [
+      'Am Nordufer des Bielersees, zwischen steilen Rebhängen und dem Wasser, liegt Twann. Die Herren von Twann, die auf der Fluh über dem Dorf sassen, sind ausgestorben; durch Erbe ist die Herrschaft an die Freiherren von Diesse gekommen.',
+      'Man lebt vom Wein, vom Fisch und vom Vieh, und auch Klöster von weit her besitzen hier Reben. Zwischen Fels und See bleibt kaum Platz für Äcker.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  muenchenbuchsee: {
+    title: 'Münchenbuchsee, im Frühjahr 1300',
+    text: [
+      'Am Rand des Moosseetals liegt Buchsee, wo vor hundertzwanzig Jahren der Jerusalempilger Cuno seine Burg und seine Dörfer den Johannitern schenkte. Seither gebietet hier der Komtur über Dorf, Gericht und Kirche.',
+      'Hinter der Mauer der Komturei finden Pilger Herberge und Arme ihr Brot, und im neuen Chor leuchtet farbiges Glas. Die Brüder haben Güter weit herum, bis vor die Tore Berns und an den Bielersee.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  jegenstorf: {
+    title: 'Jegenstorf, im Frühjahr 1300',
+    text: [
+      'Nördlich von Bern steht die Wasserburg der Herren von Jegistorf, einst Dienstleute der Zähringer. Ihr Geschlecht neigt sich dem Ende zu, und schon fassen die Berner von Erlach hier Fuss.',
+      'Die Herren haben ihre eigene Kirche im Dorf, über schwere Fälle richtet das kyburgische Landgericht in Zollikofen. Ringsum liegt offenes Ackerland, und die Stadt Bern ist nur wenige Wegstunden entfernt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  fraubrunnen: {
+    title: 'Fraubrunnen, im Frühjahr 1300',
+    text: [
+      'Wo das kyburgische Gut Mülinen lag, haben die Grafen Hartmann von Kyburg vor über fünfzig Jahren ein Kloster für Zisterzienserinnen gestiftet, den Brunnen der seligen Maria. Der Abt von Frienisberg wacht über die Schwestern, die Kyburger über ihren Schutz.',
+      'Die Nonnen stammen aus Familien von Bern, Solothurn und Burgdorf, und das Kloster sammelt Höfe, Gerichte und Reben am Bielersee. Nach dem Brand vor zwanzig Jahren ist es neu erbaut.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  frienisberg: {
+    title: 'Frienisberg, im Frühjahr 1300',
+    text: [
+      'Im Hügelland westlich von Bern liegt die Zisterzienserabtei Frienisberg, die man auch Aurora nennt. Graf Udelhard von Saugern hat sie gestiftet, und vor über hundertsechzig Jahren kamen die ersten Mönche aus Lützel.',
+      'Das Kloster ist reich: Es hat Höfe in fünfundvierzig Dörfern, Kirchen weit herum und Reben am Bielersee. Die Mönche pflügen kaum noch selbst, sie leben von Zinsen und Zehnten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  utzenstorf: {
+    title: 'Utzenstorf, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer der Emme liegt Utzenstorf, nahe beim Dorf die Burg Landshut. Sie ist Mittelpunkt eines kyburgischen Amtes, und die Grafen von Kyburg haben Grund und Gericht im ganzen Dorf.',
+      'Auf der Burg sitzen die Herren von Uzansdorf als Dienstleute der Grafen. Die Emme ist launisch und tritt oft über die Ufer, eine Brücke gibt es nicht.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  burgdorf: {
+    title: 'Burgdorf, im Frühjahr 1300',
+    text: [
+      'Wo die Emme aus ihrem Tal ins offene Land tritt, steht die Zähringerburg auf dem Fels über Burgdorf. Seit 1218 gehören Burg und Stadt den Grafen von Kyburg, die den Bürgern ihre Handfeste bestätigen.',
+      'Die Mauern umschliessen nun auch die Unterstadt. Burgdorf hat den einzigen Markt weit und breit, und über die Emmebrücke läuft Verkehr und Zoll. Noch sitzen die Grafen fest, doch ihr Geld wird knapp.',
+      'Führe Burgdorf zu Grösse – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  kirchberg: {
+    title: 'Kirchberg, im Frühjahr 1300',
+    text: [
+      'Kirchberg liegt am rechten Ufer der Emme, auf altem Königsgut, das vor rund dreihundert Jahren an das ferne Kloster Selz im Elsass kam. Die Vogtei führen die Herren von Thorberg.',
+      'Ulrich von Thorberg hat den Ort befestigt und vor siebzehn Jahren von König Rudolf Stadtrecht, Wochenmarkt und volles Gericht erhalten. Noch ist Kirchberg aber mehr Dorf als Stadt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sumiswald: {
+    title: 'Sumiswald, im Frühjahr 1300',
+    text: [
+      'Im Hügelland des Emmentals an der Grüne liegt Sumiswald. Vor fünfundsiebzig Jahren schenkte der letzte Freiherr Lütold seine Herrschaft dem Deutschen Orden, und nun gebietet der Komtur von der Ordensburg über dem Dorf.',
+      'Dafür müssen die Ordensbrüder ein Spital für Arme und Pilger führen. Zur Herrschaft gehören Höfe, Alpen und Wälder bis an den Napf, doch Äcker sind rar im steilen Land.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  langnau: {
+    title: 'Langnau, im Frühjahr 1300',
+    text: [
+      'Beidseits der Ilfis, auf Terrassen über dem Hochwasser, liegen die Höfe von Langnau. Eine geschlossene Herrschaft gibt es nicht: Die Abtei Trub, die Kyburger und die Habsburger teilen sich Höfe und Rechte.',
+      'Von der Burg Spitzenberg aus verwalten die Habsburger ihre Höfe, die Martinskirche besetzt Trub mit eigenen Mönchen. Das Land ist hügelig und erst spät gerodet, die Äcker sind klein.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  signau: {
+    title: 'Signau, im Frühjahr 1300',
+    text: [
+      'Im oberen Emmental liegt Signau, Kern der Freiherrschaft der Herren von Signau. Von ihrer Burg aus gebieten sie über Dorf und Höfe, und die Kirche ist ihre Eigenkirche.',
+      'Lange folgten die Freiherren den Kyburgern, nun suchen sie die Nähe Habsburgs. Das Land ist hoch und hügelig, das Vieh weidet auf der Allmend, und für Äcker bleibt wenig Platz.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  trub: {
+    title: 'Trub, im Frühjahr 1300',
+    text: [
+      'Tief im Trubertal hat Thüring von Lützelflüh vor bald zweihundert Jahren ein Kloster gestiftet. Die Benediktinerabtei zum Heiligen Kreuz ist Grund- und Gerichtsherrin im Tal, Kastvögte sind die Nachfahren des Stifters.',
+      'Seit vierzehn Jahren steht Trub im Burgrecht mit Bern. Die Mönche betreuen Pfarreien weit im Emmental, doch das Tal ist eng, steil und abgelegen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  langenthal: {
+    title: 'Langenthal, im Frühjahr 1300',
+    text: [
+      'An der Langete im Oberaargau liegt Langenthal. Die Zisterzienser von St. Urban haben vor einem Vierteljahrhundert den Herren von Luternau ihre Rechte im Dorf abgekauft, mussten Gericht und festes Haus aber den Grünenbergern zu Lehen geben.',
+      'Die Mönche leiten das Wasser der Langete auf die Wiesen und halten einen Fischweiher. Die Kirche gehört ihnen schon lange, um die Rechte im Dorf wird noch gestritten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  herzogenbuchsee: {
+    title: 'Herzogenbuchsee, im Frühjahr 1300',
+    text: [
+      'Auf altem Zähringergut im Oberaargau liegt Buchsee. Seit bald zweihundert Jahren gehört der grosse Hof dem Kloster St. Peter im Schwarzwald, dessen Propst hier Zinsen einzieht und Gericht hält.',
+      'Schutzherren sind die Grafen von Kyburg, die über das Amt Buchsee wachen. Die Martinskirche ist alt, und bald nennt man den Ort Herzogenbuchsee, damit man ihn nicht mit Buchsee bei Bern verwechselt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wangen: {
+    title: 'Wangen, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer der Aare, gegenüber von Wiedlisbach, haben die Kyburger das Städtchen Wangen angelegt. Eine Burg bewacht den Flussübergang, und ein Schultheiss führt die Bürger.',
+      'Älter als die Stadt ist die Propstei der Mönche von Trub, deren Kirche grösser ist als jene im Mutterkloster. Wer vom Jura her nach Süden will, quert hier die Aare.',
+      'Mache Wangen stark, bevor es andere tun.',
+    ],
+  },
+  aarwangen: {
+    title: 'Aarwangen, im Frühjahr 1300',
+    text: [
+      'Am Ufer der Aare liegt das Dorf Aarwangen bei einem alten Flussübergang. Hier bauen die Herren von Aarwangen, Ritter im Dienst der Kyburger und Habsburger, ihre kleine Herrschaft auf.',
+      'Ritter Walter war Schultheiss von Burgdorf und begleitete König Rudolf; am Ufer steht sein steinerner Turm. Bald soll auch eine Brücke über die Aare führen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  huttwil: {
+    title: 'Huttwil, im Frühjahr 1300',
+    text: [
+      'Am Oberlauf der Langete liegt Huttwil, ein kleiner Ort mit Mauern. Er gehört den Grafen von Kyburg, und ein Schultheiss spricht für die Bürger.',
+      'Seit den Kämpfen zwischen Habsburg und Savoyen ist der Ort befestigt, die Mauern sind noch jung. Ringsum liegt Hügelland, die Äcker sind klein, und ob die Mauern halten, wird sich noch zeigen.',
+      'Mache Huttwil stark, bevor es andere tun.',
+    ],
+  },
+  wiedlisbach: {
+    title: 'Wiedlisbach, im Frühjahr 1300',
+    text: [
+      'Am Jurasüdfuss, nahe der Aare bei Wangen, liegt das Mauerstädtchen Wiedlisbach. Die Grafen von Froburg haben es als Stützpunkt ihrer Herrschaft Bipp gegründet, nun ist Bipp an die Grafen von Neuenburg-Nidau gekommen.',
+      'Durch das Bieltor und das Baseltor ziehen Händler an der Strasse entlang des Juras. In der Kapelle der heiligen Katharina beten die Bürger, die Pfarrkirche steht in Oberbipp.',
+      'Mache Wiedlisbach stark, bevor es andere tun.',
+    ],
+  },
+  aarmuehle: {
+    title: 'Aarmühle, im Frühjahr 1300',
+    text: [
+      'Auf dem Bödeli zwischen Thuner- und Brienzersee steht bei der Aarebrücke das Augustinerkloster Interlaken. Ringsum bestellen Gotteshausleute die Zelgen des Klosters, Kastvögte sind die Freiherren von Eschenbach.',
+      'Das Kloster ist die grösste geistliche Grundherrschaft im Oberland, neben den Chorherren leben hier viele Schwestern. Doch jenseits der Aare ist eben das Städtchen Unterseen entstanden und macht dem Kloster Markt und Gewerbe streitig.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  unterseen: {
+    title: 'Unterseen, im Frühjahr 1300',
+    text: [
+      'Zwischen den Seen, an der Aarebrücke der alten Strasse ins Oberland, hat Freiherr Berchtold von Eschenbach vor zwanzig Jahren ein Städtchen mit Mauer und Graben gegründet. König Rudolf hat den Bau erlaubt, und seit letztem Jahr gilt hier Berner Stadtrecht.',
+      'Schifflände und Sust machen Unterseen zum Umschlagplatz zwischen den Seen. Doch der Boden gehört dem Kloster Interlaken, das die neue Stadt nur widerwillig duldet.',
+      'Mache Unterseen stark, bevor es andere tun.',
+    ],
+  },
+  brienz: {
+    title: 'Brienz, im Frühjahr 1300',
+    text: [
+      'Am oberen Ende des Brienzersees liegt Brienz, die Kirche steht auf einem Hügel über dem Wasser. Die Freiherren von Ringgenberg halten die Reichsvogtei am See und sprechen hier Recht über Leib und Leben.',
+      'Die Leute leben vom Vieh auf Alpen wie der Planalp, dazu von Fischfang und Schifffahrt. Zwischen Fels und Wasser bleibt nur wenig Ackerland.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  meiringen: {
+    title: 'Meiringen, im Frühjahr 1300',
+    text: [
+      'Im Haslital, wo die Wege über Brünig, Grimsel, Susten und Joch zusammenkommen, ist Meiringen der Hauptort. Das Land untersteht direkt dem König, ein Amtmann sitzt im Dorf, und seit 1275 sind die Landleute mit Bern verbündet.',
+      'Säumer und Händler machen hier Halt, auf den Alpen weidet Kleinvieh. Doch die Könige brauchen Geld, und ein freies Reichsland lässt sich leicht verpfänden.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  grindelwald: {
+    title: 'Grindelwald, im Frühjahr 1300',
+    text: [
+      'Im Tal der Schwarzen Lütschine liegt Grindelwald zu Füssen gewaltiger Berge und Gletscher. Schon 1146 hat der König dem Kloster Interlaken hier Reichsgut überlassen, und Stück um Stück kauft es den Freiherren ihre Rechte ab.',
+      'Die Talleute leben von Vieh und Alpen, die steinerne Marienkirche gehört dem Kloster. Als Gotteshausleute schulden sie Interlaken Zins und Heerfolge.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  lauterbrunnen: {
+    title: 'Luterbrunnen, im Frühjahr 1300',
+    text: [
+      'Im engen Trogtal der Weissen Lütschine stürzen Bäche über hohe Felswände, die Urkunden nennen den Ort «an der klaren Quelle». Ein Teil des Tals gehört noch zur Herrschaft Unspunnen, doch das Kloster Interlaken kauft Leute, Güter und Alpen nach und nach auf.',
+      'Der Talboden ist schmal, eine eigene Kirche gibt es nicht. Bald werden Walliser über die Berge kommen und das hintere Tal besiedeln.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  frutigen: {
+    title: 'Frutigen, im Frühjahr 1300',
+    text: [
+      'Wo Kander und Engstligen zusammenfliessen, liegt Frutigen am Weg ins Wallis. Die Talleute führen ein eigenes Siegel, Herren sind die Freiherren von Wädenswil als Erben der Kien.',
+      'Über Gemmi und Lötschenpass kommen Händler und Vieh aus dem Wallis, und die Tellenburg wacht über Brücke und Pass. Die Kirche ist uralt, doch das Tal ist eng und steil.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  adelboden: {
+    title: 'Adelboden, im Frühjahr 1300',
+    text: [
+      'Zuhinterst im Engstligental, hoch über Frutigen, roden Bauern den Bergwald. Das Land gehört zur Talschaft und Pfarrei Frutigen und damit den Freiherren von Wädenswil.',
+      'Auf den Alpen Engstligen und Sillern weidet schon lange Vieh, und auch die Walliser haben ein Auge darauf. Eine Kirche gibt es nicht, der Weg nach Frutigen ist weit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  erlenbach: {
+    title: 'Erlenbach, im Frühjahr 1300',
+    text: [
+      'Im Niedersimmental, am Fuss des Stockhorns, liegt Erlenbach mit seiner alten Michaelskirche. Die Herrschaft ist an die Freiherren von Weissenburg gekommen, die von ihrer Burg talaufwärts das untere Tal beherrschen.',
+      'Wehrtürme sichern das Dorf, und die Kirche versorgt auch die Leute aus dem Diemtigtal. Zwischen Simme und steilen Hängen gibt es Weide und Wald, aber wenig flaches Land.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  zweisimmen: {
+    title: 'Zweisimmen, im Frühjahr 1300',
+    text: [
+      'Wo Grosse und Kleine Simme zusammenfliessen, gabeln sich die Saumwege ins Wallis und an den Genfersee. Über dem Dorf wacht die Burg Mannenberg, sie gehört den Walliser Freiherren von Raron.',
+      'Die Marienkirche ist Mittelpunkt eines weiten Kirchspiels bis an die Lenk, und Säumer ziehen mit ihren Lasten durch. Doch bald geht die Herrschaft an die Freiherren von Strättligen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  saanen: {
+    title: 'Saanen, im Frühjahr 1300',
+    text: [
+      'Im oberen Saanetal ist Saanen der Hauptort einer weiten Landschaft, die welschen Nachbarn nennen es Gissinay. Herren sind die Grafen von Greyerz, die das Land als Vasallen Savoyens halten.',
+      'Die Mauritiuskirche ist Mutterkirche des ganzen Tals, mehrere Priester versehen sie. Saumwege führen ins Wallis und in die Waadt, die Leute leben von Vieh, Alpen und Wald, doch Ackerland ist knapp.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  lenk: {
+    title: 'Lenk, im Frühjahr 1300',
+    text: [
+      'Zuhinterst im Obersimmental, unter Wildstrubel und Gletschern, liegen verstreute Höfe an der jungen Simme. Das Land gehört zur Herrschaft Mannenberg und zum Eigengut der Walliser Freiherren von Raron.',
+      'Eine eigene Kirche gibt es nicht, zur Messe geht man weit hinab nach Zweisimmen. Die Winter sind lang, und Ackerland ist rar.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  laneuveville: {
+    title: 'La Neuveville, im Frühjahr 1300',
+    text: [
+      'Über dem Ufer des Bielersees hat der Fürstbischof von Basel vor wenigen Jahren die Burg Schlossberg erbauen lassen. Sie sichert die Südgrenze seines Landes gegen die Grafen von Neuenburg.',
+      'Unten am See, im umstrittenen Nugerol, steht noch keine Stadt. Doch der Bischof will den Neuenburgern einen Riegel vorschieben, und bald soll hier eine neue Stadt entstehen.',
+      'Mache La Neuveville stark, bevor es andere tun.',
+    ],
+  },
+  moutier: {
+    title: 'Moutier, im Frühjahr 1300',
+    text: [
+      'Im Birstal zwischen zwei Felsklusen liegt Moutier um das alte Kloster, das um 640 gegründet wurde. Heute leben hier Chorherren, ihr Propst gebietet über die Propstei, Landesherr ist der Fürstbischof von Basel.',
+      'Die Stiftskirche und ein Spital prägen den Flecken. Vor einer Generation hat ein grosser Brand ihn heimgesucht, und in den engen Klusen ist wenig Platz für Äcker.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  saintimier: {
+    title: 'Saint-Imier, im Frühjahr 1300',
+    text: [
+      'Hoch im Tal der Schüss steht die romanische Stiftskirche von Saint-Imier, wo einst der heilige Himerius als Einsiedler gelebt haben soll. Seit 1264 ist das Erguel bischöflich, der Meier von Biel übt die Vogtei für den Fürstbischof von Basel aus.',
+      'Die Chorherren besitzen Güter im ganzen Tal, und der Meier von Saint-Imier ist der erste unter den Meiern des Erguel. Das Tal ist rau und waldig, die Winter sind lang.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  tavannes: {
+    title: 'Tavannes, im Frühjahr 1300',
+    text: [
+      'Nahe der Birsquelle, unter dem Felsentor von Pierre Pertuis, liegt Tavannes an der alten Römerstrasse über den Jura. Das Dorf ist eine Meierei der Propstei Moutier-Grandval, Landesherr ist der Fürstbischof von Basel.',
+      'Die Pfarrei gehört der Abtei Bellelay, und die Herren von Tavannes zählen zu den mächtigen Familien des Bistums. Am Pass beginnt das Bistum Lausanne.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  courtelary: {
+    title: 'Courtelary, im Frühjahr 1300',
+    text: [
+      'Im Tal der Schüss, unter den Höhen des Chasseral, liegt Courtelary mit seiner kleinen Kirche des heiligen Himerius. Das Dorf gehört zum Erguel, die Vogtei führt der Meier von Biel für den Fürstbischof von Basel.',
+      'Die Kirche trägt Wandbilder aus alter Zeit, und die Stifte von Moutier-Grandval und Saint-Imier haben hier Güter. Die Höfe liegen verstreut bis hinauf auf die Juraweiden.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  bellelay: {
+    title: 'Bellelay, im Frühjahr 1300',
+    text: [
+      'Auf einer stillen Jurahöhe, abseits der Täler, steht die Prämonstratenserabtei Bellelay. Ein Propst von Moutier soll sie vor rund 160 Jahren nach einem Jagdunfall gestiftet haben, wohl stand aber der Bischof von Basel dahinter.',
+      'Die Chorherren halten Niedergerichte in den Dörfern ringsum und Pfarreien wie Tavannes. Bald gründen sie bei Basel ein Frauenkloster, die Himmelspforte.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  porrentruy: {
+    title: 'Porrentruy, im Frühjahr 1300',
+    text: [
+      'In der Ajoie, im Tal der Allaine, liegt Porrentruy unter seinem Schloss. Lange war es Sitz der Grafen von Pfirt, vor siebzehn Jahren hat ein königliches Heer die Stadt belagert und dem Fürstbischof von Basel übergeben.',
+      'König Rudolf gab ihr damals Freiheiten nach dem Recht von Colmar und einen Markt am Donnerstag. Die Pfarrkirche Saint-Germain steht vor den Mauern, und der Graf von Mömpelgard ist ein unruhiger Nachbar.',
+      'Führe Porrentruy zu Grösse – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  delemont: {
+    title: 'Delémont, im Frühjahr 1300',
+    text: [
+      'Auf einer Terrasse über dem Zusammenfluss von Sorne und Birs liegt Delémont, deutsch Delsberg. Einst gehörte das Tal den Grafen von Pfirt, 1271 hat es der Fürstbischof von Basel gekauft.',
+      'Vor elf Jahren gab Bischof Peter Reich dem Ort einen Freiheitsbrief, Mauern und Tore umschliessen das fast viereckige Städtchen. Über der Klus von Vorbourg wachen zwei Burgen.',
+      'Mache Delémont stark, bevor es andere tun.',
+    ],
+  },
+  saintursanne: {
+    title: 'Saint-Ursanne, im Frühjahr 1300',
+    text: [
+      'Tief im Tal des Doubs, zwischen steilen Waldhängen, liegt Saint-Ursanne um seine Stiftskirche. Hier soll um 610 der Einsiedler Ursicinus gestorben sein, heute gebietet das Chorherrenstift über die ganze Propstei.',
+      'Ein Jahrmarkt lockt Händler in das abgelegene Tal. Doch Adelige der Umgebung streiten mit dem Bischof um die Herrschaft über Stift und Land.',
+      'Mache Saint-Ursanne stark, bevor es andere tun.',
+    ],
+  },
+  saignelegier: {
+    title: 'Saignelégier, im Frühjahr 1300',
+    text: [
+      'Auf der rauen Hochfläche über dem Doubs, zwischen Tannen, Weiden und Mooren, liegen erst wenige Höfe. 1294 wird Saignelégier zum ersten Mal genannt, das Land gehört zum Fürstbistum Basel.',
+      'Die Pfarrkirche steht weit weg in Montfaucon, und der Wald muss erst gerodet werden. Bald soll ein Ritter auf dem nahen Grat die Burg Spiegelberg erbauen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  weinfelden: {
+    title: 'Weinfelden, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Ottenbergs, über der breiten Thurebene, steht die Burg Weinfelden. Einst sassen hier Dienstleute der Kyburger, nun gehören Burg, Güter und Rechte den Freiherren von Bussnang.',
+      'Die Johanneskirche hat einen eigenen Leutpriester, ist aber noch eine Tochter der Kirche von Bussnang. Am Ottenberg reihen sich mehrere Burgsitze, und auch Reichenau und St. Gallen haben hier Höfe.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  bischofszell: {
+    title: 'Bischofszell, im Frühjahr 1300',
+    text: [
+      'Wo Sitter und Thur zusammenfliessen, liegt auf einer Terrasse das Städtchen des Bischofs von Konstanz. Sein Obervogt wohnt auf der Burg, gleich neben dem Chorherrenstift St. Pelagius.',
+      'Vor einer Generation haben die Herren von Montfort die Stadt erobert und niedergebrannt, nun schützt sie eine Ringmauer. Der Markt gewinnt an Gewicht, und über die Thur entsteht eine hölzerne Brücke.',
+      'Führe Bischofszell zu Grösse – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  diessenhofen: {
+    title: 'Diessenhofen, im Frühjahr 1300',
+    text: [
+      'Am Südufer des Hochrheins, zwischen Schaffhausen und Stein am Rhein, liegt das Städtchen, das einst ein Kyburger gründete. Seit 1264 gehört es den Habsburgern; ihre Truchsessen sitzen als Vögte auf der Burg Unterhof.',
+      'Eine hölzerne Brücke führt über den Rhein, Mauern und ein Brückenkopf sichern den Übergang. Ackerbürger bestellen ihre Felder, der Strom nährt die Fischer, und jede Woche ist Markt.',
+      'Führe Diessenhofen zu Grösse – bis das ganze Land auf die Stadt hört.',
+    ],
+  },
+  steckborn: {
+    title: 'Steckborn, im Frühjahr 1300',
+    text: [
+      'Auf einem Bachdelta am Untersee drängen sich die Häuser um die Jakobskirche. Grund und Kirche gehören der Abtei Reichenau, die Steckborn zum Mittelpunkt ihrer Güter im Thurgau gemacht hat; ein Ammann des Abts hält Gericht.',
+      'Der Turmhof des Abts wacht über das Ufer, und schon spricht man von einer Stadt. Bald sollen Mauern und Türme den Markt schützen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  kreuzlingen: {
+    title: 'Kreuzlingen, im Frühjahr 1300',
+    text: [
+      'Vor den Toren von Konstanz steht das Augustiner-Chorherrenstift Kreuzlingen. Bischof Ulrich gründete es 1125 neu und knüpfte dabei an das alte Hospiz Crucelin an, das einst in der Stadt lag.',
+      'Die Chorherren betreuen die Bauern von Egelshofen und Kurzrickenbach als ihre Pfarrei. Doch die Stadt ist nah, und das Dorf liegt in der bischöflichen Vogtei Eggen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  romanshorn: {
+    title: 'Romanshorn, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Bodensees liegt Romanshorn, wo wohl noch bis ins 7. Jahrhundert Romanen lebten. Seit Waldrata ihren Besitz dem Kloster St. Gallen schenkte, ist der Abt hier Herr.',
+      'Ein Leutpriester betreut die Kirche, die schon in jener Schenkung von 779 genannt wird. Die Vogtei aber liegt in weltlichen Händen, und zwischen Abt und Vogt muss das Dorf sich behaupten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  amriswil: {
+    title: 'Amriswil, im Frühjahr 1300',
+    text: [
+      'Im Tal der Aach liegt das Bauerndorf Amriswil, das schon vor fünfhundert Jahren als Amalgeriswilare genannt wird. Zusammen mit Brüschwil ist es ein Lehen des Bischofs von Konstanz.',
+      'Eine eigene Kirche hat das Dorf noch nicht; zur Messe gehen die Leute nach Sommeri. Ringsum liegen Weiler und Höfe, die Felder sind weit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sulgen: {
+    title: 'Sulgen, im Frühjahr 1300',
+    text: [
+      'Auf einer Moräne am Übergang vom Thur- ins Aachtal liegt Sulgen, Mittelpunkt einer grossen Pfarrei, die bis Bürglen, Erlen und Berg reicht. Die Gerichtsrechte teilen sich die Herren von Bürglen und das Stift Kreuzlingen.',
+      'Den Kirchensatz und manche Güter hält das Chorherrenstift Bischofszell. So reden viele Herren mit, und keiner von ihnen wohnt im Dorf.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  buerglen: {
+    title: 'Burgelon, im Frühjahr 1300',
+    text: [
+      'An der Thur, unweit von Weinfelden, steht die Burg der Freiherren von Bürglen, eines Geschlechts, das schon seit über hundert Jahren genannt wird. Unter ihr legen die Herren eine befestigte Siedlung an.',
+      'Eine eigene Pfarrei hat der Ort nicht, die Leute gehören zur Kirche von Sulgen. Ob aus dem befestigten Platz wirklich ein Städtchen wird, ist noch offen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  pfyn: {
+    title: 'Pfyn, im Frühjahr 1300',
+    text: [
+      'Auf dem Städtlihügel an der Thur standen einst die Mauern des römischen Kastells Ad Fines, an der Grenze zweier Provinzen. Heute ist das Domstift Konstanz hier Grundherr, die Vogtei halten die Herren von Klingenberg.',
+      'Mitten im alten Kastell steht die Bartholomäuskirche, Mutterkirche einer weiten Pfarrei. Die alte Römerstrasse Richtung Arbon führt noch durch den Ort.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  ittingen: {
+    title: 'Ittingen, im Frühjahr 1300',
+    text: [
+      'Über dem Thurtal bei Warth liegt das Chorherrenstift Ittingen. Drei Herren von Ittingen haben es vor bald hundertfünfzig Jahren in ihrer eigenen Burg gegründet und sind selbst eingetreten.',
+      'Der Konvent ist klein, kaum zehn Männer, und nicht reich. Um die Vogtei streiten die Habsburger als Erben der Kyburger, dazu ringen der Bischof von Konstanz und der Abt von St. Gallen um Einfluss.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  matzingen: {
+    title: 'Matzingen, im Frühjahr 1300',
+    text: [
+      'Wo Lauche und Lützelmurg in die Murg fliessen, liegt Matzingen, eine Wegstunde vor Frauenfeld. Die niederen Gerichte gehören den Freiherren von Matzingen, deren Geschlecht aber an Macht verliert.',
+      'Eine eigene Pfarrei hat das Dorf nicht, seine Kirche gehört zu Wängi. Die Bauern pflügen ihre Äcker, auf den Hängen wachsen Obst und Reben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  stettfurt: {
+    title: 'Stettfurt, im Frühjahr 1300',
+    text: [
+      'Am Südfuss des Immenbergs liegt Stettfurt, und über dem Dorf steht die Burg Sonnenberg. Ihre Herren, Lehensleute der Abtei Reichenau, halten hier das Gericht.',
+      'Das Dorf selbst haben die Grafen von Toggenburg vor gut siebzig Jahren den Johannitern von Tobel geschenkt. Die Bauern bestellen ihre drei Zelgen, an den Hängen gedeihen Reben, und zur Kirche geht man nach Wängi.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  thundorf: {
+    title: 'Thundorf, im Frühjahr 1300',
+    text: [
+      'Östlich von Frauenfeld liegt Thundorf am Hang des Wellenbergs, mit den Weilern Aufhofen und Rüti. Die Abtei Reichenau ist hier seit Jahrhunderten begütert, Vogtei und Kehlhof aber gehören zum kyburgischen Erbe der Habsburger.',
+      'Die Kirche steht etwas abseits in Kirchberg; wohl haben sie einst die Grafen im Thurgau gegründet. Seit einer Generation hat sie einen eigenen Leutpriester.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  aadorf: {
+    title: 'Aadorf, im Frühjahr 1300',
+    text: [
+      'An der Lützelmurg zwischen Winterthur und Wil liegt Aadorf, dessen Kirche St. Alexander einst die Grafen im Linzgau stifteten. Grundherr ist seit Jahrhunderten das Kloster St. Gallen.',
+      'Gleich nebenan erwirbt das junge Frauenkloster Tänikon Hof um Hof, sogar die verfallende Burg Hagenbuch gehört ihm schon. Zwischen dem fernen Abt und den nahen Nonnen muss das Dorf seinen Weg finden.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  waengi: {
+    title: 'Wängi, im Frühjahr 1300',
+    text: [
+      'Im Murgtal südöstlich von Frauenfeld liegt Wängi, wo man schon vor Jahrhunderten Gericht hielt. Das Dorf gehört den Grafen von Toggenburg, und Dienstleute aus Wängi führen für sie die Vogtei.',
+      'Die alte Georgskirche ist Mutterkirche auch für Matzingen und Stettfurt. Ringsum haben die Toggenburger viel Land an die Johanniter von Tobel gegeben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sirnach: {
+    title: 'Sirnach, im Frühjahr 1300',
+    text: [
+      'Im Murgtal, am Eingang ins hügelige Hinterland, liegt Sirnach, schon vor gut fünfhundert Jahren als Sirinach genannt. Das Dorf gehört zum Amt des Bischofs von Konstanz, dessen Burg Tannegg über die Gegend wacht.',
+      'Das Kloster Fischingen hat vor einem halben Jahrhundert den Kehlhof erworben und gewinnt an Einfluss. Die Kirche hat schon lange einen eigenen Leutpriester.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  fischingen: {
+    title: 'Fischingen, im Frühjahr 1300',
+    text: [
+      'Hoch oben an der Murg, am Nordfuss des Hörnli, liegt die Benediktinerabtei Fischingen. Bischof Ulrich von Konstanz hat sie vor über hundertsechzig Jahren als sein eigenes Kloster gegründet.',
+      'Einst lebten hier auch Nonnen, doch ihr Konvent ist erloschen. Um das Kloster wächst ein kleines Dorf in einem engen, waldreichen Tal.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  lommis: {
+    title: 'Lommis, im Frühjahr 1300',
+    text: [
+      'Im Hinterthurgau liegt Lommis, das schon zur Karolingerzeit als Loubmeissa genannt wird. Die Herrschaft halten Dienstleute, die sich nach dem Ort nennen, als Lehen der Abtei Reichenau und der Grafen von Toggenburg.',
+      'Ganz nah steht die Burg Spiegelberg, und die Toggenburger sind mächtige Nachbarn. Seit bald hundert Jahren hat die Kirche einen eigenen Leutpriester.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  bettwiesen: {
+    title: 'Bettwiesen, im Frühjahr 1300',
+    text: [
+      'Nördlich von Wil liegt Bettwiesen, ein kleines Dorf im Amt Tannegg. Hier gebietet der Bischof von Konstanz, dessen Burg Tannegg seit gut sechzig Jahren über die Gegend wacht.',
+      'Kirchlich gehört das Dorf zu Wil, und dorthin führen viele Wege. Die Bauern bestellen Äcker und pflegen Reben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  affeltrangen: {
+    title: 'Affeltrangen, im Frühjahr 1300',
+    text: [
+      'Nahe der Kommende Tobel liegt Affeltrangen, schon vor über fünfhundert Jahren als Affaltrawangas genannt. Seit etwa zwanzig Jahren halten die Johanniter von Tobel hier das ganze Gericht.',
+      'Stück um Stück kam das Dorf von den Grafen von Toggenburg und ihren Dienstleuten an den Orden. Auch den Kirchensatz haben die Toggenburger den Rittern geschenkt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wigoltingen: {
+    title: 'Wigoltingen, im Frühjahr 1300',
+    text: [
+      'Auf einer Anhöhe des Seerückens zwischen Müllheim und Weinfelden liegt Wigoltingen. Hof und Kirche gehören dem Domkapitel von Konstanz, das die Freiherren von Klingen damit belehnt hat.',
+      'So reden im Dorf die Herren der nahen Burg Altenklingen und der Dompropst mit. Unten fliesst die Thur, an den Hängen wachsen Korn und Reben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  muellheim: {
+    title: 'Müllheim, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Seerückens, wo die Thurebene beginnt, liegt Müllheim. Grund und Gericht gehören der Abtei Reichenau, die Schirmvogtei üben die Habsburger als Erben der Kyburger aus.',
+      'Erst seit einem halben Jahrhundert taucht das Dorf als Mulhain in den Urkunden auf. Zwischen dem fernen Abt auf der Insel und dem mächtigen Vogt muss es sich behaupten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  herdern: {
+    title: 'Herdern, im Frühjahr 1300',
+    text: [
+      'Am Südhang des Seerückens, nördlich von Frauenfeld, liegt Herdern. Auf der Burg, die man auch Barbenstein nennt, sitzt die Familie Bettler.',
+      'Die Pfarrei ist eng mit der Herrschaft verbunden. Doch bald wird der Kirchensatz an das nahe Frauenkloster Kalchrain gehen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  uesslingen: {
+    title: 'Uesslingen, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer der Thur, an der Strasse von Frauenfeld nach Schaffhausen, liegt Uesslingen. Seine Kirche gehört seit 1152 den Chorherren von Ittingen, denen Herzog Welf sie geschenkt hat.',
+      'Das Stift ist klein und nicht reich, und um seine Vogtei streiten mächtige Herren. Was dort entschieden wird, spürt auch das Dorf.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  basadingen: {
+    title: 'Basadingen, im Frühjahr 1300',
+    text: [
+      'Im Ackerland südlich von Diessenhofen liegt Basadingen, schon im 8. Jahrhundert als Pasnandingas genannt. Die Dominikanerinnen von St. Katharinental haben den Kehlhof der Reichenau gekauft und halten das niedere Gericht.',
+      'Auch die Martinskirche gehört dem Frauenkloster, das Jahr um Jahr weitere Güter erwirbt. Die hohen Gerichte liegen bei den habsburgischen Vögten in Diessenhofen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  eschenz: {
+    title: 'Eschenz, im Frühjahr 1300',
+    text: [
+      'Wo der Rhein den Untersee verlässt, gegenüber von Stein, liegt Eschenz. Dorf und Insel Werd gehören seit 958 dem Kloster Einsiedeln, und vor wenigen Jahren wurde das Dorfrecht aufgeschrieben.',
+      'Hier lag einst die römische Siedlung Tasgetium an einer Brücke über das Wasser. Auf der Insel Werd stehen heute ein Haus und eine Kapelle des Klosters.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  mammern: {
+    title: 'Mammern, im Frühjahr 1300',
+    text: [
+      'Am Südufer des Untersees, eine Wegstunde östlich von Stein, liegt Mammern. Seit langem gebietet hier die Abtei St. Gallen; über dem Ufer haben die Herren von Klingen vor rund dreissig Jahren die Neuburg gebaut.',
+      'Die Kirche hat der Abt selbst gegründet und das Recht, den Pfarrer zu wählen, dem Gerichtsherrn gegeben. Funde zeigen, dass am Ufer schon in uralter Zeit Menschen wohnten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  ermatingen: {
+    title: 'Ermatingen, im Frühjahr 1300',
+    text: [
+      'Am Untersee, gerade gegenüber der Insel Reichenau, liegt Ermatingen, das schon vor bald sechshundert Jahren als Erfmotingas genannt wird. Seit jeher gehört es zum Besitz der Abtei Reichenau.',
+      'Alte Gräber erzählen von den ersten Alemannen am Ufer. Das Dorf liegt offen am See, ohne Mauer und ohne Burg.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  taegerwilen: {
+    title: 'Tägerwilen, im Frühjahr 1300',
+    text: [
+      'Zwischen Konstanz und dem Seerücken liegt Tägerwilen, einst Teil der bischöflichen Höri. Über dem Dorf steht die Burg Kastell, und ihre Herren, die Schenken von Kastell, gebieten als Lehensleute des Bischofs über den grössten Teil des Ortes.',
+      'Die Pfarrei ist alt, ihre Anfänge reichen wohl bis um 900 zurück. Die Stadt Konstanz mit Markt und Bischofshof liegt nur einen kurzen Fussweg entfernt.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  berg: {
+    title: 'Berg, im Frühjahr 1300',
+    text: [
+      'Berg liegt mit dem Nachbardorf Andhausen auf einer Anhöhe im mittleren Thurgau. Seit alter Zeit gehört die Gegend dem Bischof von Konstanz und seinem Domstift.',
+      'Vielleicht stand schon früh eine Befestigung über dem Dorf, sicher weiss es niemand. Zur Kirche gehen die Leute nach Sulgen, in die grosse Pfarrei.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  altnau: {
+    title: 'Altnau, im Frühjahr 1300',
+    text: [
+      'Am Bodensee zwischen Konstanz und Romanshorn liegt Altnau rund um seine alte Kirche. Hof und Kirche gehören dem Domkapitel Konstanz, die Vogtei halten die Freiherren von Altenklingen.',
+      'Schon im 8. Jahrhundert hatte das Kloster St. Gallen hier Güter. Auf den sanften Hängen zum See wachsen Korn und Reben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  guettingen: {
+    title: 'Güttingen, im Frühjahr 1300',
+    text: [
+      'Am Bodenseeufer zwischen Altnau und Romanshorn liegt Güttingen. Grundherren und Vögte sind die Freiherren von Güttingen, ein angesehenes Geschlecht, das schon zwei Äbte von St. Gallen gestellt hat.',
+      'Auch der Bischof von Konstanz hat hier alte Güter und Rechte. Doch das Geschlecht wird kleiner, und bald könnte seine Herrschaft in andere Hände gehen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  uttwil: {
+    title: 'Uttwil, im Frühjahr 1300',
+    text: [
+      'Am Bodensee nahe Romanshorn liegt Uttwil, das zur Pfarrei Romanshorn gehört. Grundherren sind der Bischof und das Heiliggeistspital von Konstanz, doch seit 1280 setzt das Kloster Münsterlingen hier Vögte ein.',
+      'Die Nonnen haben vor einer Generation Land von St. Gallen gekauft, und bald gehört ihnen auch die Adelheidkapelle. Viele Herren teilen sich das kleine Dorf.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  erlen: {
+    title: 'Erlen, im Frühjahr 1300',
+    text: [
+      'Zwischen Thur und Aach, am Weg von Weinfelden nach Amriswil, liegt Erlen. Kein Dorfherr sitzt hier; das Dorf gehört zu den hohen Gerichten, die direkt dem Landgrafen im Thurgau unterstehen.',
+      'In der Kirche ist Erlen ein Teil der grossen Pfarrei Sulgen. Der Weiler Ehstegen nebenan ist alt und hängt am Abt von St. Gallen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  egnach: {
+    title: 'Egnach, im Frühjahr 1300',
+    text: [
+      'Zwischen Arbon und Romanshorn liegen am Bodensee die verstreuten Höfe und Weiler des Egnach. Das Land gehört seit alters dem Bischof von Konstanz und wird von seinem Vogt in Arbon verwaltet.',
+      'Bald lässt der Bischof seine Kelnhöfe aufschreiben, in Egnach, Erdhausen und Wiedehorn. Ein Dorf mit Kirche und Platz gibt es kaum, jeder Hof wirtschaftet für sich.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -77,6 +943,115 @@ export const START_INFO = {
   frauenfeld: 'Habsburgische Stadt mit viel Ackerland an Thur und Murg, grosser Anfangsbestand.',
   arbon: 'Fischerei und Handel am Bodensee, die Burg schützt. Kaum Wald.',
   tobel: 'Kleines Dorf der Johanniter im Hügelland: karge Böden, kalte Winter, wenig Stein.',
+  // --- recherchierte Kurzbeschreibungen ---
+  koeniz: 'Ackerland im Hügelland, nah an Bern und seinem Markt. Wenig Fischerei.',
+  muri: 'Fruchtbare Terrassen und der Berner Markt vor der Tür. Wenig Wald.',
+  bolligen: 'Wald im Grauholz und am Bantiger, Ackerland an der Worble, Bern ist nah.',
+  bremgarten: 'Fischerei und Fähre an der Aare, wenig Platz auf der Halbinsel. Die Burg liegt in Trümmern.',
+  worb: 'Ackerland im Worblental, Wald ringsum, die Burg schützt.',
+  belp: 'Ackerland am Ausgang des Gürbetals, aber Hochwasser im Moos. Die Burg ist zerstört.',
+  muensingen: 'Gutes Ackerland im Aaretal und Handel auf dem Weg ins Oberland.',
+  konolfingen: 'Ackerland an der Hohsträss, nasse Weiden im Moos. Gerichtsort, aber kein Markt.',
+  wichtrach: 'Fruchtbarer Talboden an der Aare und Handel an der Landstrasse Bern–Thun.',
+  gerzensee: 'Fischerei im kleinen See, Wald am Belpberg, aber wenig Ackerland.',
+  oberdiessbach: 'Wald und Hügel, die Burg Diessenberg schützt. Ackerland nur in kleinen Stücken.',
+  kiesen: 'Klein und ruhig an der Aare: Fischerei und Weide, wenig Ackerland.',
+  riggisberg: 'Hügelland zwischen Längenberg und Gurnigel: Wald und Weide, mässig Ackerland.',
+  schwarzenburg: 'Hügel, Wald und tiefe Flussgräben, die Grasburg schützt. Wenig Ackerland.',
+  wattenwil: 'Wald und Weide am Gurnigel, aber die Gürbe überschwemmt den Talboden.',
+  blumenstein: 'Wald und Weide am Fuss der Berge, wenig Ackerland und harte Winter.',
+  uetendorf: 'Ackerland auf den Moränen, Weiden an der Kander, aber Hochwasser droht.',
+  thierachern: 'Ackerland und Allmend an der Aare, doch die Kander bringt Hochwasser.',
+  amsoldingen: 'Fischerei im See, Ackerland und Zehnten des Stifts. Wenig Handel.',
+  steffisburg: 'Wasserkraft an der Zulg, Reben und Ackerland, nah an Thun und seinem Markt.',
+  hilterfingen: 'Fischerei und Reben am See, aber wenig Ackerland am steilen Ufer.',
+  sigriswil: 'Holz und Alpweiden am Berg, Fischerei am See, aber wenig Ackerland.',
+  spiez: 'Markt und Fischerei am See, die Burg schützt. Wenig Ackerland.',
+  wimmis: 'Handel am Eingang zum Simmental, die Burg schützt. Wenig Ackerland, viel Stein.',
+  laupen: 'Handel an der Strasse Bern–Freiburg, Fischerei an Sense und Saane, die Burg schützt.',
+  biel: 'Reben, Fischerei und Handel am See, die Burg schützt. Wenig Ackerland am steilen Jurahang.',
+  nidau: 'Fluss und See schützen die Wasserburg, Fischerei. Aber nasser Boden und wenig Ackerland.',
+  bueren: 'Handel und Zoll an der Aare, die Burg schützt. Wenig Platz für Ackerland.',
+  aarberg: 'Handel an der einzigen Aarebrücke, Mauern und Wasser schützen. Wenig Platz für Ackerland.',
+  erlach: 'Wein, Fischerei und Schifffahrt am See, die Burg schützt. Wenig Ackerland am Hang.',
+  ins: 'Ackerland am Hang, unten das sumpfige Grosse Moos. Wenig Handel, keine Burg.',
+  lyss: 'Viel Ackerland in der Ebene, aber Hochwasser droht. Keine Burg, wenig Handel.',
+  twann: 'Wein und Fischerei am See, aber kaum Ackerland zwischen Fels und Wasser.',
+  muenchenbuchsee: 'Gutes Ackerland am Moosseetal, die Komturei bringt Pilger. Kein Markt, keine Burg.',
+  jegenstorf: 'Viel Ackerland nahe Bern, die Wasserburg schützt. Kaum Handel.',
+  fraubrunnen: 'Reiches Ackerland und Klosterhöfe, Gaben aus den Städten. Keine Burg schützt.',
+  frienisberg: 'Viel Ackerland und Zehnten aus 45 Dörfern, Reben am See. Keine Burg, kein Markt.',
+  utzenstorf: 'Ackerland in der Emmeebene, die Burg Landshut schützt. Hochwasser der Emme.',
+  burgdorf: 'Handel, Markt und Brückenzoll an der Emme, die Burg schützt. Etwas Ackerland.',
+  kirchberg: 'Wochenmarkt und Ackerland an der Emme. Nur einfache Befestigung.',
+  sumiswald: 'Viel Wald und Weide bis an den Napf, aber wenig Ackerland. Das Spital bringt Ansehen.',
+  langnau: 'Wald und Weide im Hügelland, aber wenig Ackerland. Viele Herren, kaum Handel.',
+  signau: 'Wald und Weide im hohen Hügelland, wenig Ackerland und lange Winter.',
+  trub: 'Viel Wald und Weide im engen Tal, aber wenig Ackerland und harte Winter.',
+  langenthal: 'Wässermatten und Ackerland an der Langete. Keine Burg, kaum Handel.',
+  herzogenbuchsee: 'Gutes Ackerland im Oberaargau, Zinsen an den Propst. Keine Burg schützt.',
+  wangen: 'Handel am Aareübergang, Burg und Mauern schützen. Mässig Ackerland.',
+  aarwangen: 'Ackerland im Langetal und Handel am Aareübergang. Der Turm schützt nur wenig.',
+  huttwil: 'Kleines Mauerstädtchen im Hügelland, die Mauer schützt. Wenig Ackerland und Handel.',
+  wiedlisbach: 'Handel an der Jurastrasse, Mauern schützen. Ackerland und Wald am Jurahang.',
+  aarmuehle: 'Fruchtbares Bödeli zwischen zwei Seen, Fischerei, das Kloster bringt Ansehen. Wenig Stein.',
+  unterseen: 'Handel und Schifffahrt zwischen zwei Seen, Mauern schützen. Wenig Ackerland.',
+  brienz: 'Fischerei, Schifffahrt und gute Alpen, aber wenig Ackerland zwischen Fels und See.',
+  meiringen: 'Säumerverkehr über vier Pässe und gute Alpen, aber wenig Ackerland und lange Winter.',
+  grindelwald: 'Weite Alpen und viel Holz am Fuss der Gletscher, aber kurze Sommer und wenig Ackerland.',
+  lauterbrunnen: 'Viel Holz und Stein, Alpen für das Vieh, aber kaum Ackerland und harte Winter.',
+  frutigen: 'Verkehr über die Walliser Pässe, viel Holz und Weide, die Tellenburg schützt. Wenig Ackerland.',
+  adelboden: 'Viel Wald und weite Alpen, aber kaum Ackerland und sehr lange Winter.',
+  erlenbach: 'Holz und Weide im Simmental, Wehrtürme schützen das Dorf. Wenig Ackerland.',
+  zweisimmen: 'Saumverkehr und Weiden im oberen Simmental, die Burg schützt. Wenig Ackerland, lange Winter.',
+  saanen: 'Vieh, Alpen und Wald im Überfluss, Säumerei ins Wallis. Wenig Ackerland, lange Winter.',
+  lenk: 'Weite Alpen und viel Holz, aber kaum Ackerland und sehr lange Winter.',
+  laneuveville: 'Weinbau und Fischerei am See, die Burg schützt die Grenze. Wenig Ackerland.',
+  moutier: 'Wald und Weiden im Jura, das Stift bringt Ansehen. Wenig Ackerland in den Klusen.',
+  saintimier: 'Viel Wald und Weide im Juratal, das Stift bringt Ansehen. Wenig Ackerland, harte Winter.',
+  tavannes: 'Verkehr über Pierre Pertuis, viel Wald und Weide im Jura. Wenig Ackerland, lange Winter.',
+  courtelary: 'Wald und Juraweiden, ruhiges Bauerndorf im Erguel. Wenig Ackerland, lange Winter.',
+  bellelay: 'Wald und Weiden auf der rauen Jurahöhe, die Abtei bringt Ansehen. Wenig Ackerland.',
+  porrentruy: 'Gutes Ackerland und Markt in der Ajoie, Mauern und Schloss schützen. Die Grenze ist nah.',
+  delemont: 'Ackerland im weiten Becken, Wald im Jura, die Mauern schützen. Kaum Fischerei.',
+  saintursanne: 'Wald und Fischerei am Doubs, das Stift bringt Ansehen. Wenig Ackerland im engen Tal.',
+  saignelegier: 'Viel Wald und weite Weiden auf der Jurahöhe, aber kaum Ackerland und harte Winter.',
+  weinfelden: 'Fruchtbares Thurtal mit viel Ackerland, die Burg schützt. Wald am Ottenberg.',
+  bischofszell: 'Markt und Handel an der neuen Thurbrücke, Mauer und Burg schützen.',
+  diessenhofen: 'Rheinbrücke, Markt und Fischerei, Burg und Mauern schützen. Gutes Ackerland.',
+  steckborn: 'Markt am Untersee, der Turmhof schützt. Ackerland zwischen See und Hang knapp.',
+  kreuzlingen: 'Handel mit der nahen Stadt Konstanz, gutes Ackerland am See.',
+  romanshorn: 'Ackerland und Fischerei am Bodensee, aber keine Burg schützt.',
+  amriswil: 'Viel Ackerland im Aachtal, aber kaum Handel und kein Schutz.',
+  sulgen: 'Ackerland zwischen Thur und Aach, grosse Pfarrei, aber kein Schutz.',
+  buerglen: 'Fruchtbares Thurtal, die Burg schützt. Noch kein Markt und wenig Handel.',
+  pfyn: 'Ackerland an der Thur, Reste des Römerkastells bieten etwas Schutz.',
+  ittingen: 'Stilles Stift über der Thur mit etwas Ackerland, aber arm und ohne Schutz.',
+  matzingen: 'Viel Wasser und Ackerland im Murgtal, Reben am Hang. Kein Schutz.',
+  stettfurt: 'Ackerland und Reben am Immenberg, die Burg Sonnenberg schützt.',
+  thundorf: 'Hügelland mit Wald am Wellenberg, mässig Ackerland. Kein Schutz.',
+  aadorf: 'Ackerland im Tal der Lützelmurg, aber keine Burg schützt.',
+  waengi: 'Ackerland und Wasser im Murgtal, alter Gerichtsort. Wenig Schutz.',
+  sirnach: 'Ackerland im Murgtal und Wald an den Hängen, aber kein eigener Schutz.',
+  fischingen: 'Viel Wald und Holz im Hörnligebiet, wenig Ackerland und harte Winter.',
+  lommis: 'Hügeliges Ackerland, Wald in der Nähe. Mächtige Nachbarn ringsum.',
+  bettwiesen: 'Kleines Dorf mit Äckern und Reben, die nahe Stadt Wil bringt Handel.',
+  affeltrangen: 'Ackerland im Hügelland, die Johanniter von Tobel sind nah. Wenig Handel.',
+  wigoltingen: 'Äcker und Reben am Seerücken, die Burg Altenklingen ist nah.',
+  muellheim: 'Ackerland in der Thurebene, Wald am Seerücken. Der Schutzherr ist fern.',
+  herdern: 'Sonnenhang am Seerücken mit Äckern und Wald, eine kleine Burg schützt.',
+  uesslingen: 'Ackerland an der Thur, an der Strasse nach Schaffhausen. Wenig Schutz.',
+  basadingen: 'Weites Ackerland nahe dem Rhein, die Stadt Diessenhofen ist nah.',
+  eschenz: 'Fischerei und Ackerland am Ausfluss des Rheins. Kein Schutz.',
+  mammern: 'Fischerei am Untersee, Reben am Hang. Die Neuburg schützt.',
+  ermatingen: 'Fischerei und Reben am Untersee, nah beim Kloster. Kein Schutz.',
+  taegerwilen: 'Nahe der Stadt Konstanz: Handel und Ackerland, die Burg Kastell schützt.',
+  berg: 'Ackerland auf der Anhöhe, aber kaum Schutz und wenig Handel.',
+  altnau: 'Ackerland und Reben am Bodensee, Fischerei möglich. Kein Schutz.',
+  guettingen: 'Ackerland und Fischerei am Bodensee, die Freiherren schützen das Dorf.',
+  uttwil: 'Kleines Seedorf mit Ackerland und Fischerei, viele Herren, kein Schutz.',
+  erlen: 'Ackerland zwischen Thur und Aach, aber kein Schutz und wenig Handel.',
+  egnach: 'Weites Ackerland am Bodensee, verstreute Höfe, kein Schutz.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -256,6 +1231,150 @@ export const EVENTS = [
     ],
   },
 
+  // --- Landschaften (tags, siehe LANDSCAPES in places.js) ---
+  {
+    id: 'moosfieber',
+    title: 'Fieber aus dem Moos',
+    tags: ['seeland'],
+    text: 'Aus dem Sumpf steigen Mücken und Nebel. In {ort} liegen Leute mit kaltem Fieber; manche Familie denkt ans Wegziehen.',
+    when: { months: [6, 7], minPopulation: 20 },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Gräben ziehen, damit das Wasser abläuft', cost: { holz: 12, nahrung: 8 }, effects: { influence: 5 } },
+      { label: 'Kräuter und Brennholz für die Kranken', cost: { brennholz: 10 } },
+      { label: 'Abwarten', effects: { populationShare: -0.04 } },
+    ],
+  },
+  {
+    id: 'seeland-flut',
+    title: 'Das Moos steht unter Wasser',
+    tags: ['seeland', 'bielersee'],
+    text: 'Aare und Zihl stauen sich, die Seen treten über die Ufer. Bei {ort} stehen Äcker und Wiesen wochenlang unter Wasser.',
+    when: { months: [5, 6], buildings: [['hof']] },
+    bad: true,
+    cooldownYears: 3,
+    effects: { share: { nahrung: -0.1 } },
+  },
+  {
+    id: 'hechte',
+    title: 'Hechte und Aale',
+    tags: ['seeland'],
+    text: 'In den Altwassern und Gräben rund um {ort} wimmelt es von Hechten und Aalen. Die Fischer kommen kaum nach.',
+    when: { months: [4, 5, 8, 9], buildings: [['fischer']] },
+    cooldownYears: 2,
+    effects: { perBuilding: { fischer: { nahrung: 12 } } },
+  },
+  {
+    id: 'lawine',
+    title: 'Eine Lawine',
+    tags: ['berg'],
+    text: 'Nach tagelangem Schneefall ist über {ort} eine Lawine niedergegangen. Sie hat Wald mitgerissen und einen Stall begraben.',
+    when: { months: [0, 1, 2] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Das Holz aus dem Schnee bergen', cost: { nahrung: 6 }, effects: { resources: { holz: 15 } } },
+      { label: 'Den Stall wieder aufbauen', cost: { holz: 15 }, effects: { influence: 5 } },
+      { label: 'Bis zum Frühling warten', effects: { share: { nahrung: -0.06 } } },
+    ],
+  },
+  {
+    id: 'alpaufzug',
+    title: 'Alpaufzug',
+    tags: ['berg', 'emmental'],
+    text: 'Die Sennen treiben das Vieh auf die Alp. Im Herbst kommen sie mit Käse und Butter zurück – wenn man ihnen jetzt Brot und Salz mitgibt.',
+    when: { months: [5] },
+    cooldownYears: 1,
+    weight: 2,
+    choices: [
+      { label: 'Brot und Salz mitgeben', cost: { nahrung: 12 }, effects: { resources: { nahrung: 30 }, influence: 3 } },
+      { label: 'Ziehen lassen' },
+    ],
+  },
+  {
+    id: 'saeumer-pass',
+    title: 'Säumer vom Pass',
+    tags: ['pass'],
+    text: 'Ein Saumzug kommt über den Pass nach {ort}: Wein und Reis aus dem Süden, Salz aus dem Wallis. Die Säumer suchen Futter, Quartier und neue Hufeisen.',
+    when: { months: [5, 6, 7, 8] },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Quartier geben und Zoll nehmen', cost: { nahrung: 8, brennholz: 5 }, effects: { money: 160, influence: 3 } },
+      { label: 'Brennholz gegen Korn tauschen', cost: { brennholz: 12 }, effects: { resources: { nahrung: 20 } } },
+      { label: 'Weiterziehen lassen' },
+    ],
+  },
+  {
+    id: 'fuerstbischof',
+    title: 'Der Vogt des Bischofs',
+    tags: ['jura'],
+    text: 'Der Vogt des Fürstbischofs von Basel reitet in {ort} ein. Der Bischof braucht Geld für seine Fehden und verlangt eine Steuer.',
+    when: { minPopulation: 20 },
+    cooldownYears: 3,
+    choices: [
+      { label: 'Die Steuer bezahlen', cost: { money: 120 }, effects: { influence: 8 } },
+      { label: 'In Korn bezahlen', cost: { nahrung: 20 } },
+      { label: 'Um Aufschub bitten', effects: { influence: -6 } },
+    ],
+  },
+  {
+    id: 'bohnerz',
+    title: 'Erz im Boden',
+    tags: ['jura'],
+    text: 'Beim Pflügen stossen die Bauern von {ort} auf rote Erzkügelchen. Köhler und Schmiede würden daraus Eisen machen – wenn man ihnen Holz gibt.',
+    when: { months: [3, 4, 8, 9] },
+    once: true,
+    choices: [
+      { label: 'Holz für Meiler und Rennofen geben', cost: { brennholz: 20 }, effects: { money: 240, resources: { stein: 10 } } },
+      { label: 'Die Äcker bleiben Äcker' },
+    ],
+  },
+  {
+    id: 'emme',
+    title: 'Die Emme kommt',
+    tags: ['emmental'],
+    text: 'Nach einem Gewitter im Napfgebiet wälzt sich die Emme braun und reissend durchs Tal. Bei {ort} nimmt sie Holz, Zäune und einen Steg mit.',
+    when: { months: [5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    effects: { share: { holz: -0.12, brennholz: -0.06 } },
+  },
+  {
+    id: 'weinlese',
+    title: 'Weinlese',
+    tags: ['wein'],
+    text: 'An den Rebhängen von {ort} hängen die Trauben schwer. Händler fragen schon nach dem neuen Wein.',
+    when: { months: [8, 9] },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Den Wein verkaufen', effects: { money: 180 } },
+      { label: 'Ein Winzerfest geben', cost: { nahrung: 10 }, effects: { influence: 10 } },
+    ],
+  },
+  {
+    id: 'klosterpilger',
+    title: 'Pilger am Kloster',
+    tags: ['kloster'],
+    text: 'Zum Fest des Klosterheiligen kommen Pilger nach {ort}. Sie bitten um Brot und lassen Opfergaben da.',
+    when: { months: SPRING_SUMMER },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Die Pilger bewirten', cost: { nahrung: 10 }, effects: { influence: 10, money: 60 } },
+      { label: 'Nur den Segen erbitten', effects: { influence: 2 } },
+    ],
+  },
+  {
+    id: 'seegfroerni',
+    title: 'Der See friert zu',
+    tags: ['see'],
+    text: 'Nach einem bitterkalten Januar trägt das Eis. Die Fischer von {ort} kommen nicht mehr hinaus – dafür bringen Schlitten Holz übers Eis.',
+    when: { months: [0, 1] },
+    cooldownYears: 4,
+    weight: 0.5,
+    effects: { resources: { brennholz: 15 }, share: { nahrung: -0.04 } },
+  },
+
   // --- Bern ---
   {
     id: 'baer',
@@ -297,7 +1416,7 @@ export const EVENTS = [
   {
     id: 'hochwasser-aare',
     title: 'Die Aare steigt',
-    places: ['bern', 'thun'],
+    tags: ['aare'],
     text: 'Die Schneeschmelze lässt die Aare über die Ufer treten. Am Ufer gelagertes Holz treibt davon.',
     when: { months: [4, 5] },
     bad: true,
@@ -309,7 +1428,7 @@ export const EVENTS = [
   {
     id: 'albeli',
     title: 'Ein Schwarm Albeli',
-    places: ['thun'],
+    tags: ['thunersee', 'brienzersee'],
     text: 'Die Fischer kehren mit vollen Netzen heim: Ein grosser Schwarm Albeli ist im See.',
     when: { months: [8, 9, 10], buildings: [['fischer']] },
     cooldownYears: 2,
@@ -318,7 +1437,7 @@ export const EVENTS = [
   {
     id: 'oberlaender',
     title: 'Händler aus dem Oberland',
-    places: ['thun'],
+    places: ['thun', 'spiez', 'wimmis', 'steffisburg'],
     text: 'Säumer aus dem Simmental bringen Käse und Felle. Für die Rückreise brauchen sie Brennholz und Korn.',
     when: { months: SPRING_SUMMER },
     cooldownYears: 1,
@@ -371,7 +1490,7 @@ export const EVENTS = [
   {
     id: 'kander',
     title: 'Die Kander tritt über die Ufer',
-    places: ['reutigen'],
+    places: ['reutigen', 'frutigen', 'wimmis', 'thierachern', 'amsoldingen'],
     text: 'Nach tagelangem Regen reisst die Kander Holz und Zäune mit sich.',
     when: { months: [4, 5, 6] },
     bad: true,
@@ -419,8 +1538,8 @@ export const EVENTS = [
   {
     id: 'felchen',
     title: 'Felchen im Netz',
-    places: ['arbon'],
-    text: 'Die Fischer kehren mit vollen Netzen heim: Die Felchen ziehen in grossen Schwärmen vor Arbon.',
+    tags: ['bodensee'],
+    text: 'Die Fischer kehren mit vollen Netzen heim: Die Felchen ziehen in grossen Schwärmen vor {ort}.',
     when: { months: [5, 6, 7], buildings: [['fischer']] },
     cooldownYears: 2,
     effects: { perBuilding: { fischer: { nahrung: 14 } } },
@@ -428,7 +1547,7 @@ export const EVENTS = [
   {
     id: 'seesturm',
     title: 'Sturm auf dem Bodensee',
-    places: ['arbon'],
+    tags: ['bodensee'],
     text: 'Ein Föhnsturm peitscht den See auf. Am Ufer gelagertes Holz treibt davon, ein Boot ist verloren.',
     when: { months: [2, 3, 9, 10] },
     bad: true,
@@ -451,8 +1570,8 @@ export const EVENTS = [
   {
     id: 'jakobspilger',
     title: 'Pilger nach Santiago',
-    places: ['tobel'],
-    text: 'Eine Gruppe Pilger mit Muschel und Stab bittet in der Kommende um Herberge. Sie bieten an, beim Holzschlagen zu helfen.',
+    places: ['tobel', 'fischingen', 'sirnach', 'waengi', 'muenchenbuchsee', 'fraubrunnen', 'bern', 'thun', 'spiez', 'amsoldingen'],
+    text: 'Eine Gruppe Pilger mit Muschel und Stab ist auf dem Jakobsweg unterwegs und bittet in {ort} um Herberge. Sie bieten an, beim Holzschlagen zu helfen.',
     when: { months: [4, 5, 6, 7, 8] },
     cooldownYears: 1,
     weight: 3,
