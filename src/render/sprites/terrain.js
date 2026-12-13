@@ -5,13 +5,13 @@ import { PixelBuffer, makeCanvas } from '../pixels.js';
 import { mulberry32 } from '../../map/noise.js';
 
 export const TILE = 16;
-export const BASES = ['wiese', 'hang', 'waldboden', 'fels', 'gebirge', 'schnee', 'see', 'fluss'];
+export const BASES = ['wiese', 'hang', 'waldboden', 'fels', 'gebirge', 'schnee', 'see', 'fluss', 'sumpf'];
 export const BASE_INDEX = Object.fromEntries(BASES.map((b, i) => [b, i]));
 export const SHADES = [-3, -2, -1, 0, 1];
 export const VARIANTS = 4;
 
 /** Reihenfolge für weiche Übergänge: die höhere Art franst in die niedrigere aus. */
-export const BASE_PRIORITY = { wiese: 0, hang: 1, waldboden: 2, fels: 3, gebirge: 4, schnee: 5, see: -1, fluss: -1 };
+export const BASE_PRIORITY = { wiese: 0, sumpf: 1, hang: 1, waldboden: 2, fels: 3, gebirge: 4, schnee: 5, see: -1, fluss: -1 };
 
 function generateBase(base, variant) {
   const rnd = mulberry32(BASE_INDEX[base] * 1000 + variant * 37 + 11);
@@ -108,6 +108,20 @@ function generateBase(base, variant) {
       pb.rect(0, 0, TILE, TILE, 'z');
       speckle('y', 0.12);
       for (let k = 0; k < 3; k++) hline(ri(16), ri(16), 3 + ri(2), 'A');
+      break;
+
+    case 'sumpf':
+      // nasses, dunkles Gras mit Wasserlachen (Grosses Moos)
+      pb.rect(0, 0, TILE, TILE, 'c');
+      speckle('d', 0.12);
+      speckle('b', 0.08);
+      for (let k = 0; k < 2; k++) {
+        const x = ri(12);
+        const y = 1 + ri(13);
+        hline(x, y, 3 + ri(3), 'y');
+        hline(x + 1, y + 1, 2 + ri(2), 'y');
+        pb.set(x + 1, y, 'z');
+      }
       break;
 
     default:

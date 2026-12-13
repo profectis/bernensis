@@ -386,6 +386,18 @@ export class Renderer {
       if (r < 0.035) tree(2 + Math.floor(h(2) * 6), 2 + Math.floor(h(3) * 6), h(4) < 0.3);
       else if (r < 0.07) g.drawImage(D.bush[Math.floor(h(6) * D.bush.length)][shade], px + 3 + Math.floor(h(2) * 8), py + 3 + Math.floor(h(3) * 9));
       else if (id === 'hang' && r < 0.12) this.drawRock(g, px + 3 + Math.floor(h(2) * 8), py + 3 + Math.floor(h(3) * 9), shade);
+    } else if (id === 'sumpf') {
+      // Schilfbüschel
+      const count = 2 + Math.floor(h(40) * 3);
+      for (let k = 0; k < count; k++) {
+        const rx = px + 1 + Math.floor(h(41 + k) * 13);
+        const ry = py + 3 + Math.floor(h(51 + k) * 11);
+        g.fillStyle = hex(h(61 + k) < 0.5 ? 'b' : 'n', shade);
+        g.fillRect(rx, ry - 2, 1, 3);
+        g.fillRect(rx + 2, ry - 3, 1, 4);
+        g.fillStyle = hex('l', shade);
+        g.fillRect(rx + 2, ry - 4, 1, 1);
+      }
     } else if (id === 'fels') {
       this.drawRock(g, px + 2 + Math.floor(h(2) * 8), py + 2 + Math.floor(h(3) * 9), shade);
       if (h(5) < 0.5) this.drawRock(g, px + 6 + Math.floor(h(6) * 6), py + 7 + Math.floor(h(7) * 6), shade);

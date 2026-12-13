@@ -48,15 +48,16 @@ export class Minimap {
     bctx.putImageData(img, 0, 0);
     this.base = base;
 
-    // Ganzzahlige Skalierung in Geräte-Pixeln
+    // Ganzzahlige Skalierung in Geräte-Pixeln; grosse Karten (ganzer Kanton) werden verkleinert
     const dpr = window.devicePixelRatio || 1;
-    const k = Math.max(1, Math.round(((this.size ?? 180) * dpr * (this.uiScale ?? 1)) / W));
-    this.canvas.width = W * k;
-    this.canvas.height = H * k;
-    this.canvas.style.width = `${(W * k) / dpr}px`;
-    this.canvas.style.height = `${(H * k) / dpr}px`;
+    const fit = ((this.size ?? 180) * dpr * (this.uiScale ?? 1)) / W;
+    const k = fit >= 1 ? Math.round(fit) : 1 / Math.ceil(1 / fit);
+    this.canvas.width = Math.round(W * k);
+    this.canvas.height = Math.round(H * k);
+    this.canvas.style.width = `${this.canvas.width / dpr}px`;
+    this.canvas.style.height = `${this.canvas.height / dpr}px`;
     this.scale = k;
-    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.imageSmoothingEnabled = k < 1; // verkleinert: mitteln, damit Flüsse nicht verschwinden
   }
 
   draw(camera) {
@@ -70,11 +71,12 @@ export class Minimap {
     const y = Math.round((wy0 / TILE) * k);
     const w = Math.round(((wx1 - wx0) / TILE) * k);
     const h = Math.round(((wy1 - wy0) / TILE) * k);
+    const line = Math.max(1, k);
     ctx.fillStyle = hex('D');
-    ctx.fillRect(x, y, w, k);
-    ctx.fillRect(x, y + h - k, w, k);
-    ctx.fillRect(x, y, k, h);
-    ctx.fillRect(x + w - k, y, k, h);
+    ctx.fillRect(x, y, w, line);
+    ctx.fillRect(x, y + h - line, w, line);
+    ctx.fillRect(x, y, line, h);
+    ctx.fillRect(x + w - line, y, line, h);
   }
 
   /** CSS-Pixel innerhalb der Minikarte → Welt-Pixel. */

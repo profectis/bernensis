@@ -6,13 +6,14 @@
 //
 // Gemeinden → Orte: Eine Gemeinde gehört zum Ort gleichen Namens (bzw. `gemeinde` in places.js).
 // Gemeinden ohne eigenen Ort fallen an den nächsten Ort ihres Kantons (z. B. Ostermundigen und
-// Ittigen an Bolligen, zu dem sie bis 1983 gehörten), sofern er nicht weiter als `JOIN_KM` liegt.
+// Ittigen an Bolligen, zu dem sie bis 1983 gehörten) – so ist der Kanton lückenlos verteilt.
 // Auf der Schweizer Karte sind die Regionen die Kantone (src/data/cantons.js).
+//
+// Ein Gebiet besteht aus einem groben Raster (Regionskarte) und feinen Fenstern um jeden Ort
+// (win/<ort>/, daraus die Ortskarten): model.local(placeId) liefert das Modell eines Fensters.
 
 import { PLACES, cantonOf } from '../../src/data/places.js';
 import { CANTONS } from '../../src/data/cantons.js';
-
-const JOIN_KM = 7;
 
 export const SWISSTOPO_ATTRIBUTION = '© swisstopo – Gewässer für 1300 angepasst';
 
@@ -22,15 +23,29 @@ export const SWISSTOPO_ATTRIBUTION = '© swisstopo – Gewässer für 1300 angep
  */
 export async function loadSwisstopoModel(load, area) {
   const dir = area.area ?? area.id;
-  const get = (name) => load(`${dir}/${name}`);
-  const meta = JSON.parse(new TextDecoder().decode(await get('model.json')));
-  const [elev, cover, river, region] = await Promise.all([
-    get('elevation.u16').then((b) => new Uint16Array(b)),
-    get('cover.u8').then((b) => new Uint8Array(b)),
-    get('river.u8').then((b) => new Uint8Array(b)),
-    get('region.u8').then((b) => new Uint8Array(b)),
-  ]);
-  return createSwisstopoModel(meta, { elev, cover, river, region }, { canton: area.canton, labels: area.labels ?? [], slopes: area.slopes });
+  const grids = async (sub) => {
+    const get = (name) => load(`${sub}/${name}`);
+    const meta = JSON.parse(new TextDecoder().decode(await get('model.json')));
+    const [elev, cover, river, region] = await Promise.all([
+      get('elevation.u16').then((b) => new Uint16Array(b)),
+      get('cover.u8').then((b) => new Uint8Array(b)),
+      get('river.u8').then((b) => new Uint8Array(b)),
+      get('region.u16').then((b) => new Uint16Array(b)),
+    ]);
+    return { meta, grids: { elev, cover, river, region } };
+  };
+  const opts = { canton: area.canton, labels: area.labels ?? [], slopes: area.slopes };
+  const main = await grids(dir);
+  const model = createSwisstopoModel(main.meta, main.grids, opts);
+  const windows = new Map();
+  for (const w of main.meta.windows ?? []) {
+    const win = await grids(`${dir}/win/${w.id}`);
+    // Fenster teilen Gemeinden, Flächenarten und Gebietsart mit dem Gesamtraster
+    const meta = { ...main.meta, ...win.meta, windows: [] };
+    windows.set(w.id, createSwisstopoModel(meta, win.grids, { ...opts, labels: [] }));
+  }
+  model.local = (placeId) => windows.get(placeId) ?? null;
+  return model;
 }
 
 /** Beschriftung eines Flusses auf seinen (echten) Lauf schieben. */
@@ -96,13 +111,14 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
   function waterAt(e, n, mpt) {
     // auf sehr groben Karten (Schweiz) zählen auch schmale Seen, sonst verschwänden sie
     if (share(cover, COVER.see, e, n, mpt) >= (mpt > 1000 ? 0.3 : 0.5)) return 'see';
-    // Flüsse liegen in ihrer Breite im Raster; auf groben Karten zeichnet sie riverLines() ein
-    if (mpt <= C * 2.5 && river[idx(e, n)]) return 'fluss';
+    // Flüsse liegen in ihrer Breite im feinen Raster; auf groben Karten zeichnet sie riverLines() ein
+    if (mpt <= C * 1.5 && river[idx(e, n)]) return 'fluss';
     return null;
   }
 
   const forestAt = (e, n, elev, slope, mpt) => share(cover, COVER.wald, e, n, mpt) >= 0.5;
   const rockAt = (e, n, mpt) => share(cover, COVER.fels, e, n, mpt) >= 0.5;
+  const marshAt = (e, n, mpt) => Boolean(COVER.sumpf) && share(cover, COVER.sumpf, e, n, mpt) >= 0.5;
 
   let regionOf; // Rasterwert → Region (Index + 1 in den Regionen der Karte, 0 = keine)
   let regionAnchors = null; // Kantonskarte: Region → Punkt für Beschriftung und Aufräumen
@@ -127,7 +143,7 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
       if (same) return same.i + 1;
       if (!meta.kanton.includes(g.kanton) || !g.lv95) return 0;
       let best = 0;
-      let bestD = JOIN_KM * 1000;
+      let bestD = Infinity;
       for (const { p, i } of own) {
         const d = Math.hypot(p.lv95[0] - g.lv95[0], p.lv95[1] - g.lv95[1]);
         if (d < bestD) {
@@ -152,6 +168,7 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
     waterAt,
     forestAt,
     rockAt,
+    marshAt,
     regionAt,
     riverLines,
     attribution: SWISSTOPO_ATTRIBUTION,

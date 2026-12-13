@@ -10,6 +10,8 @@ export const TERRAIN = [
   { id: 'see', name: 'See', color: 'y', buildable: false, water: true },
   { id: 'hang', name: 'Hang', color: 'c', buildable: true },
   { id: 'gebirge', name: 'Gebirge', color: 's', buildable: false },
+  // Grosses Moos und Aareebene vor der Juragewässerkorrektion: nass, nicht bebaubar
+  { id: 'sumpf', name: 'Sumpf', color: 'c', buildable: false },
 ];
 
 export const TERRAIN_BY_ID = Object.fromEntries(TERRAIN.map((t) => [t.id, t]));

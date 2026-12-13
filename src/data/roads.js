@@ -22,6 +22,34 @@ export const ROADS = [
   { id: 'uetendorf', name: 'Weg nach Uetendorf', via: ['thun', 'uetendorf'] },
   { id: 'gerzensee', name: 'Weg nach Gerzensee', via: ['muensingen', 'gerzensee'] },
 
+  // Seeland: Bern – Aarberg – Lyss/Biel, am Jurasüdfuss Biel – Twann – La Neuveville
+  { id: 'aarberg', name: 'Landstrasse Bern–Aarberg', via: ['bern', 'bremgarten', 'frienisberg', 'aarberg', 'ins', 'erlach'] },
+  { id: 'bern-biel', name: 'Landstrasse Bern–Biel', via: ['bern', 'muenchenbuchsee', 'lyss', 'nidau', 'biel'] },
+  { id: 'jurafuss', name: 'Weg am Jurasüdfuss', via: ['biel', 'twann', 'laneuveville'] },
+  { id: 'bueren', name: 'Weg nach Büren', via: ['lyss', 'bueren'] },
+  { id: 'laupen', name: 'Weg nach Laupen', via: ['bern', 'laupen'] },
+  // Nach Norden und ins Emmental: Bern – Burgdorf – Kirchberg, Emme aufwärts
+  { id: 'fraubrunnen', name: 'Weg nach Fraubrunnen', via: ['muenchenbuchsee', 'jegenstorf', 'fraubrunnen', 'utzenstorf'] },
+  { id: 'bern-burgdorf', name: 'Landstrasse Bern–Burgdorf', via: ['bolligen', 'burgdorf', 'kirchberg', 'utzenstorf'] },
+  { id: 'emme', name: 'Weg die Emme hinauf', via: ['burgdorf', 'sumiswald', 'langnau', 'trub'] },
+  { id: 'signau', name: 'Weg über Signau', via: ['worb', 'signau', 'langnau'] },
+  // Oberaargau: die alte Landstrasse Bern – Solothurn/Aargau
+  { id: 'oberaargau', name: 'Landstrasse in den Oberaargau', via: ['burgdorf', 'herzogenbuchsee', 'langenthal', 'aarwangen'] },
+  { id: 'wangen', name: 'Weg nach Wangen', via: ['herzogenbuchsee', 'wangen', 'wiedlisbach'] },
+  { id: 'huttwil', name: 'Weg nach Huttwil', via: ['langenthal', 'huttwil', 'sumiswald'] },
+  // Oberland: über das Bödeli zum Brünig, in die Lütschinentäler, Kandertal und Simmental
+  { id: 'boedeli', name: 'Weg ins Bödeli', via: ['sigriswil', 'unterseen', 'aarmuehle'] },
+  { id: 'bruenig', name: 'Weg zum Brünig', via: ['aarmuehle', 'brienz', 'meiringen'] },
+  { id: 'luetschine', name: 'Weg in die Lütschinentäler', via: ['aarmuehle', 'lauterbrunnen'] },
+  { id: 'grindelwald', name: 'Weg nach Grindelwald', via: ['aarmuehle', 'grindelwald'] },
+  { id: 'kandertal', name: 'Weg durchs Kandertal', via: ['spiez', 'frutigen', 'adelboden'] },
+  { id: 'simmental', name: 'Weg durchs Simmental', via: ['wimmis', 'erlenbach', 'zweisimmen', 'saanen'] },
+  { id: 'lenk', name: 'Weg an die Lenk', via: ['zweisimmen', 'lenk'] },
+  // Jura: Pierre Pertuis – Tavannes – Moutier – Delsberg – Pruntrut, St-Imier-Tal
+  { id: 'pierre-pertuis', name: 'Strasse über Pierre Pertuis', via: ['biel', 'tavannes', 'bellelay', 'moutier', 'delemont', 'porrentruy'] },
+  { id: 'erguel', name: 'Weg ins St. Immertal', via: ['biel', 'courtelary', 'saintimier'] },
+  { id: 'freiberge', name: 'Weg in die Freiberge', via: ['tavannes', 'saignelegier', 'saintursanne', 'porrentruy'] },
+
   // --- Thurgau ---
   // Alte Römerstrasse Vitudurum – Ad Fines (Pfyn) – Arbor Felix (Arbon)
   { id: 'roemerstrasse', name: 'Landstrasse Frauenfeld–Arbon', via: ['frauenfeld', 'pfyn', 'weinfelden', 'buerglen', 'sulgen', 'amriswil', 'arbon'] },

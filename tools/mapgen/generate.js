@@ -243,8 +243,9 @@ export function createPlaceholderModel(geo = GEO, places = PLACES) {
 // ---------------------------------------------------------------------------
 // Klassifikation (gleich für Platzhalter und echte Daten)
 
-export function classify({ water, elev, slope, forest, rock = false }, slopes = { hang: 0.13, fels: 0.65 }) {
+export function classify({ water, elev, slope, forest, rock = false, marsh = false }, slopes = { hang: 0.13, fels: 0.65 }) {
   if (water) return T[water];
+  if (marsh && slope < slopes.hang) return T.sumpf;
   if (elev > 1950 || (elev > 1500 && slope > 0.8)) return T.gebirge;
   if (rock || slope > slopes.fels) return T.fels;
   if (forest) return T.wald;
@@ -477,7 +478,7 @@ export function cleanRegions(region, terrain, width, height, anchors, r = 1) {
 // Strassen
 
 // Kosten je Tile für die Wegsuche: Wiesen bevorzugt, Brücken kurz, Seen umgehen
-const ROAD_COST = { wiese: 1, hang: 2.2, wald: 2.5, fels: 6, gebirge: 16, fluss: 5, see: Infinity };
+const ROAD_COST = { wiese: 1, hang: 2.2, wald: 2.5, sumpf: 4, fels: 6, gebirge: 16, fluss: 5, see: Infinity };
 
 /** Erster Punkt auf der Strecke a (ausserhalb) → b (innerhalb), der in der Karte liegt. */
 function edgePoint(a, b, inside) {
@@ -582,7 +583,8 @@ export function generateMap(model, spec, roadLines = null, out = {}) {
         forest = model.forestAt(e, n, elev, slope, mpt);
       }
       const rock = !water && (model.rockAt?.(e, n, mpt) ?? false);
-      terrain[i] = classify({ water, elev, slope, forest, rock }, model.slopes);
+      const marsh = !water && (model.marshAt?.(e, n, mpt) ?? false);
+      terrain[i] = classify({ water, elev, slope, forest, rock, marsh }, model.slopes);
       elevation[i] = Math.round(elev);
       region[i] = water === 'see' ? 0 : model.regionAt(e, n);
     }
@@ -711,12 +713,13 @@ export function buildAllMaps(models = { bern: createPlaceholderModel() }, land =
     const file = `${area.overview.id}.json`;
     files[file] = generateMap(model, { ...area.overview, level: 'overview', canton: area.canton }, null, overview);
     overviews[area.canton] = file;
-    for (const p of PLACES.filter((q) => q.playable && cantonOf(q) === area.canton)) {
+    // jeder Ort ist startbar: Ortskarte aus dem feinen Fenster um ihn (convert.py)
+    for (const p of PLACES.filter((q) => cantonOf(q) === area.canton)) {
       const [ce, cn] = p.localCenter ?? p.lv95;
       const mpt = 20;
       const size = 160;
       const path = `orte/${p.id}.json`;
-      files[path] = generateMap(model, {
+      files[path] = generateMap(model.local?.(p.id) ?? model, {
         id: `ort-${p.id}`, level: 'local', name: p.name, placeId: p.id, canton: area.canton,
         mpt, width: size, height: size,
         e0: Math.round(ce - (size * mpt) / 2), n0: Math.round(cn + (size * mpt) / 2),
@@ -727,8 +730,9 @@ export function buildAllMaps(models = { bern: createPlaceholderModel() }, land =
   if (land) files['schweiz.json'] = generateMap(land, LAND.spec);
 
   // edition: steigt, wenn sich die Karten grundlegend ändern – ältere Spielstände stellen ihre
-  // Orte dann neu auf (src/buildings/town.js, rebuildTown). 1 = Platzhalter, 2 = swisstopo
-  const edition = models.bern?.attribution?.includes('swisstopo') ? 2 : 1;
+  // Orte dann neu auf (src/buildings/town.js, rebuildTown). 1 = Platzhalter, 2 = swisstopo,
+  // 3 = ganzer Kanton Bern mit Jura, Seeland vor der Juragewässerkorrektion
+  const edition = models.bern?.attribution?.includes('swisstopo') ? 3 : 1;
   files['manifest.json'] = {
     format: MAP_FORMAT, edition, overview: overviews.bern, overviews, local,
     ...(land ? { land: 'schweiz.json' } : {}),
