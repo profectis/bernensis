@@ -21,13 +21,15 @@ import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './
 import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressOf, forceOffer, QUESTS_BY_ID } from './story/quests.js';
 import { GIVERS, QUEST_RULES } from './data/quests.js';
 import { QuestPanel } from './ui/quests.js';
+import { RealmPanel } from './ui/realm.js';
+import { realmOptions, chanceryCount, chanceryMode } from './core/chancery.js';
 import { armsUrl } from './render/sprites/arms.js';
 import { initRivals, rivalsFor, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
 import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
 import { CANTONS, CANTONS_BY_ID } from './data/cantons.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
-import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY } from './data/balance.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
 import { Music } from './audio/music.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
@@ -90,6 +92,7 @@ const questPanel = new QuestPanel(hud, (a) => {
   if (ev) showQuestResult(ev);
   updateHud();
 });
+const realmPanel = new RealmPanel(hud, (id) => pickRealmPlace(id));
 const screens = new Screens();
 let titleTarget = null; // Kamera-Ziel auf dem Startbildschirm
 let storyResume = null; // Geschwindigkeit vor einem Story-Dialog
@@ -455,6 +458,7 @@ async function showTitle() {
   }
   hud.hideTooltip();
   questPanel.render([]);
+  realmPanel.render(null);
   const common = {
     resume,
     note: running || saved ? TEXT.startOverwrite : '',
@@ -860,7 +864,78 @@ function updateHud() {
   hud.setSpeed(state.speed);
   buildbar.update((t) => canAfford(state, BUILDINGS[t].cost));
   questPanel.render(screens.startOpen ? [] : questEntries());
+  updateRealmPanel();
   updateInspector();
+}
+
+// ---------------------------------------------------------------------------
+// Herrschaft im Überblick (src/core/chancery.js, src/ui/realm.js)
+
+function optionTitle(o) {
+  const name = PLACES_BY_ID[o.placeId].name;
+  return o.kind === 'burgrecht' ? TEXT.realmOption.burgrecht(name) : TEXT.realmOption[o.kind](name, RIGHTS[o.right].name);
+}
+
+/** Liste links und Marken „!" auf der Regionskarte: was jetzt möglich ist, sonst das nächste Ziel. */
+function updateRealmPanel() {
+  const opts = screens.startOpen ? [] : realmOptions(state, influence(state).total);
+  const ok = opts.filter((o) => o.ok);
+  renderer.chances = new Set(ok.map((o) => o.placeId));
+  if (!opts.length) {
+    realmPanel.render(null);
+    return;
+  }
+  const view = { items: [] };
+  if (ok.length) {
+    view.items = ok.slice(0, 3).map((o) => ({ placeId: o.placeId, ok: true, title: `${optionTitle(o)} · ${TEXT.money(o.cost)}` }));
+    if (ok.length > 3) view.more = TEXT.realmMore(ok.length - 3);
+  } else {
+    const o = opts[0];
+    const parts = [];
+    if (o.kind === 'burgrecht') parts.push({ text: TEXT.realmNeedInfluence(fmt(influence(state).total), fmt(o.influence)), ok: o.okInfluence });
+    parts.push({ text: TEXT.realmNeedMoney(TEXT.money(state.money), TEXT.money(o.cost)), ok: o.okMoney });
+    view.label = TEXT.realmNext;
+    view.items = [{ placeId: o.placeId, ok: false, title: optionTitle(o), parts }];
+  }
+  view.foot = chanceryCount(state) ? TEXT.realmChancery[chanceryMode(state)] : TEXT.realmChanceryTip;
+  realmPanel.render(view);
+}
+
+/** Klick in der Herrschafts-Liste: Regionskarte öffnen und den Ort zeigen. */
+async function pickRealmPlace(id) {
+  await showOverview();
+  centerOnPlace(current.map, id);
+  selectPlace(id);
+}
+
+// Wöchentlicher Hinweis, wenn ein Burgrecht oder Rechte eines Ortes neu erschwinglich sind
+let knownChances = null;
+let chancesOf = null; // Spielstand, zu dem knownChances gehört (neu geladen: erst still merken)
+function checkNewChances() {
+  const ok = realmOptions(state, influence(state).total).filter((o) => o.ok);
+  const keys = new Map();
+  for (const o of ok) {
+    const k = `${o.kind === 'burgrecht' ? 'b' : 'r'}:${o.placeId}`;
+    if (!keys.has(k)) keys.set(k, o);
+  }
+  const fresh = chancesOf === state ? [...keys].filter(([k]) => !knownChances.has(k)) : [];
+  knownChances = new Set(keys.keys());
+  chancesOf = state;
+  // Arbeitet eine Kanzlei, melden sich ihre Taten selbst
+  const working = chanceryCount(state) && CHANCERY.modes[chanceryMode(state)]?.spend;
+  if (fresh.length && !working) hud.toast(TEXT.realmNew(optionTitle(fresh[0][1])), 'good');
+}
+
+function doneText(o) {
+  return TEXT.chanceryDone[o.kind](PLACES_BY_ID[o.placeId].name, o.right ? RIGHTS[o.right].name : '');
+}
+
+function onChanceryEvent(ev) {
+  const p = PLACES_BY_ID[ev.placeId];
+  if (ev.rival) hud.toast(TEXT.rivalLost(cap(RIVALS_BY_ID[ev.rival].name), p.name), 'good');
+  hud.toast(TEXT.chanceryToast(doneText(ev), TEXT.money(ev.cost)), 'good');
+  refreshRealm();
+  updateHud();
 }
 
 // ---------------------------------------------------------------------------
@@ -1166,6 +1241,17 @@ function updateInspector() {
   if (b.eff !== undefined) lines.push({ text: TEXT.efficiency(Math.round(b.eff * 100)), cls: b.eff < 1 ? 'bad' : 'good' });
   if (unlinked(b)) lines.push({ text: TEXT.unlinked, cls: 'bad' });
   lines.push(...buildingFacts(def, b, townStats(state)));
+  if (def.chancery) {
+    const last = state.realm.chanceryLast;
+    lines.push({ text: TEXT.chanceryModeInfo[chanceryMode(state)] });
+    lines.push({ text: TEXT.chanceryReach(CHANCERY.maxKm) });
+    if (last && PLACES_BY_ID[last.placeId]) {
+      const d = dateOf(last.day);
+      lines.push({ text: TEXT.chanceryLast(doneText(last), `${TEXT.months[d.month]} ${d.year}`), cls: 'good' });
+    } else {
+      lines.push({ text: TEXT.chanceryIdle });
+    }
+  }
   if (def.info && !b.name) lines.push({ text: def.info, cls: 'hint' });
   const content = {
     id: `${b.type}@${b.x},${b.y}`,
@@ -1181,6 +1267,19 @@ function updateInspector() {
         active: firewoodShare(b) === m,
         onClick: () => {
           b.firewood = m;
+          updateHud();
+        },
+      })),
+    };
+  }
+  if (def.chancery) {
+    content.choice = {
+      label: TEXT.chanceryLabel,
+      options: Object.keys(CHANCERY.modes).map((m) => ({
+        text: TEXT.chanceryModes[m],
+        active: chanceryMode(state) === m,
+        onClick: () => {
+          state.realm.chancery = m;
           updateHud();
         },
       })),
@@ -1580,6 +1679,10 @@ function onEvent(ev) {
     onRivalEvent(ev);
     return;
   }
+  if (ev.id === 'chancery') {
+    onChanceryEvent(ev);
+    return;
+  }
   // Herrschaft: Dialoge bzw. Meldungen
   if (ev.id === 'takeover') {
     onTakeover(ev.placeId);
@@ -1646,6 +1749,7 @@ function frame(now) {
       const stage = advanceStage(state, influence(state).total);
       if (stage) showStage(stage);
       for (const q of questWeek(state)) showQuestResult(q);
+      checkNewChances();
     }
     const ev = storyTick(state);
     if (ev) showEvent(ev);

@@ -12,6 +12,7 @@ import { theftRoll } from '../buildings/security.js';
 import { stageOf } from './stages.js';
 import { allBuildings } from './towns.js';
 import { rightsYield, realmInfluence, weekTrade, realmWeek } from './realm.js';
+import { chanceryWeek } from './chancery.js';
 import { houseCapacity, housingWeek, housingInfluence, breadNeed } from './housing.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
@@ -212,6 +213,7 @@ function weekStep(state, s, events) {
   // Markthandel und Herrschaft (src/core/realm.js)
   if (state.realm) {
     weekTrade(state, s);
+    events.push(...chanceryWeek(state, influence(state).total)); // Kanzlei (src/core/chancery.js)
     events.push(...realmWeek(state));
   }
 }

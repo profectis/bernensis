@@ -13,6 +13,7 @@
 // housing: Häuser – Wohnraum je Stufe steht in src/data/housing.js
 // guards: Wache – Vorräte in Lager- und Wohnhäusern im Umkreis `radius` sind vor Dieben geschützt;
 //   `watchmen` Nachtwächter gehen nachts mit Laternen durch die Gassen (siehe THEFT in balance.js).
+// chancery: Kanzlei – übernimmt selbst Orte im Kanton (CHANCERY in balance.js, src/core/chancery.js)
 // influence: Einfluss-Punkte (statt der Punkte pro Gebäude, siehe INFLUENCE in balance.js).
 // needs: Platzierungsregel, siehe src/buildings/placement.js
 //   { terrain: [...] }              alle Tiles des Baus auf diesen Terrain-Arten
@@ -92,6 +93,13 @@ export const BUILDINGS = {
     info: 'Backt aus Korn Brot – Bürgerhäuser brauchen es. Braucht eine Mühle im Ort.',
   },
 
+  kanzlei: {
+    name: 'Kanzlei', size: [2, 1], buildable: true,
+    cost: { holz: 30, stein: 40 }, workers: 2, influence: 15, chancery: true,
+    needs: { path: true },
+    info: 'Der Stadtschreiber verhandelt für dich: Er schliesst Burgrechte mit Orten in der Nähe und kauft ihre Rechte, sobald Einfluss und Geld reichen. Wie viel er ausgeben darf, stellst du per Klick ein.',
+  },
+
   // Nur als Anfangsbestand, nicht baubar
   turm: { name: 'Wehrturm', size: [1, 1], influence: 10, guards: { radius: 6, watchmen: 1 } },
   kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40, serves: { radius: 16 } },
@@ -99,6 +107,6 @@ export const BUILDINGS = {
 };
 
 // Bauleiste: neue Gebäude hinten anhängen, damit die Tastenkürzel gleich bleiben
-export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache', 'brunnen', 'muehle', 'baeckerei'];
+export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache', 'brunnen', 'muehle', 'baeckerei', 'kanzlei'];
 // Tastenkürzel in derselben Reihenfolge (Ziffern über e.key, Buchstaben als Taste neben WASD)
-export const BUILD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'E', 'R'];
+export const BUILD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'E', 'R', 'T'];

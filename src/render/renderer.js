@@ -832,6 +832,8 @@ export class Renderer {
       const rivalColor = this.view.rivalPlaces?.get(p.id);
       const color = own ? 'O' : ally ? 'M' : rivalColor ? (rivalColor === 'r' ? 't' : rivalColor) : place?.playable ? 'p' : 'u';
       const w = drawText(ctx, place?.name ?? p.id, sx, sy, { scale: s, align: 'center', color, outline: '0' });
+      // „!": Burgrecht oder Rechte sind jetzt erschwinglich (main.js → updateRealmPanel)
+      if (this.chances?.has(p.id)) drawText(ctx, '!', Math.round(sx + w / 2 + 2 * s), sy, { scale: s, color: 'E', outline: '0' });
       // Wappen links neben dem Namen (src/render/sprites/arms.js)
       const arms = armsCanvas(p.id);
       if (arms) {

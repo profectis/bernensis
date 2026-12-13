@@ -246,7 +246,7 @@ html, body {
 
 /* --- Startbildschirm und Story (M4) --- */
 
-body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #toasts, body.title #quests { display: none !important; }
+body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #toasts, body.title #leftcol { display: none !important; }
 #minimap[hidden] { display: none; }
 #buildbar .bb-sep { width: 2px; align-self: stretch; margin: 4px 6px; background: var(--wood-light); box-shadow: 1px 0 0 var(--ink); }
 
@@ -344,7 +344,9 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 .start-foot a { color: var(--straw); }
 
 /* --- Aufträge (src/ui/quests.js) --- */
-#quests { position: fixed; left: 10px; top: 82px; width: 230px; font-size: 12px; padding: 4px 10px 6px; z-index: 4; }
+#leftcol { position: fixed; left: 10px; top: 82px; width: 230px; z-index: 4; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+#leftcol > .panel { pointer-events: auto; }
+#quests { font-size: 12px; padding: 4px 10px 6px; }
 #quests .q-head { color: var(--straw); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
 #quests .q-item { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--wood-light); cursor: default; }
 #quests .q-item:first-of-type { border-top: 0; padding-top: 0; }
@@ -355,6 +357,20 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #quests .q-due.bad { color: var(--red); }
 #quests .btn { font-size: 11px; padding: 2px 8px; }
 #quests .btn:disabled { opacity: 0.45; cursor: default; }
+
+/* --- Herrschaft (src/ui/realm.js) --- */
+#realm { font-size: 12px; padding: 4px 10px 6px; }
+#realm .r-head { color: var(--straw); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+#realm .r-item { margin-top: 4px; cursor: pointer; }
+#realm .r-item:hover .r-title { text-decoration: underline; }
+#realm .r-title { color: var(--gold); font-weight: bold; }
+#realm .r-title.ok::before { content: '✓ '; color: var(--green); }
+#realm .r-label { color: var(--straw); margin-top: 4px; }
+#realm .r-part { padding-left: 10px; }
+#realm .r-part.good { color: var(--green); }
+#realm .r-part.bad { color: var(--red); }
+#realm .r-more, #realm .r-foot { color: var(--straw); opacity: 0.85; margin-top: 4px; }
+#realm .r-foot { border-top: 1px solid var(--wood-light); padding-top: 4px; }
 
 /* --- Grösse der Oberfläche (Einstellungen): --ui setzt main.js ---
    Fest positionierte Teile werden per transform um ihre Ecke vergrössert (zoom würde auch die
@@ -367,7 +383,7 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #toasts { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; bottom: calc(10px + 74px * var(--ui)); }
 #inspect { transform: scale(var(--ui)); transform-origin: top right; top: calc(64px * var(--ui)); max-height: calc((100vh - 150px * var(--ui)) / var(--ui)); }
 #attribution { transform: scale(var(--ui)); transform-origin: bottom right; }
-#quests { transform: scale(var(--ui)); transform-origin: top left; top: calc(10px + 72px * var(--ui)); }
+#leftcol { transform: scale(var(--ui)); transform-origin: top left; top: calc(10px + 72px * var(--ui)); }
 #loading { transform: translate(-50%, -50%) scale(var(--ui)); }
 #tooltip { transform-origin: top left; }
 #tut-box { transform: scale(var(--ui)); transform-origin: top left; }

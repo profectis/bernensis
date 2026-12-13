@@ -355,6 +355,32 @@ function buildBakery(look) {
   return pb.toCanvas(0, look);
 }
 
+function buildChancery(look) {
+  const pb = new PixelBuffer(2 * TILE, TILE);
+  // Gepflästerter Hof
+  pb.rect(1, 1, 30, 14, 'u', G);
+  speckle(pb, 'u', [['t', 5], ['v', 9]], 41);
+  // Steinernes Amtshaus mit Walmdach aus Ziegeln, daneben der Treppenturm mit Schieferdach
+  hipRoof(pb, 2, 1, 18, 10, 'ziegel');
+  chimneyAt(pb, 6, 3);
+  tower(pb, 21, 2, 6, 'schiefer');
+  // Fahne am Turm
+  pb.rect(24, 1, 1, 4, 'k');
+  pb.rect(25, 1, 3, 2, 'P');
+  pb.set(26, 1, 'O');
+  // Schreibpult mit Urkunden und rotem Siegel vor dem Tor
+  pb.rect(4, 12, 7, 2, 'm');
+  pb.rect(4, 12, 7, 1, 'l');
+  pb.rect(5, 12, 2, 1, 'p');
+  pb.rect(8, 12, 2, 1, 'D');
+  pb.set(9, 13, 'P');
+  // Kiste mit Akten und ein Bänklein
+  pb.rect(14, 12, 3, 2, 'l');
+  pb.rect(14, 12, 3, 1, 'n');
+  pb.rect(22, 12, 6, 1, 'm');
+  return pb.toCanvas(0, look);
+}
+
 /** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
 export function buildBuildingSprites(look = null) {
   return {
@@ -373,6 +399,7 @@ export function buildBuildingSprites(look = null) {
     brunnen: [buildFountain(look)],
     muehle: [buildMill(look)],
     baeckerei: [buildBakery(look)],
+    kanzlei: [buildChancery(look)],
   };
 }
 

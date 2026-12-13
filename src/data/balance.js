@@ -147,3 +147,14 @@ export const PLEDGE = { share: 0.6, years: 2, redeemChance: 0.35, redeemChanceDe
 
 // Einfluss aus der Herrschaft: je verbündetem Ort und je übernommenem Ort (mal Grösse)
 export const REALM_INFLUENCE = { perAlly: 10, perPlace: 40 };
+
+// Kanzlei (seit 0.8.3): Der Stadtschreiber schliesst selbst Burgrechte und kauft Rechte im eigenen
+// Kanton, sobald Einfluss und Geld reichen. Je Kanzlei ein Schritt pro Woche (höchstens maxActions),
+// nur für Orte bis maxKm vom nächsten eigenen Ort. spend: Anteil der Kasse, den ein Schritt
+// höchstens kosten darf (0 = die Kanzlei ruht).
+export const CHANCERY = {
+  maxActions: 2,
+  maxKm: 25,
+  defaultMode: 'vorsichtig',
+  modes: { ruht: { spend: 0 }, vorsichtig: { spend: 0.5 }, eifrig: { spend: 1 } },
+};
