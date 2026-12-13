@@ -71,19 +71,22 @@ const CASTLE = (c) => [c + '...' + c, c + c + '.' + c + c, c + c + c + c + c, c 
 
 export const ARMS = {
   // --- Startorte ---
+  // Bern: in Rot ein goldener Schrägbalken, belegt mit einem schwarzen, rot bewehrten Bären, der
+  // den Balken hinaufsteigt (Kopf oben links)
   bern: shield((a) => {
     a.fill('P');
-    a.bend('O', 4);
-    a.stamp(['00...', '00000', '.0000', '.0..0'], 2, 4);
+    a.bend('O', 5);
+    a.stamp(['.0.......', '000......', '0000.....', '..0000...', '..00000..', '..00000..', '..0.0.0..', '..0.0..0.'], 0, 1);
   }),
   thun: shield((a) => {
     a.fill('P');
     a.bend('D', 3);
     a.stamp(STAR('0'), 0, 0);
   }),
+  // Reutigen: in Blau das goldene Hauszeichen des Hans Schütz – ein kleines h mit Kreuz am Schaft
   reutigen: shield((a) => {
     a.fill('N');
-    a.stamp(['..O..', '.OOO.', 'O.O.O', 'OOOOO', 'O...O', 'O...O', 'O...O'], 2, 2);
+    a.stamp(['.O...', 'OOO..', '.O...', '.O...', '.OOO.', '.O..O', '.O..O', '.O..O'], 2, 1);
   }),
   // --- weitere Orte ---
   koeniz: shield((a) => {
@@ -285,11 +288,12 @@ export const ARMS = {
   appenzell: shield((a) => a.stamp(BEAR('0'), 2, 1)),
   // Graubünden: Steinbock des Gotteshausbunds (Bistum Chur)
   gotteshausbund: shield((a) => a.stamp(['.0...', '0.0..', '..00.', '.000.', '.0000', '.000.', '.000.', '.0.0.', '0..0.'], 2, 1)),
+  // Thurgau: schräg geteilt von Silber (oben rechts) und Grün (unten links), zwei schreitende goldene Löwen
   thurgau: shield((a) => {
     a.fill('c');
-    for (let y = 0; y < 11; y++) for (let x = 0; x < 9; x++) if (x * 11 + y * 9 < 99) a.set(x, y, 'D');
-    a.stamp(['O..O', 'OOO.', 'O.O.'], 1, 2);
-    a.stamp(['O..O', 'OOO.', 'O.O.'], 4, 6);
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 9; x++) if (y * 9 < x * 11) a.set(x, y, 'D');
+    a.stamp(['O..O', 'OOO.', 'O.O.'], 4, 1);
+    a.stamp(['O..O', 'OOO.', 'O.O.'], 1, 6);
   }),
   tessin: shield((a) => a.perPale('P', 'N')),
   // Wallis: das ältere Banner des Bischofs von Sitten, noch ohne Sterne
