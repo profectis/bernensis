@@ -1094,6 +1094,10 @@ export const REALM_TEXTS = {
     title: '{platz} ist verloren',
     text: 'Mit dem letzten Recht ist {platz} an {rivale} gefallen. Ihre Vögte ziehen ein, und auf der Karte trägt der Ort nun fremde Farben.',
   },
+  rivalDefeated: {
+    title: '{Rivale} sind besiegt',
+    text: '{Rivale} haben im ganzen Land keinen Ort und kein Burgrecht mehr. Ihre Vögte packen ihre Truhen, die Banner werden eingeholt, und ihre Boten reiten zum letzten Mal aus dem Land. In {ort} läuten die Glocken.',
+  },
   // Siegtext je Kanton (ohne Eintrag: victory)
   victoryByCanton: {
     thurgau: {

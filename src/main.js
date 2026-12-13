@@ -24,6 +24,7 @@ import { QuestPanel } from './ui/quests.js';
 import { RealmPanel } from './ui/realm.js';
 import { realmOptions, chanceryCount, chanceryMode } from './core/chancery.js';
 import { armsUrl } from './render/sprites/arms.js';
+import { RIVAL_RULES } from './data/rivals.js';
 import { initRivals, rivalsFor, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
 import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
@@ -634,6 +635,7 @@ function doBurgrecht(id) {
   const before = rivalAt(state, id);
   if (!makeBurgrecht(state, id, influence(state).total)) return;
   if (before) hud.toast(TEXT.rivalLost(cap(before.rival.name), PLACES_BY_ID[id].name), 'good');
+  for (const ev of checkTakeovers(state)) onEvent(ev); // ein Rivale kann damit seinen letzten Halt verlieren
   const t = REALM_TEXTS.burgrecht;
   hud.toast(TEXT.burgrechtMade(PLACES_BY_ID[id].name), 'good');
   story({ title: realmText(t.title, id), text: [realmText(t.text, id)], art: PLACES_BY_ID[id].icon, choices: [{ label: TEXT.storyNext }] });
@@ -656,6 +658,20 @@ function doRight(kind, id, right) {
 
 function onRivalEvent(ev) {
   const rival = RIVALS_BY_ID[ev.rival];
+  if (ev.id === 'rivalDefeated') {
+    const t = REALM_TEXTS.rivalDefeated;
+    const fill = (x) => fillText(x, state).replaceAll('{rivale}', rival.name).replaceAll('{Rivale}', cap(rival.name));
+    const text = [fill(t.text), TEXT.rivalDefeatedGain(RIVAL_RULES.defeatInfluence)];
+    text.push(ev.left ? TEXT.rivalsLeft(ev.left) : TEXT.rivalsNoneLeft);
+    // nach dem Dialog der Übernahme, die ihn besiegt hat (der lädt erst noch die Ortskarte)
+    takeoverBusy.then(() => {
+      hud.toast(fill(TEXT.rivalDefeatedToast), 'good');
+      story({ title: fill(t.title), text, art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] });
+      refreshRealm();
+      updateHud();
+    });
+    return;
+  }
   const place = PLACES_BY_ID[ev.placeId];
   const fill = (t) => realmText(t, ev.placeId, ev.right).replaceAll('{rivale}', rival.name).replaceAll('{Rivale}', cap(rival.name));
   if (ev.id === 'rivalCourting') hud.toast(fill(TEXT.rivalCourting), 'bad');
@@ -670,6 +686,9 @@ function onRivalEvent(ev) {
 }
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Übernahmen laden ihre Ortskarte nach: Dialoge danach (Rivale besiegt, Sieg) warten darauf
+let takeoverBusy = Promise.resolve();
 
 async function onTakeover(id) {
   const p = PLACES_BY_ID[id];
@@ -1053,6 +1072,8 @@ function rivalLines() {
     const target = realm.rivals[r.id].target;
     out.push({ text: TEXT.rivalSummary(r.short, owned, allies, target ? PLACES_BY_ID[target].name : null) });
   }
+  const beaten = (realm.rivalsBeaten ?? []).map((id) => RIVALS_BY_ID[id]?.short).filter(Boolean);
+  if (beaten.length) out.push({ text: TEXT.rivalsBeaten(beaten.join(', ')), cls: 'good' });
   return out.length ? [{ text: TEXT.rivalsHead, cls: 'label' }, ...out] : [];
 }
 
@@ -1685,7 +1706,7 @@ function onEvent(ev) {
   }
   // Herrschaft: Dialoge bzw. Meldungen
   if (ev.id === 'takeover') {
-    onTakeover(ev.placeId);
+    takeoverBusy = takeoverBusy.then(() => onTakeover(ev.placeId)).catch((e) => console.error(e));
     return;
   }
   if (ev.id === 'pledgeFallen') {
@@ -1700,7 +1721,7 @@ function onEvent(ev) {
   }
   if (ev.id === 'victory') {
     const t = REALM_TEXTS.victoryByCanton?.[playerCanton()] ?? REALM_TEXTS.victory;
-    story({ title: t.title, text: t.text.map((x) => fillText(x, state)), art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] });
+    takeoverBusy.then(() => story({ title: t.title, text: t.text.map((x) => fillText(x, state)), art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] }));
     return;
   }
   let text = TEXT.events[ev.id];

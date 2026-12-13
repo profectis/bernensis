@@ -107,4 +107,5 @@ export const RIVAL_RULES = {
   buyBackFactor: 1.5, // Rechte eines Rivalen kosten dich so viel mehr
   contestFactor: 1.5, // Burgrecht mit einem Ort, der einem Rivalen gehört oder verbunden ist
   warnShare: 0.5, // ab diesem Anteil des Werbens gibt es eine Warnung
+  defeatInfluence: 40, // Ansehen, wenn ein Rivale keinen Ort und kein Burgrecht mehr hat (besiegt)
 };

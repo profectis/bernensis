@@ -34,14 +34,38 @@ export function initRivals(state) {
   realm.rivalAllies = {};
   realm.rivalRights = {};
   for (const r of rivalsFor(cantonOf(state.playerPlaceId), state.difficulty)) {
+    const seats = r.seats.filter((seat) => PLACES_BY_ID[seat] && !isOwned(state, seat));
+    if (!seats.length) continue; // Startort des Spielers war sein einziger Sitz
     realm.rivals[r.id] = { target: null, progress: 0, nextRight: null, warned: false };
-    for (const seat of r.seats) {
-      const p = PLACES_BY_ID[seat];
-      if (!p || isOwned(state, seat)) continue;
+    for (const seat of seats) {
       realm.rivalOwned[seat] = r.id;
-      for (const right of rightsOf(p)) realm.rivalRights[key(seat, right)] = r.id;
+      for (const right of rightsOf(PLACES_BY_ID[seat])) realm.rivalRights[key(seat, right)] = r.id;
     }
   }
+}
+
+/**
+ * Rivalen ohne eigenen Ort und ohne Burgrecht sind besiegt: Sie verlassen den Kanton, ihre
+ * übrigen Rechte fallen an die Herren zurück (zum gewöhnlichen Preis), dazu gibt es Ansehen.
+ * Ereignis rivalDefeated { rival }. Wer nie einen Ort hatte (Startort war sein einziger Sitz),
+ * verschwindet still.
+ */
+export function checkDefeats(state) {
+  const realm = state.realm;
+  const events = [];
+  if (!realm.rivals) return events;
+  const holds = (id) => Object.values(realm.rivalOwned).includes(id) || Object.values(realm.rivalAllies).includes(id);
+  for (const id of Object.keys(realm.rivals)) {
+    if (holds(id)) continue;
+    delete realm.rivals[id];
+    for (const [k, owner] of Object.entries(realm.rivalRights)) if (owner === id) delete realm.rivalRights[k];
+    const rival = RIVALS_BY_ID[id];
+    if (!rival?.seats.some((s) => s !== state.playerPlaceId)) continue;
+    realm.rivalsBeaten = [...(realm.rivalsBeaten ?? []), id];
+    if (state.story) state.story.influence = (state.story.influence ?? 0) + RIVAL_RULES.defeatInfluence;
+    events.push({ id: 'rivalDefeated', rival: id, left: Object.keys(realm.rivals).length });
+  }
+  return events;
 }
 
 /** Wer hält dieses Recht? Rivalen-id oder null. */

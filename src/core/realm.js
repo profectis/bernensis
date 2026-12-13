@@ -13,7 +13,7 @@ import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY } from '../
 import { DAYS_PER_YEAR } from './time.js';
 import { allBuildings } from './towns.js';
 import { tollFactor } from './housing.js';
-import { contestFactor, releaseToPlayer, rivalRight, clearRivalPlace, rivalsWeek } from './rivals.js';
+import { contestFactor, releaseToPlayer, rivalRight, clearRivalPlace, rivalsWeek, checkDefeats } from './rivals.js';
 
 export const PFUND = MONEY.pfennigPerSchilling * MONEY.schillingPerPfund;
 
@@ -213,6 +213,7 @@ export function checkTakeovers(state) {
     clearRivalPlace(state, place.id);
     events.push({ id: 'takeover', placeId: place.id });
   }
+  events.push(...checkDefeats(state));
   if (!state.realm.won && places.every((p) => isOwned(state, p.id))) {
     state.realm.won = true;
     events.push({ id: 'victory' });
