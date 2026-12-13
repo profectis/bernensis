@@ -91,6 +91,7 @@ function buildWindow() {
 const SMOKE_KEYS = ['v', 'u', 't'];
 const SMOKE_KEYS_SNOW = ['t', 's', 's'];
 const MAX_SMOKE = 700;
+const MAX_FLAKES = 2500;
 
 export class Effects {
   constructor() {
@@ -208,7 +209,8 @@ export class Effects {
 
   /** Flocken in Bildschirm-Pixeln; px = Grösse eines Welt-Pixels (Zoom), damit sie zur Pixelart passen. */
   updateSnow(dt, w, h, intensity, px) {
-    const want = Math.round(intensity * (w * h) / (px * px * 260));
+    // weit herausgezoomt (Regionskarte) nicht beliebig viele Flocken
+    const want = Math.min(MAX_FLAKES, Math.round(intensity * (w * h) / (px * px * 260)));
     while (this.flakes.length < want) {
       this.flakes.push({ x: Math.random() * w, y: Math.random() * h, near: Math.random() < 0.3, seed: Math.random() });
     }
@@ -229,13 +231,16 @@ export class Effects {
   drawSnow(ctx, w, h, px, ox, oy) {
     if (!this.flakes.length) return;
     const mod = (a, n) => ((a % n) + n) % n;
-    for (const f of this.flakes) {
-      const s = f.near ? 2 * px : px;
-      const k = f.near ? 0.9 : 0.6;
-      ctx.globalAlpha = k;
-      ctx.fillStyle = hex(f.near ? 'D' : 'C');
-      const par = f.near ? 1 : 0.6;
-      ctx.fillRect(Math.round(mod(f.x + ox * par, w) / px) * px, Math.round(mod(f.y + oy * par, h) / px) * px, s, s);
+    // in zwei Durchgängen (nah, fern), damit Farbe und Deckkraft nur zweimal wechseln
+    for (const near of [false, true]) {
+      const s = near ? 2 * px : px;
+      const par = near ? 1 : 0.6;
+      ctx.globalAlpha = near ? 0.9 : 0.6;
+      ctx.fillStyle = hex(near ? 'D' : 'C');
+      for (const f of this.flakes) {
+        if (f.near !== near) continue;
+        ctx.fillRect(Math.round(mod(f.x + ox * par, w) / px) * px, Math.round(mod(f.y + oy * par, h) / px) * px, s, s);
+      }
     }
     ctx.globalAlpha = 1;
   }

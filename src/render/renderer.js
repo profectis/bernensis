@@ -20,6 +20,8 @@ import { PLACES_BY_ID } from '../data/places.js';
 import { CANTONS_BY_ID } from '../data/cantons.js';
 
 const CHUNK = 32; // Tiles pro Chunk-Kante
+const CHUNK_BUDGET_MS = 12; // so lange darf ein Bild fehlende Chunks zeichnen
+const MAX_CHUNKS = 160; // so viele Chunks bleiben höchstens gespeichert
 const SNOW_LINE = 2050;
 
 // Kanten für weiche Übergänge: strip() = Streifen der Tiefe d an Position k,
@@ -56,6 +58,9 @@ export class Renderer {
     this.map = null;
     this.view = null;
     this.chunks = new Map();
+    this.kept = new Map(); // Karte → { tiles, chunks, thumb } (zuletzt verlassene Karte ohne Bebauung)
+    this.thumb = null; // 1 Pixel je Tile: Platzhalter, bis ein Chunk gezeichnet ist
+    this.frame = 0;
     this.dpr = 1;
   }
 
@@ -111,14 +116,33 @@ export class Renderer {
    *         settlement?: { objects, occupied, path, field? } }
    */
   setMap(map, view) {
+    // Karten ohne Bebauung (Regions- und Schweizer Karte) behalten ihr Raster und ihre Chunks:
+    // Der Wechsel zurück von einer Ortskarte ist dann sofort da.
+    if (this.map && !this.settlement) this.kept.set(this.map, { tiles: this.tiles(), chunks: this.chunks, thumb: this.thumb });
+    else this.chunks.clear();
     this.map = map;
     this.view = view;
     this.settlement = null;
     this.blocked = null;
     this.fieldKind = null;
-    this.prepareTiles();
+    const kept = view.settlement ? null : this.kept.get(map);
+    this.kept.delete(map);
+    while (this.kept.size > 1) this.kept.delete(this.kept.keys().next().value); // höchstens eine weitere Karte
+    if (kept) {
+      Object.assign(this, kept.tiles);
+      this.chunks = kept.chunks;
+      this.thumb = kept.thumb;
+    } else {
+      this.prepareTiles();
+      this.chunks = new Map();
+      this.thumb = null;
+    }
     this.setSettlement(view.settlement ?? null);
-    this.chunks.clear();
+  }
+
+  tiles() {
+    const { base, variant, prio, flowers, shade, isWater } = this;
+    return { base, variant, prio, flowers, shade, isWater };
   }
 
   /**
@@ -204,18 +228,40 @@ export class Renderer {
   // -------------------------------------------------------------------------
   // Chunks
 
-  getChunk(cx, cy) {
-    const key = cy * 10000 + cx;
-    let c = this.chunks.get(key);
-    if (!c) {
-      c = { canvas: this.buildChunk(cx, cy), gen: this.lookGen };
-      this.chunks.set(key, c);
-    }
-    return c;
+  rebuildChunk(cx, cy) {
+    this.chunks.set(cy * 10000 + cx, { canvas: this.buildChunk(cx, cy), gen: this.lookGen, used: this.frame });
   }
 
-  rebuildChunk(cx, cy) {
-    this.chunks.set(cy * 10000 + cx, { canvas: this.buildChunk(cx, cy), gen: this.lookGen });
+  /** Alte Chunks verwerfen, wenn es zu viele werden (je Chunk rund 1 MB Speicher). */
+  trimChunks() {
+    if (this.chunks.size <= MAX_CHUNKS) return;
+    const old = [...this.chunks].sort((a, b) => a[1].used - b[1].used);
+    for (const [key] of old.slice(0, this.chunks.size - MAX_CHUNKS)) this.chunks.delete(key);
+  }
+
+  /**
+   * Kleines Bild der Karte (1 Pixel je Tile, Farbe aus der Mitte des Tiles im Atlas) als
+   * Platzhalter für Chunks, die in diesem Bild noch nicht gezeichnet werden konnten.
+   */
+  thumbnail() {
+    if (this.thumb?.gen === this.lookGen) return this.thumb.canvas;
+    const m = this.map;
+    const A = this.atlas;
+    const atlas = A.canvas.getContext('2d').getImageData(0, 0, A.canvas.width, A.canvas.height);
+    const canvas = makeCanvas(m.width, m.height);
+    const g = canvas.getContext('2d');
+    const img = g.createImageData(m.width, m.height);
+    const half = TILE >> 1;
+    for (let i = 0, N = m.width * m.height; i < N; i++) {
+      const k = ((A.sy(this.base[i]) + half) * atlas.width + A.sx(this.variant[i], this.shade[i]) + half) * 4;
+      img.data[i * 4] = atlas.data[k];
+      img.data[i * 4 + 1] = atlas.data[k + 1];
+      img.data[i * 4 + 2] = atlas.data[k + 2];
+      img.data[i * 4 + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    this.thumb = { canvas, gen: this.lookGen };
+    return canvas;
   }
 
   /** Höchstens einen fehlenden Nachbar-Chunk pro Bild vorab zeichnen (ruckelfreies Scrollen). */
@@ -437,20 +483,34 @@ export class Renderer {
     const cy0 = Math.floor(ty0 / CHUNK);
     const cx1 = Math.floor(tx1 / CHUNK);
     const cy1 = Math.floor(ty1 / CHUNK);
+    // Fehlende Chunks innerhalb eines Zeitbudgets zeichnen, sonst kurz den Platzhalter zeigen
+    // (sonst stockt das Bild beim Wechsel auf eine grosse Karte)
+    this.frame++;
     const stale = [];
+    const t0 = performance.now();
     for (let cy = cy0; cy <= cy1; cy++) {
       for (let cx = cx0; cx <= cx1; cx++) {
-        const c = this.getChunk(cx, cy);
+        const key = cy * 10000 + cx;
+        if (!this.chunks.has(key) && performance.now() - t0 < CHUNK_BUDGET_MS) this.rebuildChunk(cx, cy);
+        const c = this.chunks.get(key);
+        if (!c) {
+          const n = CHUNK;
+          ctx.drawImage(this.thumbnail(), cx * n, cy * n, n, n, ox + cx * size, oy + cy * size, size, size);
+          stale.push([cx, cy]);
+          continue;
+        }
+        c.used = this.frame;
         if (c.gen !== this.lookGen) stale.push([cx, cy]);
         ctx.drawImage(c.canvas, ox + cx * size, oy + cy * size, size, size);
       }
     }
-    const t0 = performance.now();
+    const t1 = performance.now();
     for (const [cx, cy] of stale) {
       this.rebuildChunk(cx, cy);
-      if (performance.now() - t0 > 6) break;
+      if (performance.now() - t1 > 6) break;
     }
     if (!stale.length) this.prefetchChunk(cx0 - 1, cy0 - 1, cx1 + 1, cy1 + 1);
+    this.trimChunks();
 
     // Welt-Ebenen
     ctx.setTransform(z, 0, 0, z, ox, oy);

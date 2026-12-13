@@ -18,31 +18,41 @@ export class Minimap {
     const base = makeCanvas(W, H);
     const bctx = base.getContext('2d');
     const img = bctx.createImageData(W, H);
+    const data = img.data;
+    data.set(this.terrain(map, renderer)); // Gelände mit Relief, je Karte nur einmal gerechnet
     const owned = renderer.view.ownedRegions;
     const allied = renderer.view.alliedRegions ?? new Set();
-    const overview = renderer.view.mode === 'overview';
-    const outside = overview ? map.outside() : null;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        const t = map.terrainAt(x, y);
-        let key = shadeKey(t.color, Math.max(-2, Math.min(1, renderer.shade[i])));
-        if (t.id === 'gebirge' && map.elevation[i] > 2050) key = 'C';
-        const r = map.region[i];
-        let rgb = RGB[key];
-        const rival = overview && !owned.has(r) && !allied.has(r) ? renderer.view.rivalRegions?.get(r) : null;
-        if (overview && (owned.has(r) || allied.has(r) || rival)) {
-          const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {
-            const nx = x + dx;
-            const ny = y + dy;
-            return map.inBounds(nx, ny) && map.region[ny * W + nx] !== r;
-          });
-          const mark = owned.has(r) ? 'O' : allied.has(r) ? 'N' : rival.color;
-          // Kantonsfärbung: Gebiet getönt, Rand voll
-          rgb = edge ? RGB[mark] : rgb.map((c, k) => Math.round(c * 0.72 + RGB[mark][k] * 0.28));
+    const rivals = renderer.view.rivalRegions;
+    if (renderer.view.mode === 'overview') {
+      // Kantonsfärbung: Gebiet getönt, Rand voll; ausserhalb des Kantons abgedunkelt
+      const reg = map.region;
+      const outside = map.outside();
+      const marks = new Map(); // Region → Farbe der Markierung (oder null)
+      const markOf = (r) => {
+        if (!marks.has(r)) {
+          const rival = !owned.has(r) && !allied.has(r) ? rivals?.get(r) : null;
+          marks.set(r, owned.has(r) ? RGB.O : allied.has(r) ? RGB.N : rival ? RGB[rival.color] : null);
         }
-        if (outside?.[i]) rgb = rgb.map((v, k) => Math.round(v * 0.62 + RGB.k[k] * 0.38)); // ausserhalb des Kantons
-        img.data.set([...rgb, 255], i * 4);
+        return marks.get(r);
+      };
+      const [kr, kg, kb] = RGB.k;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const o = i * 4;
+          const r = reg[i];
+          const mark = r ? markOf(r) : null;
+          if (mark) {
+            const edge = (x + 1 < W && reg[i + 1] !== r) || (x > 0 && reg[i - 1] !== r)
+              || (y + 1 < H && reg[i + W] !== r) || (y > 0 && reg[i - W] !== r);
+            for (let k = 0; k < 3; k++) data[o + k] = edge ? mark[k] : Math.round(data[o + k] * 0.72 + mark[k] * 0.28);
+          }
+          if (outside[i]) {
+            data[o] = Math.round(data[o] * 0.62 + kr * 0.38);
+            data[o + 1] = Math.round(data[o + 1] * 0.62 + kg * 0.38);
+            data[o + 2] = Math.round(data[o + 2] * 0.62 + kb * 0.38);
+          }
+        }
       }
     }
     bctx.putImageData(img, 0, 0);
@@ -58,6 +68,28 @@ export class Minimap {
     this.canvas.style.height = `${this.canvas.height / dpr}px`;
     this.scale = k;
     this.ctx.imageSmoothingEnabled = k < 1; // verkleinert: mitteln, damit Flüsse nicht verschwinden
+  }
+
+  /** Geländefarben (RGBA je Tile) einer Karte; hängt nur von Karte und Relief ab. */
+  terrain(map, renderer) {
+    if (this.terrainOf?.map === map && this.terrainOf.shade === renderer.shade) return this.terrainOf.data;
+    const { width: W, height: H } = map;
+    const data = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const t = map.terrainAt(x, y);
+        let key = shadeKey(t.color, Math.max(-2, Math.min(1, renderer.shade[i])));
+        if (t.id === 'gebirge' && map.elevation[i] > 2050) key = 'C';
+        const rgb = RGB[key];
+        data[i * 4] = rgb[0];
+        data[i * 4 + 1] = rgb[1];
+        data[i * 4 + 2] = rgb[2];
+        data[i * 4 + 3] = 255;
+      }
+    }
+    this.terrainOf = { map, shade: renderer.shade, data };
+    return data;
   }
 
   draw(camera) {
