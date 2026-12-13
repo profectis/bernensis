@@ -88,6 +88,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.8.3: Liste „Herrschaft" links (was du jetzt erwerben kannst, sonst das nächste Ziel), ! hinter
   erschwinglichen Orten auf der Regionskarte, Meldung bei neuen Möglichkeiten und die Kanzlei (Taste T),
   die umliegende Orte selbst per Burgrecht und Rechtekauf übernimmt.
+- 0.8.4: Rivalen ohne Ort und Burgrecht sind besiegt (Meldung, Ansehen, ihre übrigen Rechte fallen an
+  die Herren zurück); flüssiger Wechsel zurück auf die Regionskarte (Karte und Chunks bleiben
+  gespeichert, Zeitbudget mit Platzhalter, schnellere Minikarte, begrenzter Schneefall).
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
