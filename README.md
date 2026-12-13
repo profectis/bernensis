@@ -85,6 +85,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Juragewässerkorrektion (höhere Seen, St. Petersinsel als Insel, Grosses Moos als Sumpf, Aare im
   alten Lauf). Jeder Ort ist startbar, mit eigener, recherchierter Einleitung und Ereignissen nach
   Landschaft (See, Gebirge, Moos, Jura, Emmental, Rebberge, Klöster).
+- 0.8.3: Liste „Herrschaft" links (was du jetzt erwerben kannst, sonst das nächste Ziel), ! hinter
+  erschwinglichen Orten auf der Regionskarte, Meldung bei neuen Möglichkeiten und die Kanzlei (Taste T),
+  die umliegende Orte selbst per Burgrecht und Rechtekauf übernimmt.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
