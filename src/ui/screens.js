@@ -38,7 +38,8 @@ export class Screens {
    * Zwei Schritte:
    *   step 'canton': cantons [{ id, name, arms, info }], others [{ id, name, arms, lage }] (folgen),
    *     onCanton(id), onFocus(id)
-   *   step 'place': canton (Name), places [{ id, name, icon, difficulty, info, population }],
+   *   step 'place': canton (Name), places [{ id, name, icon, difficulty, info, population, suggested }]
+   *     – die vorgeschlagenen als Karten, alle in einer Suchliste; pickStartPlace(id) wählt von aussen,
    *     onStart(placeId, mode), onFocus(placeId), onBack() (zurück zur Kantonswahl),
    *     rivals(mode) → Kurznamen der Rivalen
    * resume: Text für „Weiterspielen" oder null; onResume()
@@ -67,9 +68,10 @@ export class Screens {
     cont.onclick = () => onResume();
 
     const items = cantonStep ? cantons : places;
-    let chosen = items[0]?.id;
+    const suggested = cantonStep ? items : items.filter((p) => p.suggested);
+    let chosen = (suggested[0] ?? items[0])?.id;
     const go = (id) => (cantonStep ? onCanton(id) : onStart(id, mode));
-    const cards = items.map((p) => {
+    const card = (p) => {
       const b = document.createElement('button');
       b.className = 'btn place-card';
       const img = document.createElement('img');
@@ -94,8 +96,50 @@ export class Screens {
       b.addEventListener('mouseenter', () => onFocus(p.id));
       b.addEventListener('mouseleave', () => onFocus(chosen));
       return [p.id, b];
-    });
-    $('start-places').replaceChildren(...cards.map(([, b]) => b));
+    };
+    // Karten: die Vorschläge, dazu oben der gewählte Ort, wenn er keiner davon ist
+    let cards = [];
+    const showCards = () => {
+      const extra = suggested.some((p) => p.id === chosen) ? [] : items.filter((p) => p.id === chosen);
+      cards = [...extra, ...suggested].map(card);
+      $('start-places').replaceChildren(...cards.map(([, b]) => b));
+    };
+
+    // Alle Orte des Kantons als Suchliste
+    const all = $('start-all');
+    all.hidden = cantonStep || items.length <= suggested.length;
+    let entries = [];
+    if (!all.hidden) {
+      $('start-all-label').textContent = TEXT.startAll(items.length);
+      const search = $('start-search');
+      search.placeholder = TEXT.startSearch;
+      search.value = '';
+      const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      entries = [...items].sort((a, b) => a.name.localeCompare(b.name, 'de')).map((p) => {
+        const b = document.createElement('button');
+        b.className = `btn ${p.difficulty}`;
+        b.textContent = p.name;
+        b.title = `${p.name}: ${TEXT.startDifficulty(TEXT.difficulty[p.difficulty])}`;
+        b.addEventListener('click', () => pick(p.id));
+        b.addEventListener('dblclick', () => go(p.id));
+        b.addEventListener('mouseenter', () => onFocus(p.id));
+        b.addEventListener('mouseleave', () => onFocus(chosen));
+        return [p.id, b, plain(p.name)];
+      });
+      $('start-list').replaceChildren(...entries.map(([, b]) => b));
+      search.oninput = () => {
+        const q = plain(search.value.trim());
+        for (const [, b, key] of entries) b.hidden = q !== '' && !key.includes(q);
+        const hits = entries.filter(([, b]) => !b.hidden);
+        if (hits.length === 1) pick(hits[0][0]);
+      };
+      search.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          const hit = entries.find(([, b]) => !b.hidden);
+          if (hit) go(hit[0]);
+        }
+      };
+    }
 
     // Kantone, die noch folgen: kleine Wappen mit Erklärung
     const more = [document.createElement('span')];
@@ -122,9 +166,13 @@ export class Screens {
 
     const pick = (id) => {
       chosen = id;
+      if (!cantonStep) showCards();
       for (const [k, b] of cards) b.classList.toggle('active', k === id);
+      for (const [k, b] of entries) b.classList.toggle('active', k === id);
       onFocus(id);
     };
+    this.pickStartPlace = cantonStep ? null : (id) => items.some((p) => p.id === id) && pick(id);
+    showCards();
     const setMode = (m) => {
       mode = m;
       this.mode = m; // bleibt beim Wechsel zwischen den Schritten

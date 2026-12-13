@@ -12,7 +12,10 @@
 //   harvest (Faktor auf die Ernte der Höfe), snow (Monate mit Schnee, Januar … Dezember).
 // lord: Herr des Ortes um 1300 (vereinfacht); rights: Herrschaftsrechte (Typen aus rights.js,
 //   sonst DEFAULT_RIGHTS nach kind); debt: verschuldeter Herr – löst Pfänder selten aus.
-// canton: Kanton (src/data/cantons.js), ohne Angabe Bern – jeder spielbare Kanton hat drei Startorte.
+// canton: Kanton (src/data/cantons.js), ohne Angabe Bern – jeder spielbare Kanton hat drei vorgeschlagene
+//   Startorte (suggested); startbar ist jeder Ort, fehlende Werte setzt PLACE_DEFAULTS unten.
+// alt: Höhe über Meer (Bergorte: rauheres Klima, siehe MOUNTAIN_CLIMATE); landmarks: besondere Bauten
+//   des Ortskerns, wenn kein ganzes settlement angegeben ist.
 // Neue Orte = neuer Eintrag hier (Bern zuerst: Regionen in den Karten zählen nach der Reihenfolge); Story-Texte (Einleitung, Ereignisse) in src/data/story.js.
 
 export const PLACES = [
@@ -20,7 +23,7 @@ export const PLACES = [
     id: 'bern', name: 'Bern', kind: 'stadt', icon: 'bern',
     lord: 'Schultheiss und Rat',
     lv95: [2601000, 1199700], weight: 1.5,
-    playable: true, difficulty: 'leicht',
+    suggested: true, difficulty: 'leicht',
     settlement: {
       layout: 'stadt', houses: 60,
       landmarks: [
@@ -35,7 +38,7 @@ export const PLACES = [
     id: 'thun', name: 'Thun', kind: 'burg', icon: 'thun',
     lord: 'Grafen von Kyburg', debt: true, rights: ['twing', 'markt', 'burg', 'fischenz'],
     lv95: [2614550, 1178750], weight: 1.35,
-    playable: true, difficulty: 'mittel',
+    suggested: true, difficulty: 'mittel',
     localCenter: [2615100, 1177900], // Ortskarte mit dem Ausfluss der Aare aus dem Thunersee
     settlement: {
       layout: 'burg', houses: 16,
@@ -47,7 +50,7 @@ export const PLACES = [
     id: 'reutigen', name: 'Reutigen', kind: 'dorf', icon: 'reutigen',
     lord: 'Herren von Strättligen', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'],
     lv95: [2613880, 1171450], weight: 1.0,
-    playable: true, difficulty: 'schwer',
+    suggested: true, difficulty: 'schwer',
     localCenter: [2614000, 1171000], // Ortskarte: Hang der Stockhornkette und Talboden der Kander
     settlement: {
       layout: 'dorf', houses: 6,
@@ -58,7 +61,7 @@ export const PLACES = [
     climate: { heating: 1.4, harvest: 0.85, snow: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1] },
   },
 
-  // Weitere Orte – vorerst nicht spielbar, aber mit Gemeindegebiet.
+  // Weitere Orte – startbar mit den Vorgaben aus PLACE_DEFAULTS.
   { id: 'koeniz', name: 'Köniz', kind: 'dorf', icon: 'weiler', lv95: [2598200, 1196910], lord: 'Deutschordenshaus Köniz', rights: ['twing', 'zehnt', 'kirchensatz'] },
   { id: 'muri', name: 'Muri', gemeinde: 'Muri bei Bern', kind: 'dorf', icon: 'weiler', lv95: [2603680, 1197830] },
   { id: 'bolligen', name: 'Bolligen', kind: 'dorf', icon: 'weiler', lv95: [2604460, 1202740] },
@@ -71,25 +74,87 @@ export const PLACES = [
   { id: 'gerzensee', name: 'Gerzensee', kind: 'dorf', icon: 'weiler', lv95: [2608050, 1187510] },
   { id: 'oberdiessbach', name: 'Oberdiessbach', kind: 'dorf', icon: 'weiler', lv95: [2613710, 1187580] },
   { id: 'kiesen', name: 'Kiesen', kind: 'dorf', icon: 'weiler', lv95: [2611270, 1185500] },
-  { id: 'riggisberg', name: 'Riggisberg', kind: 'dorf', icon: 'weiler', lv95: [2603000, 1184380] },
-  { id: 'schwarzenburg', name: 'Schwarzenburg', kind: 'dorf', icon: 'weiler', lv95: [2592550, 1185300], lord: 'Grafen von Savoyen (Grasburg)', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'riggisberg', name: 'Riggisberg', kind: 'dorf', icon: 'weiler', lv95: [2603000, 1184380], alt: 763 },
+  { id: 'schwarzenburg', name: 'Schwarzenburg', kind: 'dorf', icon: 'weiler', lv95: [2592550, 1185300], alt: 792, lord: 'Grafen von Savoyen (Grasburg)', rights: ['twing', 'zehnt', 'burg'] },
   { id: 'wattenwil', name: 'Wattenwil', kind: 'dorf', icon: 'weiler', lv95: [2605390, 1179920] },
   { id: 'blumenstein', name: 'Blumenstein', kind: 'dorf', icon: 'weiler', lv95: [2606250, 1176640], lord: 'Herren von Blumenstein', rights: ['twing', 'zehnt', 'burg'] },
   { id: 'uetendorf', name: 'Uetendorf', kind: 'dorf', icon: 'weiler', lv95: [2610090, 1180410] },
   { id: 'thierachern', name: 'Thierachern', kind: 'dorf', icon: 'weiler', lv95: [2610460, 1178090] },
   { id: 'amsoldingen', name: 'Amsoldingen', kind: 'dorf', icon: 'weiler', lv95: [2610860, 1175170], lord: 'Chorherrenstift Amsoldingen', rights: ['twing', 'zehnt', 'kirchensatz'] },
   { id: 'steffisburg', name: 'Steffisburg', kind: 'dorf', icon: 'weiler', lv95: [2614870, 1180880], lord: 'Grafen von Kyburg', debt: true },
-  { id: 'hilterfingen', name: 'Hilterfingen', kind: 'dorf', icon: 'weiler', lv95: [2616740, 1176080], lord: 'Freiherren von Eschenbach', rights: ['twing', 'zehnt', 'fischenz'] },
-  { id: 'sigriswil', name: 'Sigriswil', kind: 'dorf', icon: 'weiler', lv95: [2621020, 1174060], rights: ['twing', 'zehnt', 'wald'] },
-  { id: 'spiez', name: 'Spiez', kind: 'dorf', icon: 'weiler', lv95: [2618480, 1170590], lord: 'Freiherren von Strättligen', rights: ['twing', 'zehnt', 'burg', 'fischenz'] },
+  { id: 'hilterfingen', name: 'Hilterfingen', kind: 'dorf', icon: 'weiler', lv95: [2616740, 1176080], lord: 'Freiherren von Eschenbach', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
+  { id: 'sigriswil', name: 'Sigriswil', kind: 'dorf', icon: 'weiler', lv95: [2621020, 1174060], alt: 800, rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'spiez', name: 'Spiez', kind: 'dorf', icon: 'weiler', lv95: [2618480, 1170590], lord: 'Freiherren von Strättligen', rights: ['twing', 'zehnt', 'burg', 'fischenz'], start: { buildings: { fischer: 1 } } },
   { id: 'wimmis', name: 'Wimmis', kind: 'dorf', icon: 'weiler', lv95: [2615320, 1169420], lord: 'Freiherren von Weissenburg', rights: ['twing', 'zehnt', 'burg', 'wald'] },
+
+  // --- Seeland ---
+  { id: 'biel', name: 'Biel', kind: 'stadt', icon: 'bern', lv95: [2585437, 1220654], lord: 'Fürstbischof von Basel', gemeinde: 'Biel/Bienne', rights: ['twing', 'zehnt', 'markt', 'fischenz'], start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'kirche', name: 'Stadtkirche St. Benedikt' }, { type: 'markt', name: 'Ring' }] },
+  { id: 'nidau', name: 'Nidau', kind: 'burg', icon: 'thun', lv95: [2585014, 1219744], lord: 'Grafen von Neuenburg-Nidau', rights: ['twing', 'markt', 'burg', 'fischenz'], start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'schloss', name: 'Schloss Nidau' }] },
+  { id: 'bueren', name: 'Büren', kind: 'burg', icon: 'thun', lv95: [2594970, 1220974], lord: 'Grafen von Strassberg', gemeinde: 'Büren an der Aare', debt: true, landmarks: [{ type: 'schloss', name: 'Burg Büren' }] },
+  { id: 'aarberg', name: 'Aarberg', kind: 'burg', icon: 'thun', lv95: [2587787, 1210502], lord: 'Grafen von Aarberg', debt: true, landmarks: [{ type: 'schloss', name: 'Burg Aarberg' }] },
+  { id: 'erlach', name: 'Erlach', kind: 'burg', icon: 'thun', lv95: [2574057, 1210336], lord: 'Grafen von Neuenburg-Nidau', rights: ['twing', 'markt', 'burg', 'fischenz'], start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'schloss', name: 'Schloss Erlach' }] },
+  { id: 'ins', name: 'Ins', kind: 'dorf', icon: 'weiler', lv95: [2574714, 1206146], lord: 'Grafen von Neuenburg-Nidau' },
+  { id: 'lyss', name: 'Lyss', kind: 'dorf', icon: 'weiler', lv95: [2589952, 1213672], lord: 'Grafen von Aarberg' },
+  { id: 'twann', name: 'Twann', kind: 'dorf', icon: 'weiler', lv95: [2578588, 1216028], lord: 'Grafen von Neuenburg-Nidau', gemeinde: 'Twann-Tüscherz', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
+
+  // --- Nördlich von Bern ---
+  { id: 'muenchenbuchsee', name: 'Münchenbuchsee', kind: 'dorf', icon: 'weiler', lv95: [2600901, 1207850], lord: 'Johanniter-Kommende Buchsee', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Kirche der Johanniter' }] },
+  { id: 'jegenstorf', name: 'Jegenstorf', kind: 'dorf', icon: 'weiler', lv95: [2605208, 1211032], lord: 'Herren von Jegenstorf', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'fraubrunnen', name: 'Fraubrunnen', kind: 'dorf', icon: 'weiler', lv95: [2606473, 1214831], lord: 'Zisterzienserinnenkloster Fraubrunnen', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Klosterkirche Fraubrunnen' }] },
+  { id: 'frienisberg', name: 'Frienisberg', kind: 'dorf', icon: 'weiler', lv95: [2591833, 1208467], lord: 'Zisterzienserkloster Frienisberg', gemeinde: 'Seedorf (BE)', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'], landmarks: [{ type: 'kapelle', name: 'Klosterkirche Frienisberg' }] },
+  { id: 'laupen', name: 'Laupen', kind: 'burg', icon: 'thun', lv95: [2584769, 1194796], lord: 'Reichsvogtei Laupen', debt: true, landmarks: [{ type: 'schloss', name: 'Schloss Laupen' }] },
+  { id: 'utzenstorf', name: 'Utzenstorf', kind: 'dorf', icon: 'weiler', lv95: [2609093, 1219653], lord: 'Grafen von Kyburg (Burg Landshut)', rights: ['twing', 'zehnt', 'burg'] },
+
+  // --- Emmental ---
+  { id: 'burgdorf', name: 'Burgdorf', kind: 'stadt', icon: 'bern', lv95: [2613824, 1212085], lord: 'Grafen von Kyburg', debt: true, landmarks: [{ type: 'schloss', name: 'Schloss Burgdorf' }, { type: 'kirche', name: 'Stadtkirche' }, { type: 'markt', name: 'Kornhausmarkt' }] },
+  { id: 'kirchberg', name: 'Kirchberg', kind: 'dorf', icon: 'weiler', lv95: [2611017, 1215126], lord: 'Grafen von Kyburg', gemeinde: 'Kirchberg (BE)', rights: ['twing', 'zehnt', 'markt'] },
+  { id: 'sumiswald', name: 'Sumiswald', kind: 'dorf', icon: 'weiler', lv95: [2623244, 1208694], alt: 700, lord: 'Deutschordenskommende Sumiswald', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Kirche des Deutschen Ordens' }] },
+  { id: 'langnau', name: 'Langnau', kind: 'dorf', icon: 'weiler', lv95: [2626339, 1198625], alt: 674, lord: 'Freiherren von Signau', gemeinde: 'Langnau im Emmental', rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'signau', name: 'Signau', kind: 'dorf', icon: 'weiler', lv95: [2621847, 1196729], alt: 686, lord: 'Freiherren von Signau', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'trub', name: 'Trub', kind: 'dorf', icon: 'weiler', lv95: [2633312, 1199071], alt: 812, lord: 'Benediktinerkloster Trub', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'], landmarks: [{ type: 'kapelle', name: 'Klosterkirche Trub' }] },
+
+  // --- Oberaargau ---
+  { id: 'langenthal', name: 'Langenthal', kind: 'dorf', icon: 'weiler', lv95: [2626666, 1229104], lord: 'Zisterzienserkloster St. Urban', rights: ['twing', 'zehnt', 'markt'] },
+  { id: 'herzogenbuchsee', name: 'Herzogenbuchsee', kind: 'dorf', icon: 'weiler', lv95: [2620241, 1226365], lord: 'Kloster St. Peter im Schwarzwald', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Priorat St. Peter' }] },
+  { id: 'wangen', name: 'Wangen', kind: 'burg', icon: 'thun', lv95: [2616359, 1231349], lord: 'Grafen von Kyburg', gemeinde: 'Wangen an der Aare', debt: true, landmarks: [] },
+  { id: 'aarwangen', name: 'Aarwangen', kind: 'dorf', icon: 'weiler', lv95: [2625054, 1232190], lord: 'Freiherren von Aarwangen', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'huttwil', name: 'Huttwil', kind: 'burg', icon: 'thun', lv95: [2630573, 1218242], lord: 'Grafen von Kyburg', debt: true, landmarks: [] },
+  { id: 'wiedlisbach', name: 'Wiedlisbach', kind: 'burg', icon: 'thun', lv95: [2615532, 1233310], lord: 'Grafen von Froburg', landmarks: [] },
+
+  // --- Oberland ---
+  { id: 'aarmuehle', name: 'Aarmühle', kind: 'dorf', icon: 'weiler', lv95: [2631765, 1170465], lord: 'Augustinerpropstei Interlaken', gemeinde: 'Interlaken', rights: ['twing', 'zehnt', 'kirchensatz', 'fischenz'], start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'kapelle', name: 'Klosterkirche Interlaken' }] },
+  { id: 'unterseen', name: 'Unterseen', kind: 'burg', icon: 'thun', lv95: [2631120, 1170635], lord: 'Freiherren von Eschenbach', debt: true, start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'schloss', name: 'Burg Unterseen' }] },
+  { id: 'brienz', name: 'Brienz', kind: 'dorf', icon: 'weiler', lv95: [2645222, 1178307], lord: 'Freiherren von Ringgenberg', gemeinde: 'Brienz (BE)', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
+  { id: 'meiringen', name: 'Meiringen', kind: 'dorf', icon: 'weiler', lv95: [2657239, 1175461], alt: 599, lord: 'Landleute des Oberhasli (reichsfrei)', rights: ['twing', 'zehnt', 'markt'] },
+  { id: 'grindelwald', name: 'Grindelwald', kind: 'dorf', icon: 'weiler', lv95: [2645505, 1163869], alt: 1034, lord: 'Augustinerpropstei Interlaken', rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'lauterbrunnen', name: 'Lauterbrunnen', kind: 'dorf', icon: 'weiler', lv95: [2635862, 1160760], alt: 796, lord: 'Augustinerpropstei Interlaken', rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'frutigen', name: 'Frutigen', kind: 'dorf', icon: 'weiler', lv95: [2615834, 1159702], alt: 799, lord: 'Herren von Kien (Tellenburg)', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'adelboden', name: 'Adelboden', kind: 'dorf', icon: 'weiler', lv95: [2609249, 1149075], alt: 1350, lord: 'Herren von Kien', rights: ['twing', 'zehnt', 'wald'] },
+  { id: 'erlenbach', name: 'Erlenbach', kind: 'dorf', icon: 'weiler', lv95: [2608781, 1167765], alt: 707, lord: 'Freiherren von Weissenburg', gemeinde: 'Erlenbach im Simmental' },
+  { id: 'zweisimmen', name: 'Zweisimmen', kind: 'dorf', icon: 'weiler', lv95: [2594849, 1155894], alt: 947, lord: 'Freiherren von Weissenburg', rights: ['twing', 'zehnt', 'burg'] },
+  { id: 'saanen', name: 'Saanen', kind: 'dorf', icon: 'weiler', lv95: [2586312, 1148688], alt: 1011, lord: 'Grafen von Greyerz', debt: true, rights: ['twing', 'zehnt', 'markt'] },
+  { id: 'lenk', name: 'Lenk', kind: 'dorf', icon: 'weiler', lv95: [2600364, 1145133], alt: 1064, lord: 'Freiherren von Raron', rights: ['twing', 'zehnt', 'wald'] },
+
+  // --- Berner Jura ---
+  { id: 'laneuveville', name: 'La Neuveville', kind: 'burg', icon: 'thun', lv95: [2573565, 1212545], lord: 'Fürstbischof von Basel', rights: ['twing', 'zehnt', 'burg', 'fischenz'], start: { buildings: { fischer: 1 } }, landmarks: [{ type: 'schloss', name: 'Schlossberg' }] },
+  { id: 'moutier', name: 'Moutier', kind: 'dorf', icon: 'weiler', lv95: [2595443, 1236719], lord: 'Chorherrenstift Moutier-Grandval', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Stiftskirche Saint-Germain' }] },
+  { id: 'saintimier', name: 'Saint-Imier', kind: 'dorf', icon: 'weiler', lv95: [2566999, 1222673], alt: 793, lord: 'Chorherrenstift Saint-Imier', rights: ['twing', 'zehnt', 'kirchensatz'], landmarks: [{ type: 'kapelle', name: 'Stiftskirche Saint-Imier' }] },
+  { id: 'tavannes', name: 'Tavannes', kind: 'dorf', icon: 'weiler', lv95: [2581765, 1229971], alt: 754, lord: 'Fürstbischof von Basel' },
+  { id: 'courtelary', name: 'Courtelary', kind: 'dorf', icon: 'weiler', lv95: [2571932, 1225093], alt: 701, lord: 'Fürstbischof von Basel' },
+  { id: 'bellelay', name: 'Bellelay', kind: 'dorf', icon: 'weiler', lv95: [2579375, 1234654], alt: 931, lord: 'Prämonstratenserabtei Bellelay', gemeinde: 'Saicourt', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'], landmarks: [{ type: 'kapelle', name: 'Abteikirche Bellelay' }] },
+
+  // --- Jura (Fürstbistum Basel) ---
+  { id: 'porrentruy', name: 'Porrentruy', kind: 'stadt', icon: 'bern', lv95: [2572796, 1251793], lord: 'Fürstbischof von Basel', landmarks: [{ type: 'schloss', name: 'Château de Porrentruy' }, { type: 'kirche', name: 'Église Saint-Germain' }, { type: 'markt', name: 'Marché' }] },
+  { id: 'delemont', name: 'Delémont', kind: 'burg', icon: 'thun', lv95: [2593271, 1245755], lord: 'Fürstbischof von Basel', landmarks: [{ type: 'schloss', name: 'Burg der Bischöfe' }] },
+  { id: 'saintursanne', name: 'Saint-Ursanne', kind: 'burg', icon: 'thun', lv95: [2578498, 1246022], lord: 'Chorherrenstift Saint-Ursanne', gemeinde: 'Clos du Doubs', rights: ['twing', 'zehnt', 'kirchensatz', 'fischenz'], landmarks: [] },
+  { id: 'saignelegier', name: 'Saignelégier', kind: 'dorf', icon: 'weiler', lv95: [2566439, 1234008], alt: 981, lord: 'Fürstbischof von Basel', rights: ['twing', 'zehnt', 'wald'] },
 
   // --- Kanton Thurgau (Landgrafschaft der Habsburger) ---
   {
     id: 'frauenfeld', name: 'Frauenfeld', canton: 'thurgau', kind: 'stadt', icon: 'bern',
     lord: 'Schultheiss und Rat unter Habsburg',
     lv95: [2710116, 1268639],
-    playable: true, difficulty: 'leicht',
+    suggested: true, difficulty: 'leicht',
     settlement: {
       layout: 'stadt', houses: 36,
       landmarks: [
@@ -104,7 +169,7 @@ export const PLACES = [
     id: 'arbon', name: 'Arbon', canton: 'thurgau', kind: 'burg', icon: 'thun',
     lord: 'Bischof von Konstanz', rights: ['twing', 'markt', 'burg', 'fischenz'],
     lv95: [2750447, 1264579],
-    playable: true, difficulty: 'mittel',
+    suggested: true, difficulty: 'mittel',
     localCenter: [2749500, 1263750], // Ortskarte: Stadt am Ufer, dahinter Äcker
     settlement: {
       layout: 'burg', houses: 14,
@@ -116,7 +181,7 @@ export const PLACES = [
     id: 'tobel', name: 'Tobel', gemeinde: 'Tobel-Tägerschen', canton: 'thurgau', kind: 'dorf', icon: 'reutigen',
     lord: 'Johanniter-Kommende Tobel', rights: ['twing', 'zehnt', 'kirchensatz', 'wald'],
     lv95: [2720024, 1263937],
-    playable: true, difficulty: 'schwer',
+    suggested: true, difficulty: 'schwer',
     settlement: {
       layout: 'dorf', houses: 5,
       landmarks: [{ type: 'kapelle', name: 'Kirche der Johanniter-Kommende' }],
@@ -127,10 +192,10 @@ export const PLACES = [
   },
   { id: 'weinfelden', name: 'Weinfelden', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2725341, 1269887] },
   { id: 'bischofszell', name: 'Bischofszell', canton: 'thurgau', icon: 'weiler', lv95: [2735808, 1261747], kind: 'stadt', lord: 'Bischof von Konstanz' },
-  { id: 'diessenhofen', name: 'Diessenhofen', canton: 'thurgau', icon: 'weiler', lv95: [2698777, 1282790], kind: 'stadt', lord: 'Herzöge von Habsburg' },
-  { id: 'steckborn', name: 'Steckborn', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2715810, 1280423], lord: 'Abtei Reichenau', rights: ['twing', 'zehnt', 'fischenz'] },
-  { id: 'kreuzlingen', name: 'Kreuzlingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2730385, 1279269], lord: 'Chorherrenstift Kreuzlingen', rights: ['twing', 'zehnt', 'kirchensatz'] },
-  { id: 'romanshorn', name: 'Romanshorn', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2745970, 1270166], lord: 'Abtei St. Gallen', rights: ['twing', 'zehnt', 'fischenz'] },
+  { id: 'diessenhofen', name: 'Diessenhofen', canton: 'thurgau', icon: 'weiler', lv95: [2698777, 1282790], kind: 'stadt', lord: 'Herzöge von Habsburg', start: { buildings: { fischer: 1 } } },
+  { id: 'steckborn', name: 'Steckborn', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2715810, 1280423], lord: 'Abtei Reichenau', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
+  { id: 'kreuzlingen', name: 'Kreuzlingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2730385, 1279269], lord: 'Chorherrenstift Kreuzlingen', rights: ['twing', 'zehnt', 'kirchensatz'], start: { buildings: { fischer: 1 } } },
+  { id: 'romanshorn', name: 'Romanshorn', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2745970, 1270166], lord: 'Abtei St. Gallen', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
   { id: 'amriswil', name: 'Amriswil', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2740370, 1268233] },
   { id: 'sulgen', name: 'Sulgen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2731461, 1266823] },
   { id: 'buerglen', name: 'Bürglen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2729047, 1268021], gemeinde: 'Bürglen (TG)', lord: 'Freiherren von Bürglen', rights: ['twing', 'zehnt', 'burg'] },
@@ -151,19 +216,83 @@ export const PLACES = [
   { id: 'herdern', name: 'Herdern', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2710638, 1273749] },
   { id: 'uesslingen', name: 'Uesslingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2704907, 1270868], gemeinde: 'Uesslingen-Buch' },
   { id: 'basadingen', name: 'Basadingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2698099, 1280633], gemeinde: 'Basadingen-Schlattingen' },
-  { id: 'eschenz', name: 'Eschenz', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2707806, 1278513] },
-  { id: 'mammern', name: 'Mammern', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2711031, 1278315] },
-  { id: 'ermatingen', name: 'Ermatingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2723737, 1281188], lord: 'Abtei Reichenau', rights: ['twing', 'zehnt', 'fischenz'] },
+  { id: 'eschenz', name: 'Eschenz', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2707806, 1278513], start: { buildings: { fischer: 1 } } },
+  { id: 'mammern', name: 'Mammern', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2711031, 1278315], start: { buildings: { fischer: 1 } } },
+  { id: 'ermatingen', name: 'Ermatingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2723737, 1281188], lord: 'Abtei Reichenau', rights: ['twing', 'zehnt', 'fischenz'], start: { buildings: { fischer: 1 } } },
   { id: 'taegerwilen', name: 'Tägerwilen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2727329, 1279660] },
   { id: 'berg', name: 'Berg', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2730070, 1271528], gemeinde: 'Berg (TG)' },
-  { id: 'altnau', name: 'Altnau', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2736695, 1274930] },
-  { id: 'guettingen', name: 'Güttingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2738999, 1274209] },
-  { id: 'uttwil', name: 'Uttwil', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2743015, 1272072] },
+  { id: 'altnau', name: 'Altnau', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2736695, 1274930], start: { buildings: { fischer: 1 } } },
+  { id: 'guettingen', name: 'Güttingen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2738999, 1274209], start: { buildings: { fischer: 1 } } },
+  { id: 'uttwil', name: 'Uttwil', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2743015, 1272072], start: { buildings: { fischer: 1 } } },
   { id: 'erlen', name: 'Erlen', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2734659, 1268240] },
   { id: 'egnach', name: 'Egnach', canton: 'thurgau', kind: 'dorf', icon: 'weiler', lv95: [2745916, 1267788] },
 ];
 
+// Jeder Ort ist startbar (seit 0.8.0). Was ein Eintrag nicht selbst angibt, folgt aus seiner Art
+// (kind) und Höhe (alt, Meter): Ortskern, Anfangsbestand, Schwierigkeit und Klima.
+// Die Startorte mit eigenen Werten (suggested) sind nur Vorschläge auf dem Startbildschirm.
+export const PLACE_DEFAULTS = {
+  stadt: {
+    difficulty: 'leicht',
+    settlement: { layout: 'stadt', houses: 30, landmarks: [{ type: 'kirche' }, { type: 'markt' }] },
+    start: { population: 90, holz: 70, brennholz: 70, stein: 35, nahrung: 120, buildings: { hof: 2, holzfaeller: 1 } },
+  },
+  burg: {
+    difficulty: 'mittel',
+    settlement: { layout: 'burg', houses: 14, landmarks: [{ type: 'schloss' }] },
+    start: { population: 45, holz: 60, brennholz: 50, stein: 30, nahrung: 75, buildings: { hof: 1, holzfaeller: 1 } },
+  },
+  dorf: {
+    difficulty: 'schwer',
+    settlement: { layout: 'dorf', houses: 7, landmarks: [{ type: 'kapelle' }] },
+    start: { population: 24, holz: 50, brennholz: 35, stein: 20, nahrung: 45, buildings: { hof: 1, holzfaeller: 1 } },
+  },
+};
+// Bergorte: ab `alt` Metern rauheres Klima; ab 900 m eine Stufe schwerer
+export const MOUNTAIN_CLIMATE = [
+  { alt: 900, harder: true, climate: { heating: 1.4, harvest: 0.8, snow: [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1] } },
+  { alt: 700, harder: false, climate: { heating: 1.2, harvest: 0.9, snow: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1] } },
+];
+const HARDER = { leicht: 'mittel', mittel: 'schwer', schwer: 'schwer' };
+
+for (const p of PLACES) {
+  const d = PLACE_DEFAULTS[p.kind] ?? PLACE_DEFAULTS.dorf;
+  const mountain = MOUNTAIN_CLIMATE.find((m) => (p.alt ?? 0) >= m.alt);
+  p.playable = true;
+  p.difficulty ??= mountain?.harder ? HARDER[d.difficulty] : d.difficulty;
+  p.climate ??= mountain ? { ...mountain.climate } : undefined;
+  p.settlement ??= { ...d.settlement, landmarks: p.landmarks ?? d.settlement.landmarks };
+  if (!p.start?.population) p.start = { ...d.start, ...p.start, buildings: { ...d.start.buildings, ...p.start?.buildings } };
+  if (p.climate === undefined) delete p.climate;
+}
+
 export const PLACES_BY_ID = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+
+// Landschaften: Ereignisse und Aufträge mit `tags` gelten in allen Orten mit einem dieser Merkmale
+// (src/data/story.js, quests.js) – so teilen sich Orte am See, im Gebirge oder im Jura ihre Geschichten.
+export const LANDSCAPES = {
+  aare: ['bern', 'thun', 'muri', 'belp', 'muensingen', 'wichtrach', 'kiesen', 'uetendorf', 'bremgarten', 'aarberg', 'bueren', 'wangen', 'aarwangen', 'unterseen', 'aarmuehle', 'meiringen'],
+  thunersee: ['thun', 'hilterfingen', 'sigriswil', 'spiez', 'unterseen', 'aarmuehle'],
+  brienzersee: ['brienz', 'aarmuehle', 'unterseen'],
+  bielersee: ['biel', 'nidau', 'twann', 'erlach', 'laneuveville'],
+  bodensee: ['arbon', 'romanshorn', 'uttwil', 'guettingen', 'altnau', 'kreuzlingen', 'egnach', 'steckborn', 'ermatingen', 'mammern', 'eschenz', 'taegerwilen'],
+  seeland: ['ins', 'erlach', 'lyss', 'aarberg', 'bueren', 'nidau'],
+  berg: ['grindelwald', 'lauterbrunnen', 'adelboden', 'frutigen', 'zweisimmen', 'saanen', 'lenk', 'meiringen', 'brienz', 'erlenbach', 'wimmis', 'reutigen'],
+  pass: ['meiringen', 'frutigen', 'lenk', 'saanen', 'zweisimmen', 'grindelwald'],
+  jura: ['laneuveville', 'moutier', 'saintimier', 'tavannes', 'courtelary', 'bellelay', 'porrentruy', 'delemont', 'saintursanne', 'saignelegier'],
+  emmental: ['burgdorf', 'kirchberg', 'sumiswald', 'langnau', 'signau', 'trub', 'utzenstorf'],
+  wein: ['twann', 'laneuveville', 'erlach', 'biel', 'spiez', 'hilterfingen', 'sigriswil', 'weinfelden', 'ermatingen', 'steckborn', 'herdern', 'uesslingen', 'ittingen'],
+  kloster: ['amsoldingen', 'muenchenbuchsee', 'fraubrunnen', 'frienisberg', 'trub', 'sumiswald', 'aarmuehle', 'bellelay', 'moutier', 'saintimier', 'saintursanne', 'koeniz', 'ittingen', 'fischingen', 'kreuzlingen', 'tobel'],
+};
+LANDSCAPES.see = [...new Set([...LANDSCAPES.thunersee, ...LANDSCAPES.brienzersee, ...LANDSCAPES.bielersee, ...LANDSCAPES.bodensee])];
+
+/** Landschaften eines Ortes (siehe LANDSCAPES). */
+export const tagsOf = (placeId) => Object.keys(LANDSCAPES).filter((t) => LANDSCAPES[t].includes(placeId));
+/** Gilt ein Ereignis oder Auftrag (places, tags, canton) für den Ort? */
+export const appliesTo = (item, placeId) =>
+  (!item.places || item.places.includes(placeId)) &&
+  (!item.tags || item.tags.some((t) => LANDSCAPES[t]?.includes(placeId))) &&
+  (!item.canton || item.canton === cantonOf(placeId));
 
 /** Kanton eines Ortes (ohne Angabe: Bern). */
 export const cantonOf = (placeOrId) => (typeof placeOrId === 'string' ? PLACES_BY_ID[placeOrId] : placeOrId)?.canton ?? 'bern';

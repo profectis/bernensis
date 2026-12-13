@@ -17,9 +17,18 @@ export const RIVALS = [
     name: 'die Grafen von Kyburg',
     short: 'Kyburg',
     color: 'F',
-    seats: ['thun', 'steffisburg'],
+    seats: ['thun', 'steffisburg', 'burgdorf', 'wangen'],
     arms: 'kyburg',
-    info: 'Die verschuldeten Grafen halten Thun und das Land am oberen See – und wollen mehr.',
+    info: 'Die verschuldeten Grafen halten Thun, Burgdorf und Wangen – und wollen mehr.',
+  },
+  {
+    id: 'basel',
+    name: 'der Fürstbischof von Basel',
+    short: 'Fürstbischof',
+    color: 'q',
+    seats: ['biel', 'porrentruy', 'delemont', 'laneuveville'],
+    arms: 'fuerstbistum-basel',
+    info: 'Der Bischof herrscht über Biel und die Jurahöhen und sieht Bern mit Sorge wachsen.',
   },
   {
     id: 'savoyen',
@@ -29,6 +38,15 @@ export const RIVALS = [
     seats: ['schwarzenburg'],
     arms: 'savoyen',
     info: 'Von der Grasburg aus greift Savoyen nach dem Land zwischen Sense und Aare.',
+  },
+  {
+    id: 'neuenburg',
+    name: 'die Grafen von Neuenburg-Nidau',
+    short: 'Nidau',
+    color: 'H',
+    seats: ['nidau', 'erlach'],
+    arms: 'neuenburg',
+    info: 'Von Nidau und Erlach aus beherrschen die Grafen das Seeland zwischen den Seen.',
   },
   {
     id: 'habsburg',
@@ -78,6 +96,8 @@ export const RIVALRY = {
   normal: { count: 2, pace: 1 },
   rau: { count: 3, pace: 1.5 },
 };
+// Grosse Kantone: so viele Rivalen mehr (viele Orte, sonst wird es zu ruhig)
+export const RIVALRY_EXTRA = { bern: 1 };
 
 export const RIVAL_RULES = {
   firstWeeks: 24, // so lange schauen die Rivalen zuerst nur zu

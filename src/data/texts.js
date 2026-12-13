@@ -1,5 +1,7 @@
 // Alle Texte der Oberfläche (Deutsch, Schweizer Rechtschreibung).
 
+const COUNT = ['Keine', 'Ein', 'Zwei', 'Drei', 'Vier', 'Fünf'];
+
 export const TEXT = {
   title: 'Bernensis',
   pageTitle: 'Bernensis – Aufbauspiel in der Eidgenossenschaft um 1300',
@@ -242,7 +244,10 @@ export const TEXT = {
   startChooseCanton: 'Wähle deinen Kanton',
   startNext: 'Weiter',
   startBackCanton: '◂ Anderer Kanton',
-  cantonStarts: (names) => `Startorte: ${names}.`,
+  cantonStarts: (names, n) => `Vorschläge: ${names} – startbar ist jeder der ${n} Orte.`,
+  startAll: (n) => `Oder einen der ${n} Orte wählen (auch per Klick auf die Karte):`,
+  startSearch: 'Ort suchen …',
+  startLord: (lord) => (lord ? `Herr um 1300: ${lord}.` : ''),
   cantonsLater: 'Weitere Kantone folgen:',
   cantonLater: (name, lage) => `${name}: ${lage} (folgt später)`,
   startMode: 'Spielweise',
@@ -255,9 +260,9 @@ export const TEXT = {
   modes: { gemuetlich: 'Gemütlich', normal: 'Normal', rau: 'Rau' },
   // rivals: Kurznamen der Rivalen dieser Spielweise im gewählten Kanton (src/data/rivals.js)
   modeInfo: {
-    gemuetlich: (rivals) => `Die Leute essen und heizen weniger, Diebe und Unglück sind selten. Ein gemächlicher Rivale (${rivals.join(', ')}).`,
-    normal: (rivals) => `So, wie das Spiel gedacht ist. Zwei Rivalen (${rivals.join(', ')}) werben um die Orte.`,
-    rau: (rivals) => `Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger. Drei schnelle Rivalen (${rivals.join(', ')}).`,
+    gemuetlich: (rivals) => `Die Leute essen und heizen weniger, Diebe und Unglück sind selten. ${rivals.length === 1 ? 'Ein gemächlicher Rivale' : 'Gemächliche Rivalen'} (${rivals.join(', ')}).`,
+    normal: (rivals) => `So, wie das Spiel gedacht ist. ${COUNT[rivals.length] ?? rivals.length} Rivalen (${rivals.join(', ')}) werben um die Orte.`,
+    rau: (rivals) => `Hunger und Kälte drohen schneller, Diebe und Unglück sind häufiger. ${COUNT[rivals.length] ?? rivals.length} schnelle Rivalen (${rivals.join(', ')}).`,
   },
 
   // Story und Ereignisse (Inhalte in src/data/story.js)

@@ -7,7 +7,7 @@
 // state.realm.rivalAllies { placeId: rivalId }   Burgrecht eines Rivalen
 // state.realm.rivalRights { 'ort:recht': rivalId }
 
-import { RIVALS, RIVALRY, RIVAL_RULES } from '../data/rivals.js';
+import { RIVALS, RIVALRY, RIVALRY_EXTRA, RIVAL_RULES } from '../data/rivals.js';
 import { PLACES_BY_ID, cantonOf, placesOf } from '../data/places.js';
 import { BURGRECHT } from '../data/balance.js';
 import { START_DAY } from './time.js';
@@ -21,15 +21,19 @@ const pace = (state) => (RIVALRY[state.difficulty] ?? RIVALRY.normal).pace;
 export const activeRivals = (state) => Object.keys(state.realm.rivals ?? {}).map((id) => RIVALS_BY_ID[id]).filter(Boolean);
 
 /** Beim Spielbeginn (oder in älteren Ständen): Rivalen nach Spielweise mit ihren Stammorten. */
+/** Rivalen, die in einem Kanton bei einer Spielweise mitspielen (Reihenfolge in rivals.js). */
+export function rivalsFor(canton, mode) {
+  const n = (RIVALRY[mode] ?? RIVALRY.normal).count + (RIVALRY_EXTRA[canton] ?? 0);
+  return RIVALS.filter((q) => (q.canton ?? 'bern') === canton).slice(0, n);
+}
+
 export function initRivals(state) {
   const realm = state.realm;
   realm.rivals = {};
   realm.rivalOwned = {};
   realm.rivalAllies = {};
   realm.rivalRights = {};
-  const n = (RIVALRY[state.difficulty] ?? RIVALRY.normal).count;
-  const canton = cantonOf(state.playerPlaceId);
-  for (const r of RIVALS.filter((q) => (q.canton ?? 'bern') === canton).slice(0, n)) {
+  for (const r of rivalsFor(cantonOf(state.playerPlaceId), state.difficulty)) {
     realm.rivals[r.id] = { target: null, progress: 0, nextRight: null, warned: false };
     for (const seat of r.seats) {
       const p = PLACES_BY_ID[seat];

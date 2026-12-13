@@ -1,18 +1,19 @@
 // Kantone auf der Schweizer Karte (Startbildschirm, Stufe über der Regionskarte).
 // Grundlage sind die heutigen Kantonsgrenzen (swissBOUNDARIES3D), mit einem historischen Kniff:
-// Halbkantone, die es um 1300 nicht gab, sind zusammengefasst (Appenzell, Basel, Unterwalden).
+// Halbkantone, die es um 1300 nicht gab, sind zusammengefasst (Appenzell, Basel, Unterwalden), und
+// der junge Kanton Jura (1979) gehört wie bis dahin zu Bern.
 //
 //   id, name, bfs      Kanton(e) nach Kantonsnummer in swissBOUNDARIES3D
 //   arms               Wappen (src/render/sprites/arms.js) – wo es den Kanton noch nicht gab,
 //                      das Wappen des Landes bzw. Herrn um 1300 (z. B. Waadt → Savoyen)
 //   lage               ein Satz: wie es um 1300 aussah
 //   bund               Jahr des Bundes mit den Eidgenossen (bzw. Zugewandter Ort, Untertanenland)
-//   playable           eigene Regionskarte mit drei Startorten (places.js, canton) – weitere
+//   playable           eigene Regionskarte, jeder Ort startbar (places.js, canton) – weitere
 //                      Kantone: Orte mit `canton` anlegen, Karten erzeugen (tools/README.md)
 
 export const CANTONS = [
   { id: 'zuerich', name: 'Zürich', bfs: [1], arms: 'zuerich', bund: '1351', lage: 'Reichsstadt am See, reich durch Seide und Handel.' },
-  { id: 'bern', name: 'Bern', bfs: [2], arms: 'bern', bund: '1353', lage: 'Junge Reichsstadt der Zähringer an der Aare, hungrig nach Land.', playable: true },
+  { id: 'bern', name: 'Bern', bfs: [2, 26], arms: 'bern', bund: '1353', lage: 'Junge Reichsstadt der Zähringer an der Aare, hungrig nach Land.', playable: true },
   { id: 'luzern', name: 'Luzern', bfs: [3], arms: 'luzern', bund: '1332', lage: 'Stadt am Tor zum Gotthard, seit 1291 habsburgisch.' },
   { id: 'uri', name: 'Uri', bfs: [4], arms: 'uri', bund: '1291', lage: 'Freies Talvolk am Gotthardweg, im Bund von 1291.' },
   { id: 'schwyz', name: 'Schwyz', bfs: [5], arms: 'schwyz', bund: '1291', lage: 'Bauern und Hirten im Bund von 1291 – das Banner noch ganz rot.' },
@@ -33,7 +34,6 @@ export const CANTONS = [
   { id: 'wallis', name: 'Wallis', bfs: [23], arms: 'wallis', bund: '1416', lage: 'Rhonetal des Bischofs von Sitten, Zenden und Pässe.' },
   { id: 'neuenburg', name: 'Neuenburg', bfs: [24], arms: 'neuenburg', bund: '1406', lage: 'Grafschaft am Jurasüdfuss mit Schloss und Stift über dem See.' },
   { id: 'genf', name: 'Genf', bfs: [25], arms: 'genf', bund: '1526', lage: 'Bischofsstadt am Ausfluss der Rhone, Messen und Handel.' },
-  { id: 'jura', name: 'Jura', bfs: [26], arms: 'fuerstbistum-basel', bund: '1579', lage: 'Land des Fürstbischofs von Basel in den Jurahöhen.' },
 ];
 
 export const CANTONS_BY_ID = Object.fromEntries(CANTONS.map((c) => [c.id, c]));

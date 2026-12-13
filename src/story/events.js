@@ -3,7 +3,7 @@
 
 import { EVENTS } from '../data/story.js';
 import { STORY, DIFFICULTY, RESOURCES } from '../data/balance.js';
-import { PLACES_BY_ID, cantonOf } from '../data/places.js';
+import { PLACES_BY_ID, appliesTo } from '../data/places.js';
 import { dateOf, DAYS_PER_MONTH, DAYS_PER_YEAR, START_DAY } from '../core/time.js';
 import { townStats } from '../core/economy.js';
 import { allBuildings } from '../core/towns.js';
@@ -18,8 +18,7 @@ export const fillText = (text, state) => text.replaceAll('{ort}', PLACES_BY_ID[s
 const hasAny = (state, types) => allBuildings(state).some((b) => types.includes(b.type));
 
 function eligible(ev, state, d, stats) {
-  if (ev.places && !ev.places.includes(state.playerPlaceId)) return false;
-  if (ev.canton && ev.canton !== cantonOf(state.playerPlaceId)) return false;
+  if (!appliesTo(ev, state.playerPlaceId)) return false;
   const seen = state.story.seen[ev.id];
   if (seen !== undefined && (ev.once || state.day - seen < (ev.cooldownYears ?? 1) * DAYS_PER_YEAR)) return false;
   return whenMet(ev.when, state, d, stats);

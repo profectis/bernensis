@@ -22,11 +22,10 @@ import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressO
 import { GIVERS, QUEST_RULES } from './data/quests.js';
 import { QuestPanel } from './ui/quests.js';
 import { armsUrl } from './render/sprites/arms.js';
-import { initRivals, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
+import { initRivals, rivalsFor, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
 import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
 import { CANTONS, CANTONS_BY_ID } from './data/cantons.js';
-import { RIVALS, RIVALRY } from './data/rivals.js';
 import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS } from './data/balance.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
@@ -285,7 +284,7 @@ async function showOverview(canton = playerCanton()) {
     camera.centerOn(overviewCamera.x, overviewCamera.y);
   } else {
     camera.setZoom(defaultZoom());
-    const first = state?.playerPlaceId ?? placesOf(canton).find((p) => p.playable)?.id;
+    const first = state?.playerPlaceId ?? placesOf(canton).find((p) => p.suggested)?.id;
     centerOnPlace(map, first);
   }
 }
@@ -481,11 +480,11 @@ async function showTitle() {
       step: 'place',
       canton: CANTONS_BY_ID[cantonId].name,
       places: placesOf(cantonId).filter((p) => p.playable).map((p) => ({
-        id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty,
-        info: START_INFO[p.id] ?? '', population: p.start.population,
+        id: p.id, name: p.name, icon: p.icon, difficulty: p.difficulty, suggested: Boolean(p.suggested),
+        info: START_INFO[p.id] ?? TEXT.startLord(p.lord), population: p.start.population,
       })),
       onStart: (placeId, mode) => startNew(placeId, mode),
-      rivals: (mode) => RIVALS.filter((r) => (r.canton ?? 'bern') === cantonId).slice(0, (RIVALRY[mode] ?? RIVALRY.normal).count).map((r) => r.short),
+      rivals: (mode) => rivalsFor(cantonId, mode).map((r) => r.short),
       onFocus: (placeId) => {
         const p = current?.mode === 'overview' && current.map.places.find((q) => q.id === placeId);
         if (!p) return;
@@ -506,7 +505,7 @@ async function showTitle() {
       step: 'canton',
       cantons: playable.map((c) => ({
         id: c.id, name: c.name, arms: c.arms,
-        info: `${c.lage} ${TEXT.cantonStarts(placesOf(c.id).filter((p) => p.playable).map((p) => p.name).join(', '))}`,
+        info: `${c.lage} ${TEXT.cantonStarts(placesOf(c.id).filter((p) => p.suggested).map((p) => p.name).join(', '), placesOf(c.id).length)}`,
       })),
       others: CANTONS.filter((c) => !playable.includes(c)).map((c) => ({ id: c.id, name: c.name, arms: c.arms, lage: c.lage })),
       onCanton: (id) => showPlaces(id),
@@ -1673,6 +1672,16 @@ function frame(now) {
   minimap.draw(camera);
   requestAnimationFrame(frame);
 }
+
+// Ortswahl: Klick auf die Regionskarte neben dem Startfenster wählt den Ort bzw. sein Gebiet
+document.getElementById('start').addEventListener('click', (e) => {
+  if (e.target.id !== 'start' || !screens.pickStartPlace || current?.mode !== 'overview') return;
+  const [wx, wy] = camera.screenToWorld(e.clientX * renderer.dpr, e.clientY * renderer.dpr);
+  const tx = Math.floor(wx / TILE);
+  const ty = Math.floor(wy / TILE);
+  const place = renderer.placeAt(wx, wy) ?? (current.map.inBounds(tx, ty) ? current.map.regionAt(tx, ty) : null);
+  if (place) screens.pickStartPlace(place.id);
+});
 
 async function boot() {
   applyUiScale();

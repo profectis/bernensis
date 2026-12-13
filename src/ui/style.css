@@ -276,6 +276,15 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 .place-card img.arms { width: 55px; }
 .place-card .name { font-weight: bold; font-size: 17px; color: var(--parchment); }
 #start-back { margin: 4px 0 -4px; }
+#start-all { margin-top: 10px; }
+#start-all-label { display: block; font-size: 13px; color: var(--straw); margin-bottom: 4px; }
+#start-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 4px 8px; background: var(--parchment); color: var(--ink, #2a1f17); border: 2px solid var(--wood-light); }
+#start-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 132px; overflow-y: auto; }
+#start-list .btn { font-weight: normal; font-size: 13px; padding: 2px 8px; }
+#start-list .btn::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; vertical-align: middle; background: var(--straw); }
+#start-list .btn.leicht::after { background: var(--green); }
+#start-list .btn.schwer::after { background: var(--red); }
+#start-list .btn.active { color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
 #start-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; font-size: 13px; color: var(--straw); }
 #start-more span { width: 100%; }
 #start-more img { width: 22px; image-rendering: pixelated; cursor: help; }
