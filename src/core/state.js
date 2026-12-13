@@ -7,7 +7,7 @@ import { START_DAY } from './time.js';
 import { storyState } from '../story/events.js';
 import { realmState } from './realm.js';
 import { questState } from '../story/quests.js';
-import { MONEY } from '../data/balance.js';
+import { MONEY, START_STOCK } from '../data/balance.js';
 
 /** Neuer Spielstand; difficulty: Spielweise (DIFFICULTY in balance.js). */
 export function createState(placeId, difficulty = 'normal') {
@@ -21,7 +21,7 @@ export function createState(placeId, difficulty = 'normal') {
     introSeen: false,
     playerPlaceId: placeId,
     ownedPlaceIds: new Set([placeId]),
-    resources: Object.fromEntries(RESOURCES.map((r) => [r, start[r] ?? 0])),
+    resources: Object.fromEntries(RESOURCES.map((r) => [r, start[r] ?? START_STOCK[r] ?? 0])),
     population: start.population,
     growthAcc: 0,
     // Bebaubare Orte des Spielers { placeId: town }; der Startort wird beim Spielbeginn angelegt
@@ -32,6 +32,8 @@ export function createState(placeId, difficulty = 'normal') {
     quests: questState(), // Aufträge und Bitten (src/story/quests.js)
     warnings: {}, // zuletzt gemeldete Engpässe, damit Meldungen nicht dauernd erscheinen
     shortage: {}, // Engpässe der laufenden Woche (hunger, cold)
-    stats: { goodWinters: 0, winterTrouble: false, thefts: 0, theftsPrevented: 0 },
+    stats: { goodWinters: 0, winterTrouble: false, thefts: 0, theftsPrevented: 0, fires: 0 },
+    fires: [], // brennende Stellen (nur Darstellung, src/buildings/fire.js)
+    unlocked: null, // freigeschaltete Gebäude (src/core/unlocks.js); null = beim Start bestimmen
   };
 }

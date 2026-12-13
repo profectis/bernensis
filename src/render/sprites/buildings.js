@@ -381,6 +381,97 @@ function buildChancery(look) {
   return pb.toCanvas(0, look);
 }
 
+function buildHunter(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'n', G);
+  speckle(pb, 'n', [['m', 6], ['o', 10]], 43);
+  // Blockhütte mit Schindeldach, Geweih über der Tür
+  houseV(pb, 1, 1, 8, 8, 'schindel');
+  pb.stamp(['p.p.p', '.ppp.', '..p..'], 3, 10);
+  // Gestell mit trocknenden Fellen
+  pb.rect(10, 2, 1, 7, 'l');
+  pb.rect(14, 2, 1, 7, 'l');
+  pb.rect(10, 2, 5, 1, 'm');
+  pb.rect(11, 3, 3, 3, 'n');
+  pb.rect(11, 6, 3, 2, 'm');
+  pb.set(12, 4, 'o');
+  // Hackklotz, Bogen und Wild am Haken
+  pb.stamp(['.m.', 'mlm', '.m.'], 11, 11);
+  pb.rect(1, 13, 4, 1, 'm');
+  pb.set(7, 12, 'H');
+  pb.set(7, 13, 'G');
+  return pb.toCanvas(0, look);
+}
+
+function buildSheepfold(look) {
+  const pb = new PixelBuffer(2 * TILE, TILE);
+  pb.rect(1, 1, 30, 14, 'd', G);
+  speckle(pb, 'd', [['c', 5], ['e', 9]], 47);
+  // Schafstall mit Strohdach
+  house(pb, 1, 1, 12, 8, 'stroh');
+  pb.rect(5, 10, 3, 1, 'k');
+  // Pferch aus Flechtzaun
+  for (let x = 15; x < 31; x++) {
+    pb.set(x, 2, x % 2 ? 'm' : 'l');
+    pb.set(x, 14, x % 2 ? 'm' : 'l');
+  }
+  for (let y = 2; y < 15; y++) {
+    pb.set(15, y, y % 2 ? 'm' : 'l');
+    pb.set(30, y, y % 2 ? 'm' : 'l');
+  }
+  // Schafe (Wolle hell, Kopf dunkel)
+  for (const [x, y] of [[17, 4], [22, 5], [26, 4], [19, 9], [24, 10], [27, 8], [3, 12], [9, 12]]) {
+    pb.stamp(['.vv.', 'vDDvk', '.vv.'], x, y);
+  }
+  // Futterraufe
+  pb.rect(17, 12, 5, 1, 'o');
+  return pb.toCanvas(0, look);
+}
+
+function buildWeaver(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'o', G);
+  speckle(pb, 'o', [['n', 6], ['p', 9]], 53);
+  house(pb, 1, 1, 10, 8, 'schindel');
+  pb.windows.push([4, 9]);
+  // Webstuhl unter dem Vordach (Rahmen, gespannte Fäden)
+  pb.rect(12, 2, 1, 7, 'l');
+  pb.rect(15, 2, 1, 7, 'l');
+  for (let y = 3; y < 8; y++) pb.rect(13, y, 2, 1, y % 2 ? 'v' : 'N');
+  // Tuchballen in Rot, Blau und Naturweiss, ein Korb Wolle
+  pb.rect(2, 11, 4, 2, 'P');
+  pb.rect(2, 11, 4, 1, 'G');
+  pb.rect(7, 11, 4, 2, 'N');
+  pb.rect(7, 11, 4, 1, 'L');
+  pb.rect(12, 11, 3, 2, 'v');
+  pb.stamp(['.m.', 'mvm', '.m.'], 12, 13);
+  return pb.toCanvas(0, look);
+}
+
+function buildFirehouse(look) {
+  const pb = new PixelBuffer(TILE, TILE);
+  pb.rect(1, 1, 14, 14, 'u', G);
+  speckle(pb, 'u', [['t', 5], ['v', 9]], 59);
+  // Gemauertes Spritzenhaus mit Ziegeldach
+  house(pb, 1, 1, 9, 7, 'ziegel', false);
+  pb.rect(4, 9, 3, 1, 'k');
+  // Glocke am Galgen
+  pb.rect(12, 1, 1, 6, 'l');
+  pb.rect(11, 1, 3, 1, 'm');
+  pb.stamp(['O', 'E'], 11, 2);
+  // Leiter und Feuerhaken an der Wand
+  pb.rect(1, 10, 1, 5, 'm');
+  pb.rect(4, 10, 1, 5, 'm');
+  for (let y = 11; y < 15; y += 2) pb.rect(2, y, 2, 1, 'n');
+  pb.rect(6, 11, 1, 4, 'l');
+  pb.set(6, 10, 's');
+  // Reihe Ledereimer und ein Wassertrog
+  for (let x = 8; x < 15; x += 2) pb.stamp(['m', 'l'], x, 10);
+  pb.rect(8, 13, 7, 2, 's');
+  pb.rect(9, 13, 5, 1, 'z');
+  return pb.toCanvas(0, look);
+}
+
 /** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
 export function buildBuildingSprites(look = null) {
   return {
@@ -400,6 +491,10 @@ export function buildBuildingSprites(look = null) {
     muehle: [buildMill(look)],
     baeckerei: [buildBakery(look)],
     kanzlei: [buildChancery(look)],
+    jagd: [buildHunter(look)],
+    schaeferei: [buildSheepfold(look)],
+    weberei: [buildWeaver(look)],
+    feuerwache: [buildFirehouse(look)],
   };
 }
 

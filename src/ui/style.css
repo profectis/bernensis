@@ -144,6 +144,7 @@ html, body {
 #hud-left { display: flex; flex-direction: column; gap: 4px; }
 #hud-res { display: flex; gap: 12px; }
 .res { display: inline-flex; align-items: center; gap: 4px; cursor: default; }
+.res[hidden] { display: none; }
 .res img, .bb-icon, .px { image-rendering: pixelated; }
 .res img { width: 18px; height: 18px; }
 .res .val { min-width: 2.2em; font-variant-numeric: tabular-nums; }
@@ -179,6 +180,25 @@ html, body {
   color: var(--straw);
 }
 .bb-icon { width: 40px; height: 40px; }
+/* Gruppen: Reihe mit den Gebäuden über dem Knopf */
+.bb-group { position: relative; display: flex; }
+.bb-group[hidden] { display: none; }
+.bb-slot { display: grid; place-items: center; }
+.bb-fly {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 6px;
+}
+.bb-fly[hidden] { display: none; }
+.bb-fly .btn[hidden] { display: none; }
+#buildbar .bb-more { position: absolute; right: 3px; top: 0; font-size: 10px; color: var(--straw); }
+#buildbar .bb-more[hidden] { display: none; }
+#buildbar .bb-new { position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
+#buildbar .bb-new[hidden], .bb-fly .btn:not(.fresh) .bb-new { display: none; }
 
 #toasts {
   position: fixed;
@@ -371,6 +391,9 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #realm .r-part.bad { color: var(--red); }
 #realm .r-more, #realm .r-foot { color: var(--straw); opacity: 0.85; margin-top: 4px; }
 #realm .r-foot { border-top: 1px solid var(--wood-light); padding-top: 4px; }
+#realm .r-title.bad { color: var(--red); }
+#realm .r-taxes { margin-top: 4px; cursor: pointer; color: var(--parchment, #f1e3c2); }
+#realm .r-taxes:hover { text-decoration: underline; }
 
 /* --- Grösse der Oberfläche (Einstellungen): --ui setzt main.js ---
    Fest positionierte Teile werden per transform um ihre Ecke vergrössert (zoom würde auch die

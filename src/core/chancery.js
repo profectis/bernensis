@@ -13,6 +13,7 @@ import {
   buyRight, pledgeBuyout, buyOutPledge,
 } from './realm.js';
 import { rivalRight, buyBackPrice, buyBackRight, rivalAt } from './rivals.js';
+import { adminCapacity, governedPlaces } from './governance.js';
 
 const ORDER = { buy: 0, buyback: 1, buyout: 2, burgrecht: 3 };
 
@@ -79,7 +80,11 @@ export function chanceryWeek(state, influenceTotal) {
   const events = [];
   for (let k = 0; k < n; k++) {
     const budget = state.money * spend;
-    const o = realmOptions(state, influenceTotal).find((x) => x.ok && x.cost <= budget && x.km <= CHANCERY.maxKm);
+    // Vorsichtig: keine neuen Burgrechte, wenn die Verwaltung schon voll ist (governance.js)
+    const full = chanceryMode(state) === 'vorsichtig'
+      && governedPlaces(state).length + state.realm.allies.length >= adminCapacity(state);
+    const o = realmOptions(state, influenceTotal)
+      .find((x) => x.ok && x.cost <= budget && x.km <= CHANCERY.maxKm && !(full && x.kind === 'burgrecht'));
     if (!o) break;
     const before = o.kind === 'burgrecht' ? rivalAt(state, o.placeId) : null;
     if (!doOption(state, o, influenceTotal)) break;

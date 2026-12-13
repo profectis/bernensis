@@ -153,3 +153,8 @@ export function housingInfluence(state) {
 }
 
 export const breadNeed = (state) => state.population * (levelShares(state)[2] ?? 0) * HOUSING_RULES.breadPerPerson;
+export const meatNeed = (state) => {
+  const sh = levelShares(state);
+  return state.population * ((sh[1] ?? 0) + (sh[2] ?? 0)) * HOUSING_RULES.meatPerPerson;
+};
+export const clothNeed = (state) => state.population * (levelShares(state)[2] ?? 0) * HOUSING_RULES.clothPerPerson;

@@ -138,6 +138,37 @@ export class Effects {
     ctx.globalAlpha = 1;
   }
 
+  // ---- Brand --------------------------------------------------------------
+
+  /** Brandstätte f ({ x, y, w, h } in Tiles): Asche am Boden und flackernde Flammen. */
+  drawFire(ctx, f, time) {
+    const T = 16;
+    const x0 = f.x * T;
+    const y0 = f.y * T;
+    const w = f.w * T;
+    const h = f.h * T;
+    ctx.fillStyle = hex('k');
+    ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
+    ctx.fillStyle = hex('r');
+    for (let i = 0; i < w * h / 10; i++) {
+      ctx.fillRect(x0 + 1 + Math.floor(hash2(f.x * 31 + i, f.y, 5) * (w - 2)), y0 + 1 + Math.floor(hash2(f.y * 17 + i, f.x, 6) * (h - 2)), 1, 1);
+    }
+    const n = f.w * f.h * 6;
+    for (let i = 0; i < n; i++) {
+      const s = hash2(f.x + i, f.y - i, 11);
+      const fx = x0 + 2 + Math.floor(hash2(i, f.x, 12) * (w - 4));
+      const fy = y0 + 4 + Math.floor(hash2(i, f.y, 13) * (h - 5));
+      const flick = Math.sin(time * (7 + s * 6) + s * 40);
+      const tall = 2 + Math.round((flick + 1) * 1.5 + s * 2);
+      ctx.fillStyle = hex('G');
+      ctx.fillRect(fx - 1, fy - 1, 3, 2);
+      ctx.fillStyle = hex('F');
+      ctx.fillRect(fx, fy - tall, 1, tall);
+      ctx.fillStyle = hex('E');
+      ctx.fillRect(fx, fy - Math.ceil(tall / 2), 1, Math.ceil(tall / 3));
+    }
+  }
+
   // ---- Fensterlicht -------------------------------------------------------
 
   /**

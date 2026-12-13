@@ -1,6 +1,10 @@
 // Gebäudetypen: Grösse, Kosten, Arbeit, Produktion und Platzierungsregeln.
 // size: Ausdehnung in Tiles [Breite, Höhe] auf der Ortskarte.
-// buildable: erscheint in der Bauleiste (Reihenfolge = Tastenkürzel 1, 2, 3 …).
+// buildable: erscheint in der Bauleiste (Gruppen und Tasten: BUILD_GROUPS unten).
+// unlock: erst baubar, wenn eine der Bedingungen erfüllt ist (danach bleibt es; src/core/unlocks.js):
+//   { built: [Typen] } ein solches Gebäude steht · { level: n } ein Haus hat Stufe n erreicht ·
+//   { population: n } · { stage: id } Siedlungsstufe erreicht · { fire: true } es hat schon gebrannt
+// fire: Feuerwache – löscht Brände im Umkreis `radius` (FIRE in balance.js, src/buildings/fire.js)
 // cost: Baukosten; workers: Arbeitsplätze; produces: Menge pro Woche bei voller Leistung.
 // season: Jahresverlauf der Produktion (src/data/balance.js → SEASONAL).
 // firewood: Holzfäller – Anteil Brennholz an der Produktion, pro Gebäude einstellbar (modes).
@@ -82,22 +86,44 @@ export const BUILDINGS = {
     info: 'Frisches Wasser: Häuser im Umkreis von 6 Feldern können zum Bürgerhaus aufsteigen.',
   },
   muehle: {
-    name: 'Mühle', size: [1, 1], buildable: true,
+    name: 'Mühle', size: [1, 1], buildable: true, unlock: { level: 1 },
     cost: { holz: 25, stein: 15 }, workers: 1, mills: 3,
     needs: { near: { fluss: 1 }, radius: 1, full: 1 },
     info: 'Wassermühle: mahlt Korn für bis zu 3 Bäckereien. Muss an einem Fluss stehen.',
   },
   baeckerei: {
-    name: 'Bäckerei', size: [1, 1], buildable: true,
+    name: 'Bäckerei', size: [1, 1], buildable: true, unlock: { level: 1 },
     cost: { holz: 15, stein: 10 }, workers: 2, produces: { brot: 6 }, consumes: { nahrung: 6, brennholz: 1 }, mill: true,
     info: 'Backt aus Korn Brot – Bürgerhäuser brauchen es. Braucht eine Mühle im Ort.',
   },
 
   kanzlei: {
-    name: 'Kanzlei', size: [2, 1], buildable: true,
+    name: 'Kanzlei', size: [2, 1], buildable: true, unlock: { stage: 'marktflecken', allies: 1 },
     cost: { holz: 30, stein: 40 }, workers: 2, influence: 15, chancery: true,
     needs: { path: true },
-    info: 'Der Stadtschreiber verhandelt für dich: Er schliesst Burgrechte mit Orten in der Nähe und kauft ihre Rechte, sobald Einfluss und Geld reichen. Wie viel er ausgeben darf, stellst du per Klick ein.',
+    info: 'Der Stadtschreiber verhandelt für dich: Er schliesst Burgrechte mit Orten in der Nähe und kauft ihre Rechte, sobald Einfluss und Geld reichen. Wie viel er ausgeben darf, stellst du per Klick ein. Jede Kanzlei verwaltet zudem 6 übernommene Orte.',
+  },
+  jagd: {
+    name: 'Jagdhütte', size: [1, 1], buildable: true, unlock: { built: ['markt'] },
+    cost: { holz: 15 }, workers: 2, produces: { fleisch: 3 }, season: 'jagd',
+    needs: { near: { wald: 1 }, radius: 5, full: 18 },
+    info: 'Jäger bringen Wild aus den Wäldern – am meisten im Herbst. Häuser brauchen Fleisch, um zum Haus aufzusteigen. Braucht viel Wald in der Nähe.',
+  },
+  schaeferei: {
+    name: 'Schäferei', size: [2, 1], buildable: true, unlock: { level: 1 },
+    cost: { holz: 20 }, workers: 2, produces: { wolle: 4 }, season: 'schur',
+    needs: { terrain: ['wiese', 'hang'], near: { wiese: 1, hang: 1 }, radius: 4, full: 30 },
+    info: 'Schafe weiden auf Wiesen und Hängen; die Schur bringt Wolle, vor allem im Frühsommer. Braucht viel offenes Land.',
+  },
+  weberei: {
+    name: 'Weberei', size: [1, 1], buildable: true, unlock: { level: 1 },
+    cost: { holz: 15, stein: 10 }, workers: 2, produces: { tuch: 3 }, consumes: { wolle: 4 },
+    info: 'Webt aus Wolle Tuch – Bürgerhäuser brauchen es, und am Markt bringt es viel.',
+  },
+  feuerwache: {
+    name: 'Feuerwache', size: [1, 1], buildable: true, unlock: { population: 120, fire: true },
+    cost: { holz: 20, stein: 10 }, workers: 3, fire: { radius: 9 },
+    info: 'Feuerknechte mit Ledereimern, Leitern und Feuerhaken löschen Brände im Umkreis von 9 Feldern. Bürgerhäuser wollen eine in der Nähe.',
   },
 
   // Nur als Anfangsbestand, nicht baubar
@@ -106,7 +132,15 @@ export const BUILDINGS = {
   schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50, guards: { radius: 10, watchmen: 2 } },
 };
 
-// Bauleiste: neue Gebäude hinten anhängen, damit die Tastenkürzel gleich bleiben
-export const BUILD_ORDER = ['haus', 'hof', 'fischer', 'holzfaeller', 'steinbruch', 'lagerhaus', 'markt', 'kapelle', 'wache', 'brunnen', 'muehle', 'baeckerei', 'kanzlei'];
-// Tastenkürzel in derselben Reihenfolge (Ziffern über e.key, Buchstaben als Taste neben WASD)
-export const BUILD_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Q', 'E', 'R', 'T'];
+// Bauleiste in Gruppen (Namen in texts.js → buildGroups): Die Taste wählt das erste Gebäude der
+// Gruppe, nochmals drücken das nächste. Eine Gruppe mit nur einem freien Gebäude ist ein Knopf.
+export const BUILD_GROUPS = [
+  { id: 'wohnen', key: '1', items: ['haus'] },
+  { id: 'nahrung', key: '2', items: ['hof', 'fischer', 'jagd', 'muehle', 'baeckerei'] },
+  { id: 'rohstoffe', key: '3', items: ['holzfaeller', 'steinbruch', 'schaeferei', 'weberei'] },
+  { id: 'lager', key: '4', items: ['lagerhaus', 'markt'] },
+  { id: 'gemeinwesen', key: '5', items: ['kapelle', 'brunnen', 'wache', 'feuerwache'] },
+  { id: 'herrschaft', key: '6', items: ['kanzlei'] },
+];
+export const BUILD_ORDER = BUILD_GROUPS.flatMap((g) => g.items);
+export const GROUP_OF = Object.fromEntries(BUILD_GROUPS.flatMap((g) => g.items.map((t) => [t, g])));

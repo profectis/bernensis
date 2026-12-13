@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -48,6 +48,23 @@ const MIGRATIONS = {
   5: (data) => ({ ...data, version: 6, state: { ...data.state, quests: { active: [], seen: {}, last: null, done: 0, failed: 0 } } }),
   // 6 → 7: Rivalen (werden beim Laden nach der Spielweise angelegt, siehe initRivals)
   6: (data) => ({ ...data, version: 7 }),
+  // 7 → 8: Fleisch, Wolle, Tuch; Unterhalt, Treue und Abgaben; Brände; freigeschaltete Gebäude
+  // (Treue übernommener Orte beginnt bei LOYALTY.initial, unlocked wird beim Laden bestimmt)
+  7: (data) => {
+    const s = data.state;
+    return {
+      ...data,
+      version: 8,
+      state: {
+        ...s,
+        resources: { fleisch: 0, wolle: 0, tuch: 0, ...s.resources },
+        realm: { loyalty: {}, taxes: 'ueblich', feasts: {}, ...s.realm },
+        fires: [],
+        unlocked: null,
+        stats: { fires: 0, ...s.stats },
+      },
+    };
+  },
 };
 
 function toJSON(state) {

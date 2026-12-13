@@ -1,6 +1,6 @@
 // Maus und Tastatur. Koordinaten werden in Geräte-Pixel umgerechnet.
 
-import { BUILD_KEYS } from '../data/buildings.js';
+import { BUILD_GROUPS } from '../data/buildings.js';
 
 const PAN_SPEED = 900; // Geräte-Pixel pro Sekunde
 const DRAG_THRESHOLD = 4;
@@ -94,9 +94,7 @@ export class Input {
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyS') return 'save';
     if (e.ctrlKey || e.metaKey || e.altKey) return null;
     // Ziffern über e.key: auf der Schweizer Tastatur liegt „+" auf Umschalt+1
-    if (/^[1-9]$/.test(e.key)) return `build:${Number(e.key) - 1}`;
-    const letter = /^Key([A-Z])$/.exec(e.code)?.[1];
-    if (letter && !e.ctrlKey && !e.metaKey && BUILD_KEYS.includes(letter)) return `build:${BUILD_KEYS.indexOf(letter)}`;
+    if (BUILD_GROUPS.some((g) => g.key === e.key)) return `group:${e.key}`;
     if (e.key === '0') return 'path';
     if (e.code === 'KeyX' || e.code === 'Delete') return 'demolish';
     if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd' || e.code === 'PageUp') return 'zoomIn';

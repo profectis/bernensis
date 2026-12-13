@@ -14,11 +14,12 @@ import { DAYS_PER_YEAR } from './time.js';
 import { allBuildings } from './towns.js';
 import { tollFactor } from './housing.js';
 import { contestFactor, releaseToPlayer, rivalRight, clearRivalPlace, rivalsWeek, checkDefeats } from './rivals.js';
+import { yieldFactor, taxIncome, startLoyalty } from './governance.js';
 
 export const PFUND = MONEY.pfennigPerSchilling * MONEY.schillingPerPfund;
 
 export function realmState() {
-  return { allies: [], rights: {}, won: false, lastTrade: null };
+  return { allies: [], rights: {}, won: false, lastTrade: null, loyalty: {}, taxes: 'ueblich', feasts: {} };
 }
 
 export const placeSize = (p) => PLACE_SIZE[p.kind] ?? 1;
@@ -56,7 +57,8 @@ export function burgrechtNeeds(state, place) {
   return {
     km,
     contest,
-    influence: Math.round(((BURGRECHT.influenceBase + BURGRECHT.perSize * size + BURGRECHT.perKm * km) * contest) / 10) * 10,
+    influence: Math.round(((BURGRECHT.influenceBase + BURGRECHT.perSize * size + BURGRECHT.perKm * km
+      + BURGRECHT.perOwned * Math.max(0, state.ownedPlaceIds.size - 1)) * contest) / 10) * 10,
     gift: Math.round((BURGRECHT.giftBase + BURGRECHT.giftPerSize * size) * contest) * PFUND,
   };
 }
@@ -116,10 +118,10 @@ export function rightsYield(state) {
     const place = PLACES_BY_ID[placeId];
     const def = RIGHTS[right];
     if (!place || !def || !held) continue;
-    const size = placeSize(place);
+    const size = placeSize(place) * yieldFactor(state, placeId); // Abgaben und Treue (governance.js)
     for (const [r, n] of Object.entries(def.yields ?? {})) resources[r] += n * size;
     money += (def.money ?? 0) * size;
-    if (held.held === 'kauf') influence += (def.influence ?? 0) * size;
+    if (held.held === 'kauf') influence += (def.influence ?? 0) * placeSize(place);
   }
   return { resources, money, influence };
 }
@@ -161,7 +163,7 @@ export function weekTrade(state, stats, apply = true) {
   }
   const income = {
     markt,
-    zoll: markets ? state.population * TRADE.tollPerPerson * tollFactor(state) : 0,
+    zoll: markets ? state.population * TRADE.tollPerPerson * tollFactor(state) * taxIncome(state) : 0,
     buendnis: markets ? state.realm.allies.length * TRADE.allyToll : 0,
     rechte: rightsYield(state).money,
   };
@@ -211,6 +213,7 @@ export function checkTakeovers(state) {
     state.ownedPlaceIds.add(place.id);
     state.realm.allies = state.realm.allies.filter((id) => id !== place.id);
     clearRivalPlace(state, place.id);
+    startLoyalty(state, place.id);
     events.push({ id: 'takeover', placeId: place.id });
   }
   events.push(...checkDefeats(state));

@@ -13,17 +13,29 @@ const div = (cls, text) => {
 };
 
 export class RealmPanel {
-  /** hud: für Tooltips; onPick(placeId) beim Klick auf einen Eintrag. */
-  constructor(hud, onPick) {
+  /** hud: für Tooltips; onPick(placeId) beim Klick auf einen Eintrag; onTaxes() beim Klick auf die Abgaben. */
+  constructor(hud, onPick, onTaxes) {
     this.el = $('realm');
     this.hud = hud;
     this.onPick = onPick;
+    this.onTaxes = onTaxes;
     this.key = null;
+    this.tips = {};
+  }
+
+  item(e) {
+    const box = div('r-item');
+    box.append(div(e.ok ? 'r-title ok' : e.bad ? 'r-title bad' : 'r-title', e.title));
+    for (const p of e.parts ?? []) box.append(div(`r-part ${p.ok ? 'good' : 'bad'}`, p.text));
+    box.addEventListener('click', () => this.onPick(e.placeId));
+    this.hud.hoverTooltip(box, () => [{ text: TEXT.realmClick, cls: 'hint' }]);
+    return box;
   }
 
   /**
-   * view: null (ausblenden) oder { items: [{ placeId, title, ok, parts: [{ text, ok }] }],
-   *        label?, more?, foot? }
+   * view: null (ausblenden) oder { items: [{ placeId, title, ok, bad?, parts: [{ text, ok }] }],
+   *        label?, more?, warn?: { label, items }, admin?: [{ text, bad }],
+   *        taxes?: { text, tip: () => lines }, foot? }
    */
   render(view) {
     const key = JSON.stringify(view);
@@ -31,17 +43,22 @@ export class RealmPanel {
     this.key = key;
     this.el.hidden = !view;
     if (!view) return;
+    this.tips.taxes = view.taxes?.tip;
     const nodes = [div('r-head', TEXT.realmHead)];
-    if (view.label) nodes.push(div('r-label', view.label));
-    for (const e of view.items) {
-      const box = div('r-item');
-      box.append(div(e.ok ? 'r-title ok' : 'r-title', e.title));
-      for (const p of e.parts ?? []) box.append(div(`r-part ${p.ok ? 'good' : 'bad'}`, p.text));
-      box.addEventListener('click', () => this.onPick(e.placeId));
-      this.hud.hoverTooltip(box, () => [{ text: TEXT.realmClick, cls: 'hint' }]);
-      nodes.push(box);
+    if (view.warn?.items.length) {
+      nodes.push(div('r-label', view.warn.label));
+      for (const e of view.warn.items) nodes.push(this.item(e));
     }
+    if (view.label) nodes.push(div('r-label', view.label));
+    for (const e of view.items) nodes.push(this.item(e));
     if (view.more) nodes.push(div('r-more', view.more));
+    for (const a of view.admin ?? []) nodes.push(div(a.bad ? 'r-part bad' : 'r-part', a.text));
+    if (view.taxes) {
+      const t = div('r-taxes', view.taxes.text);
+      t.addEventListener('click', () => this.onTaxes());
+      this.hud.hoverTooltip(t, () => this.tips.taxes?.() ?? []);
+      nodes.push(t);
+    }
     if (view.foot) nodes.push(div('r-foot', view.foot));
     this.el.replaceChildren(...nodes);
   }

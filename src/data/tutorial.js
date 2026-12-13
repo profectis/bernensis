@@ -8,17 +8,17 @@ export const TUTORIAL = [
     text: 'Ein kurzer Rundgang zeigt dir, wo du was findest – und am Schluss, worum es geht. Das Spiel ist so lange angehalten.',
   },
   {
-    target: ['#hud-res .res:nth-child(-n+4)'],
+    target: ['#res-holz', '#res-brennholz', '#res-stein', '#res-nahrung'],
     title: 'Vorräte',
-    text: 'Bauholz zum Bauen, Brennholz zum Heizen, Stein und Nahrung. Fahre mit der Maus darüber: Der Tooltip zeigt Ertrag, Verbrauch und wie lange es noch reicht. Der Lagerplatz ist begrenzt – ein Lagerhaus schafft mehr.',
+    text: 'Bauholz zum Bauen, Brennholz zum Heizen, Stein und Nahrung. Fahre mit der Maus darüber: Der Tooltip zeigt Ertrag, Verbrauch und wie lange es noch reicht. Der Lagerplatz ist begrenzt – ein Lagerhaus schafft mehr. Gebäude brauchen etwas Holz und Stein für den Unterhalt. Brot, Fleisch, Wolle und Tuch erscheinen, sobald du sie brauchst.',
   },
   {
-    target: ['#hud-res .res:nth-child(5)'],
+    target: ['#res-einwohner'],
     title: 'Einwohner',
     text: 'Einwohner und Wohnraum. Leute ziehen zu, wenn es freie Wohnhäuser, genug Nahrung und Brennholz gibt. Bei Hunger oder Kälte ziehen sie wieder weg.',
   },
   {
-    target: ['#hud-res .res:nth-child(6)', '#hud-res .res:nth-child(7)'],
+    target: ['#res-einfluss', '#res-muenzen'],
     title: 'Einfluss und Münzen',
     text: 'Einfluss wächst mit Einwohnern, Gebäuden und guten Jahren. Münzen (Pfund, Schilling, Pfennig) bringt erst ein Markt: Er verkauft deinen Überschuss und erhebt Zoll.',
   },
@@ -35,7 +35,7 @@ export const TUTORIAL = [
   {
     target: ['#buildbar'],
     title: 'Baumenü',
-    text: 'Wähle ein Gebäude (auch mit den Tasten 1–9) und klicke auf die Karte. Grün heisst: hier geht es; rot: Der Tooltip sagt, was fehlt. Wege entstehen von selbst – oder du baust sie mit Taste 0 (umstellen im Menü unter Einstellungen). Ein Klick auf ein fertiges Gebäude zeigt Einzelheiten.',
+    text: 'Die Gebäude sind in Gruppen geordnet: Wohnen, Nahrung, Rohstoffe, Lager und Handel, Gemeinwesen, Herrschaft. Ein Klick (oder Taste 1–6) öffnet die Gruppe, nochmals dieselbe Taste wählt das nächste Gebäude darin. Neue Gebäude kommen dazu, sobald dein Ort sie braucht – ein Punkt markiert sie. Grün heisst: hier geht es; rot: Der Tooltip sagt, was fehlt. Wege entstehen von selbst – oder du baust sie mit Taste 0 (umstellen im Menü unter Einstellungen).',
   },
   {
     target: ['#btn-back', '#minimap'],
@@ -52,6 +52,7 @@ export const TUTORIAL = [
     text: [
       'Lass {ort} wachsen: Wohnhäuser, Höfe oder Fischer für Nahrung, Holzfäller für Bau- und Brennholz. Bring deine Leute gut durch die Winter.',
       'Mit einem Markt verdienst du Münzen. Schliesse Burgrechte mit den Nachbarorten und erwirb ihre Herrschaftsrechte, bis sie dir gehören – Ort um Ort, bis dein ganzer Kanton auf {ort} hört. Eine Kanzlei erledigt das auf Wunsch selbst.',
+      'Doch jeder neue Ort will regiert sein: Vögte kosten Geld, ferne und überlastete Orte werden unruhig und können sich lossagen. Wachse nicht schneller, als du verwalten kannst.',
     ],
   },
 ];

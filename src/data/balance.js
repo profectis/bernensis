@@ -1,7 +1,11 @@
 // Spielzahlen (Balancing). Ein Tick ist ein Tag; 7 Tage sind eine Woche, 4 Wochen ein Monat,
 // 12 Monate ein Jahr. Mengen in Gebäudedaten und Texten gelten pro Woche.
 
-export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot'];
+export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'wolle', 'tuch'];
+// Anfangsbestand, wo der Ort (start in places.js) nichts angibt
+export const START_STOCK = { fleisch: 30 };
+// Ressourcen, die erst mit ihren Gebäuden im HUD erscheinen (src/core/unlocks.js)
+export const LATE_RESOURCES = { brot: 'baeckerei', fleisch: 'jagd', wolle: 'schaeferei', tuch: 'schaeferei' };
 
 export const BALANCE = {
   startYear: 1300,
@@ -40,6 +44,8 @@ export const SEASON_OF_MONTH = [
 export const SEASONAL = {
   ernte: [0, 0, 0.3, 0.6, 1, 1.2, 1.4, 1.6, 1.4, 0.8, 0.3, 0], // Höfe: im Winter ruhen die Felder
   fischfang: [0.7, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.7], // Fischer: auch im Winter, etwas weniger
+  jagd: [0.6, 0.6, 0.6, 0.7, 0.9, 1, 1, 1.1, 1.3, 1.5, 1.3, 0.8], // Jäger: im Herbst am meisten
+  schur: [0.4, 0.4, 0.8, 1.2, 1.6, 1.6, 1, 0.8, 1, 1, 0.8, 0.4], // Schafe: Schur im Frühsommer
   heizen: [1, 0.9, 0.6, 0.3, 0.1, 0, 0, 0, 0.1, 0.4, 0.7, 1],
   schnee: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], // Schnee liegt (nur Aussehen; Ortsklima kann abweichen)
 };
@@ -129,7 +135,7 @@ export const MONEY = { pfennigPerSchilling: 12, schillingPerPfund: 20, start: 0 
 // `keepShare` des Lagerplatzes liegt (mal Anteil besetzter Arbeitsplätze). Dazu Marktzoll je
 // Einwohner und Zoll von den Bauern der verbündeten Orte. Preise in Pfennig je Einheit.
 export const TRADE = {
-  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5, brot: 12 },
+  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5, brot: 12, fleisch: 10, wolle: 7, tuch: 22 },
   perMarket: 30,
   keepShare: 0.5,
   tollPerPerson: 1,
@@ -138,7 +144,8 @@ export const TRADE = {
 
 // Burgrecht: nötiger Einfluss = influenceBase + perSize × Grösse des Ortes + perKm × Entfernung
 // (in km zum nächsten eigenen Ort); dazu ein Geschenk in Pfund.
-export const BURGRECHT = { influenceBase: 120, perSize: 90, perKm: 10, giftBase: 2, giftPerSize: 3 };
+// perOwned: je eigenem Ort mehr Einfluss nötig (die Herren trauen einem grossen Nachbarn weniger)
+export const BURGRECHT = { influenceBase: 120, perSize: 90, perKm: 10, perOwned: 12, giftBase: 2, giftPerSize: 3 };
 
 // Pfand: Man leiht dem Herrn `share` des Kaufpreises und hält das Recht `years` Jahre. Danach
 // löst er es mit `redeemChance` aus (Geld zurück), sonst fällt es an den Spieler.
@@ -157,4 +164,53 @@ export const CHANCERY = {
   maxKm: 25,
   defaultMode: 'vorsichtig',
   modes: { ruht: { spend: 0 }, vorsichtig: { spend: 0.5 }, eifrig: { spend: 1 } },
+};
+
+// Unterhalt (seit 0.9.0): Gebäude brauchen jede Woche diesen Anteil ihrer Baukosten (Bauholz,
+// Stein). Fehlt etwas davon im Lager, verfallen sie: Betriebe arbeiten mit `neglectFactor`.
+export const UPKEEP = { share: 0.005, neglectFactor: 0.75 };
+
+// Verwaltung (seit 0.9.0): Jeder übernommene Ort braucht einen Vogt, der `vogt` Pfennig je Grösse
+// und Woche kostet, mal (1 + Anzahl Orte / scale) – ein grosses Land ist teurer zu führen. Ohne Kanzlei verwaltet der Startort `base` Orte, jede Kanzlei `perChancery`
+// mehr (bei vollen Arbeitsplätzen). Darüber hinaus sinkt die Treue überall (`overload` je Ort zu viel).
+export const ADMIN = { vogt: 6, scale: 15, base: 4, perChancery: 6, overload: 6, overloadMax: 40 };
+
+// Treue der übernommenen Orte (0–100, seit 0.9.0). Wöchentlich nähert sie sich dem Ziel um `rate`.
+// Ziel = base + Abgaben − Entfernung (perKm über freeKm) − Überlastung − Not (Hunger/Kälte)
+// + eigene Leute (Orte mit Ortskarte). Unter `low` bringen die Rechte des Ortes weniger, unter
+// `revolt` kann er sich mit `revoltChance` pro Woche lossagen (Orte mit Ortskarte nicht).
+// Ein Fest hebt die Treue sofort um `feast.gain` (Kosten in Pfund je Grösse, einmal im Jahr).
+export const LOYALTY = {
+  start: 45, initial: 65, base: 70, rate: 2,
+  perKm: 0.8, freeKm: 12, need: 15, ownPeople: 15,
+  low: 50, lowYieldMin: 0.3, revolt: 20, revoltChance: 0.08, warn: 30,
+  feast: { pfund: 2, gain: 15, cooldownDays: 336 },
+};
+// Abgaben (Einstellung in der Liste „Herrschaft"): Faktor auf Erträge der Rechte und Marktzoll,
+// dazu Treue-Änderung in allen übernommenen Orten
+export const TAXES = {
+  order: ['milde', 'ueblich', 'streng'],
+  milde: { income: 0.7, loyalty: 15 },
+  ueblich: { income: 1, loyalty: 0 },
+  streng: { income: 1.35, loyalty: -20 },
+};
+
+// Brände (seit 0.9.0): jede Woche je Ort mit dieser Wahrscheinlichkeit (mal Grössenfaktor nach der
+// Brandlast) ein Feuer in einem Gebäude, gewichtet nach `risk`. Im Umkreis einer Feuerwache wird es
+// meist gelöscht (`stopChance` mal besetzte Arbeitsplätze), ein Brunnen in `wellRadius` hilft auch
+// ohne Feuerwache ein wenig. Sonst brennt das Gebäude ab und das Feuer springt mit `spread` auf
+// Nachbarn im Abstand `spreadRadius` über (höchstens `maxBuildings`).
+export const FIRE = {
+  weekly: 0.015,
+  loadRef: 40, // so viel Brandlast (Summe von risk) gibt die volle Wahrscheinlichkeit
+  loadMax: 3,
+  firstWeeks: 20, // so lange brennt es am Anfang nicht
+  risk: { roof: [1, 0.6, 0.25], baeckerei: 1.6, schmiede: 1.6, other: 0.4 },
+  stopChance: 0.9,
+  wellChance: 0.3,
+  wellRadius: 6,
+  spread: 0.22,
+  spreadRadius: 1.5,
+  maxBuildings: 4,
+  burnDays: 4, // so lange sieht man Flammen und Rauch
 };

@@ -5,8 +5,8 @@
 
 export const HOUSE_LEVELS = [
   { id: 'huette', name: 'Hütte', housing: 5, toll: 1, influence: 0, needs: [] },
-  { id: 'haus', name: 'Haus', housing: 7, toll: 1.5, influence: 0.5, needs: ['brennholz', 'markt', 'kirche'] },
-  { id: 'buergerhaus', name: 'Bürgerhaus', housing: 10, toll: 2.5, influence: 2, needs: ['brunnen', 'brot', 'wache'] },
+  { id: 'haus', name: 'Haus', housing: 7, toll: 1.5, influence: 0.5, needs: ['brennholz', 'markt', 'kirche', 'fleisch'] },
+  { id: 'buergerhaus', name: 'Bürgerhaus', housing: 10, toll: 2.5, influence: 2, needs: ['brunnen', 'brot', 'wache', 'tuch', 'feuer'] },
 ];
 
 // kind: 'near' – ein Gebäude der Typen im Umkreis (Tiles, gemessen ab Hausmitte);
@@ -18,10 +18,15 @@ export const NEEDS = {
   brunnen: { kind: 'near', types: ['brunnen'], radius: 6, name: 'Brunnen in der Nähe' },
   brot: { kind: 'resource', resource: 'brot', name: 'Brot im Lager' },
   wache: { kind: 'guarded', name: 'Schutz durch eine Wache' },
+  fleisch: { kind: 'resource', resource: 'fleisch', name: 'Fleisch im Lager' },
+  tuch: { kind: 'resource', resource: 'tuch', name: 'Tuch im Lager' },
+  feuer: { kind: 'near', types: ['feuerwache'], radius: 9, name: 'Feuerwache in der Nähe' },
 };
 
 export const HOUSING_RULES = {
   upWeeks: 2, // so viele Wochen müssen die Bedürfnisse erfüllt sein, bis das Haus aufsteigt
   downWeeks: 4, // so lange darf etwas fehlen, bevor es zurückfällt
   breadPerPerson: 0.06, // Brot pro Bewohner eines Bürgerhauses und Woche
+  meatPerPerson: 0.03, // Fleisch pro Bewohner eines Hauses oder Bürgerhauses und Woche
+  clothPerPerson: 0.02, // Tuch pro Bewohner eines Bürgerhauses und Woche
 };

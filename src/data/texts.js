@@ -42,7 +42,7 @@ export const TEXT = {
   date: (d, monthName) => `${d.dayOfMonth}. ${monthName} ${d.year}`,
 
   // Ressourcen
-  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', brot: 'Brot', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
+  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', brot: 'Brot', fleisch: 'Fleisch', wolle: 'Wolle', tuch: 'Tuch', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
   stock: (n, cap) => `Im Lager: ${n} von ${cap}`,
   storageFullLine: 'Lager voll – was mehr anfällt, verdirbt.',
   lastsUntil: (month, year) => `Reicht bis etwa ${month} ${year}`,
@@ -115,6 +115,9 @@ export const TEXT = {
     near_fischer: 'Muss am Wasser stehen',
     near_steinbruch: 'Kein Fels, Hang oder Fluss in der Nähe',
     near_muehle: 'Muss direkt an einem Fluss stehen',
+    near_jagd: 'Kein Wald in der Nähe',
+    terrain_schaeferei: 'Eine Schäferei braucht Wiese oder Hang',
+    near_schaeferei: 'Zu wenig Weideland in der Nähe',
     needsPath: 'Muss an einem Weg liegen',
     unreachable: 'Vom Ort aus nicht erreichbar',
   },
@@ -160,12 +163,83 @@ export const TEXT = {
     goodWinter: 'Gut durch den Winter gekommen – dein Einfluss wächst.',
     theft: (ev, res) => `Diebe haben in der Nacht ${ev.amount} ${res} gestohlen! Ein Wachthaus schützt die Vorräte in seiner Nähe.`,
     theftPrevented: 'Die Nachtwache hat Diebe vertrieben – die Vorräte sind sicher.',
+    vogtUnpaid: 'Die Kasse reicht nicht für die Vögte – sie pressen die Leute aus, die Treue der Orte sinkt.',
     housesUp: (n, name) => (n === 1 ? `Ein Haus ist zum ${name} aufgestiegen.` : `${n} Häuser sind zum ${name} aufgestiegen.`),
     housesDown: (n, name) => {
       const to = `${name === 'Hütte' ? 'zur' : 'zum'} ${name}`;
       return n === 1 ? `Ein Haus ist ${to} abgestiegen – etwas fehlt.` : `${n} Häuser sind ${to} abgestiegen – etwas fehlt.`;
     },
   },
+
+  // Bauleiste in Gruppen (BUILD_GROUPS in buildings.js) und Freischalten (src/core/unlocks.js)
+  buildGroups: {
+    wohnen: 'Wohnen', nahrung: 'Nahrung', rohstoffe: 'Rohstoffe und Handwerk', lager: 'Lager und Handel',
+    gemeinwesen: 'Gemeinwesen und Schutz', herrschaft: 'Herrschaft',
+  },
+  groupHint: (key) => `Taste ${key} wählt das erste Gebäude, nochmals ${key} das nächste.`,
+  groupItems: (names) => names.join(' · '),
+  groupLocked: (n) => `${n} weitere ${n === 1 ? 'kommt' : 'kommen'} dazu, sobald sie gebraucht werden.`,
+  newBadge: 'neu',
+  unlockToast: (name, why) => `Neu in der Bauleiste: ${name}${why ? ` – ${why}` : ''}`,
+  unlockWhy: {
+    jagd: 'Häuser wollen Fleisch, um aufzusteigen.',
+    muehle: 'Bürgerhäuser brauchen Brot.',
+    baeckerei: 'Bürgerhäuser brauchen Brot.',
+    schaeferei: 'Bürgerhäuser brauchen Tuch.',
+    weberei: 'Bürgerhäuser brauchen Tuch.',
+    feuerwache: 'Feuerknechte löschen Brände.',
+    kanzlei: 'Der Stadtschreiber verhandelt und verwaltet.',
+  },
+
+  // Unterhalt (UPKEEP in balance.js)
+  upkeepLine: (parts) => `Unterhalt der Gebäude: ${parts} pro Woche`,
+  neglect: 'Gebäude verfallen: Es fehlt Bauholz oder Stein für den Unterhalt – Betriebe arbeiten schlechter.',
+
+  // Brände (FIRE in balance.js, src/buildings/fire.js)
+  fireBurned: (place, names) => `Feuer in ${place}! Abgebrannt: ${names}.`,
+  fireStopped: { feuerwache: (place) => `Feuer in ${place} – die Feuerknechte haben es gelöscht.`, brunnen: (place) => `Feuer in ${place} – mit Eimern vom Brunnen gelöscht.` },
+  fireHint: 'Eine Feuerwache in der Nähe löscht die meisten Brände; Ziegeldächer brennen seltener als Stroh.',
+  fireBig: { title: (place) => `Stadtbrand in ${place}`, text: (n, names) => `Das Feuer sprang von Dach zu Dach. ${n} Gebäude sind abgebrannt: ${names}. Die Leute stehen vor den rauchenden Trümmern.` },
+  fireCovered: 'Im Umkreis einer Feuerwache',
+  fireUncovered: 'Keine Feuerwache in der Nähe',
+  fireShare: (p) => `Vor Feuer geschützt: ${p} % der Brandlast`,
+  fireChanceLine: (p) => `Brandgefahr: etwa ${p} % pro Woche`,
+  fireRange: (r) => `Löscht Brände im Umkreis von ${r} Feldern.`,
+
+  // Verwaltung und Treue (src/core/governance.js)
+  loyalty: (n) => `Treue: ${n}`,
+  loyaltyTrend: (n, target) => `Treue: ${n} (strebt zu ${target})`,
+  loyaltyParts: {
+    grund: 'Grundwert', abgaben: 'Abgaben', weg: 'Entfernung zu deinen Orten', verwaltung: 'Überlastete Verwaltung',
+    not: 'Hunger oder Kälte im Land', leute: 'Eigene Leute (Ortskarte)',
+  },
+  loyaltyLow: 'Wenig Treue: Die Rechte des Ortes bringen weniger.',
+  loyaltyRevolt: 'Kaum noch Treue: Der Ort kann sich lossagen!',
+  feastButton: (m) => `Fest ausrichten – ${m}`,
+  feastInfo: (gain) => `Ein Fest mit Wein, Brot und Musik hebt die Treue um ${gain}. Einmal im Jahr.`,
+  feastDone: (place) => `Fest in ${place}: Die Leute feiern dich.`,
+  feastWait: 'Das letzte Fest ist noch kein Jahr her.',
+  unrestToast: (place) => `Unruhe in ${place}: Die Leute murren über ihren Vogt.`,
+  revolt: {
+    title: (place) => `${place} sagt sich los`,
+    text: (place) => `Die Leute von ${place} haben den Vogt vertrieben und schwören dir nicht mehr. Die Rechte fallen an den alten Herrn zurück.`,
+    rival: (name) => `Nun suchen sie Schutz bei ${name}.`,
+    hint: 'Halte die Treue hoch: tragbare Abgaben, genug Kanzleien für die Verwaltung, Feste – und kein Hunger im Land.',
+  },
+  adminLine: (n, cap) => `Verwaltung: ${n} von ${cap} Orten`,
+  adminOver: (n) => `Verwaltung überlastet (${n} zu viel) – baue eine Kanzlei.`,
+  adminCost: (m) => `Vögte: ${m} pro Woche`,
+  adminCostNone: 'Vögte: noch keine',
+  taxesLabel: 'Abgaben',
+  taxes: { milde: 'Milde', ueblich: 'Üblich', streng: 'Streng' },
+  taxesInfo: {
+    milde: 'Weniger Ertrag aus Rechten und Zoll (70 %), Treue +15.',
+    ueblich: 'Volle Erträge, Treue unverändert.',
+    streng: 'Mehr Ertrag aus Rechten und Zoll (135 %), Treue −20.',
+  },
+  taxesClick: 'Klick: Abgaben ändern',
+  restlessHead: 'Unruhige Orte',
+  restlessItem: (place, n) => `${place}: Treue ${n}`,
 
   // Münzen (Berner Pfennig): 1 Pfund = 20 Schilling = 240 Pfennig
   money: (d) => {
@@ -256,13 +330,13 @@ export const TEXT = {
   realmNeedMoney: (have, need) => `Münzen ${have} / ${need}`,
   realmClick: 'Klick: Ort auf der Regionskarte zeigen',
   realmChancery: { ruht: 'Die Kanzlei ruht.', vorsichtig: 'Die Kanzlei handelt vorsichtig.', eifrig: 'Die Kanzlei handelt eifrig.' },
-  realmChanceryTip: 'Tipp: Eine Kanzlei (Taste T) erledigt das selbst.',
+  realmChanceryTip: 'Tipp: Eine Kanzlei (Taste 6) erledigt das selbst.',
   realmNew: (what) => `Jetzt möglich: ${what}. Siehe „Herrschaft" links oder klicke den Ort auf der Regionskarte an.`,
   chanceryLabel: 'Wie viel darf der Stadtschreiber ausgeben?',
   chanceryModes: { ruht: 'Ruht', vorsichtig: 'Vorsichtig', eifrig: 'Eifrig' },
   chanceryModeInfo: {
     ruht: 'Er tut nichts – du entscheidest selbst.',
-    vorsichtig: 'Er gibt für einen Schritt höchstens die Hälfte der Kasse aus.',
+    vorsichtig: 'Er gibt für einen Schritt höchstens die Hälfte der Kasse aus und schliesst keine neuen Burgrechte, wenn die Verwaltung voll ist.',
     eifrig: 'Er setzt die ganze Kasse ein.',
   },
   chanceryReach: (km) => `Verhandelt mit Orten bis ${km} km von deinen Orten, je Kanzlei ein Schritt pro Woche.`,
@@ -348,7 +422,7 @@ export const TEXT = {
     ['W A S D / Pfeiltasten', 'Karte verschieben'],
     ['Mausrad / + −', 'Zoomen'],
     ['Klick auf einen Ort (Regionskarte)', 'Burgrecht, Rechte kaufen, Ortskarte öffnen'],
-    ['1 – 9, Q E R T', 'Gebäude zum Bauen wählen'],
+    ['1 – 6', 'Gebäudegruppe wählen, nochmals drücken: nächstes Gebäude'],
     ['0', 'Weg bauen: Klick auf Anfang, dann Ende'],
     ['Klick auf ein Gebäude', 'Einzelheiten, Holzfäller einstellen'],
     ['X / Entf', 'Abreissen (auch Wege)'],

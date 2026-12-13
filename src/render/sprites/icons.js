@@ -81,6 +81,48 @@ const SPRITES = {
       '..mmmmm..',
     ], 0, 1);
   },
+  fleisch: (pb) => {
+    // Keule
+    pb.stamp([
+      '...GGG...',
+      '..GPPPG..',
+      '.GPPGPPG.',
+      '.GPGPPPG.',
+      '.GPPPPG..',
+      '..GPPG...',
+      '...vv....',
+      '..v.vv...',
+      '.vv..v...',
+    ], 0, 0);
+  },
+  wolle: (pb) => {
+    // Knäuel
+    pb.stamp([
+      '..vvvv...',
+      '.vDDuDv..',
+      'vDuDDuDv.',
+      'vDDuDDuv.',
+      'vuDDuDDv.',
+      '.vDuDDv..',
+      '..vvvv...',
+      '......uu.',
+      '.......u.',
+    ], 0, 0);
+  },
+  tuch: (pb) => {
+    // gefaltete Tuchballen
+    pb.stamp([
+      '.........',
+      'GGGGGGGG.',
+      'PPPPPPPPG',
+      'PPPPPPPPG',
+      'LLLLLLLL.',
+      'NNNNNNNNL',
+      'NNNNNNNNL',
+      '.........',
+      '.........',
+    ], 0, 0);
+  },
   einwohner: (pb) => {
     pb.stamp([
       '..pp..',

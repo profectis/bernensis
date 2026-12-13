@@ -51,9 +51,10 @@ export class Hud {
     // Ressourcen
     const icons = iconUrls();
     this.res = {};
-    for (const id of ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'einwohner', 'einfluss', 'muenzen']) {
+    for (const id of ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'wolle', 'tuch', 'einwohner', 'einfluss', 'muenzen']) {
       const el = document.createElement('span');
       el.className = 'res';
+      el.id = `res-${id}`;
       const img = document.createElement('img');
       img.src = icons[id];
       img.alt = TEXT.resources[id];
@@ -100,16 +101,19 @@ export class Hud {
   hoverTooltip(el, lines, above = false) {
     el.addEventListener('mouseenter', () => {
       const r = el.getBoundingClientRect();
-      if (above) this.showTooltipAbove(lines(), r);
-      else this.showTooltip(lines(), r.left, r.bottom - 8);
+      const l = lines();
+      if (!l) return; // nichts zu zeigen (z. B. offene Reihe der Bauleiste)
+      if (above) this.showTooltipAbove(l, r);
+      else this.showTooltip(l, r.left, r.bottom - 8);
     });
     el.addEventListener('mouseleave', () => this.hideTooltip());
   }
 
-  /** values: Ressource → Text; low: Set der knappen, full: Set der vollen Ressourcen. */
+  /** values: Ressource → Text (fehlt sie, bleibt sie verborgen); low/full: Sets der knappen bzw. vollen. */
   setResources(values, low, full = new Set()) {
     for (const [id, { el, val }] of Object.entries(this.res)) {
-      val.textContent = values[id];
+      el.hidden = values[id] === undefined;
+      val.textContent = values[id] ?? '';
       el.classList.toggle('low', low.has(id));
       el.classList.toggle('full', full.has(id));
     }

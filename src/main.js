@@ -29,8 +29,14 @@ import { initRivals, rivalsFor, rivalAt, rivalRight, buyBackRight, buyBackPrice,
 import { Screens } from './ui/screens.js';
 import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
 import { CANTONS, CANTONS_BY_ID } from './data/cantons.js';
-import { BUILDINGS, BUILD_ORDER, BUILD_KEYS } from './data/buildings.js';
-import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY } from './data/balance.js';
+import { BUILDINGS, GROUP_OF } from './data/buildings.js';
+import { isUnlocked, checkUnlocks, resourceShown } from './core/unlocks.js';
+import {
+  governedPlaces, adminCapacity, adminCost, loyaltyOf, loyaltyTarget, taxesOf, holdFeast, feastCost, feastReady,
+  restlessPlaces,
+} from './core/governance.js';
+import { fireCoverage, fireCovered, fireChance } from './buildings/fire.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY, LOYALTY, TAXES, ADMIN } from './data/balance.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
 import { Music } from './audio/music.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
@@ -93,7 +99,7 @@ const questPanel = new QuestPanel(hud, (a) => {
   if (ev) showQuestResult(ev);
   updateHud();
 });
-const realmPanel = new RealmPanel(hud, (id) => pickRealmPlace(id));
+const realmPanel = new RealmPanel(hud, (id) => pickRealmPlace(id), () => cycleTaxes());
 const screens = new Screens();
 let titleTarget = null; // Kamera-Ziel auf dem Startbildschirm
 let storyResume = null; // Geschwindigkeit vor einem Story-Dialog
@@ -103,6 +109,7 @@ const buildbar = new BuildBar({
   hud,
   onSelect: (t) => setTool(tool === t ? null : t),
   describe: (t) => describeTool(t),
+  unlocked: (t) => isUnlocked(state, t),
 });
 
 function defaultZoom() {
@@ -373,6 +380,7 @@ async function enter(s) {
     s.stage = STAGES[0].id;
     while (advanceStage(s, influence(s).total));
   }
+  checkUnlocks(s); // Bauleiste: was schon gebraucht wird, ohne Meldung freischalten
   state = s;
   tool = null;
   select(null);
@@ -687,6 +695,27 @@ function onRivalEvent(ev) {
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/** Brand in einem eigenen Ort (src/buildings/fire.js): Meldung, bei grossen Bränden ein Dialog. */
+function onFire(ev) {
+  const p = PLACES_BY_ID[ev.placeId];
+  if (!ev.burned.length) {
+    hud.toast(TEXT.fireStopped[ev.by](p.name), 'good');
+    return;
+  }
+  const names = ev.burned.map((t) => BUILDINGS[t].name).join(', ');
+  if (current?.own && current.map.placeId === ev.placeId) {
+    townIdx = indexTown(current.map, ownTown());
+    if (selected && !ownTown().buildings.includes(selected)) select(null);
+    afterTownChange();
+  }
+  if (ev.burned.length >= 3) {
+    story({ title: TEXT.fireBig.title(p.name), text: [TEXT.fireBig.text(ev.burned.length, names), TEXT.fireHint], art: p.icon, choices: [{ label: TEXT.storyNext }] });
+  } else {
+    hud.toast(`${TEXT.fireBurned(p.name, names)} ${TEXT.fireHint}`, 'bad');
+  }
+  updateHud();
+}
+
 // Übernahmen laden ihre Ortskarte nach: Dialoge danach (Rivale besiegt, Sieg) warten darauf
 let takeoverBusy = Promise.resolve();
 
@@ -763,6 +792,30 @@ function placePanel(id) {
     }
     lines.push({ text: TEXT.pledgeHint, cls: 'hint' });
     lines.push({ text: TEXT.takeoverHint, cls: 'hint' });
+  }
+  if (status === 'eigen' && id !== state.playerPlaceId) {
+    // Treue und Fest (src/core/governance.js)
+    const l = Math.round(loyaltyOf(state, id));
+    const target = loyaltyTarget(state, id);
+    lines.push({ text: TEXT.loyaltyTrend(l, Math.round(target.total)), cls: l < LOYALTY.warn ? 'bad' : l < LOYALTY.low ? null : 'good' });
+    for (const [k, v] of Object.entries(target.parts)) {
+      if (v && k !== 'grund') lines.push({ text: `${TEXT.loyaltyParts[k]}: ${v > 0 ? '+' : '−'}${Math.abs(v)}`, cls: v < 0 ? 'bad' : 'good' });
+    }
+    if (l < LOYALTY.revolt && !state.towns[id]) lines.push({ text: TEXT.loyaltyRevolt, cls: 'bad' });
+    else if (l < LOYALTY.low) lines.push({ text: TEXT.loyaltyLow, cls: 'bad' });
+    const cost = feastCost(p);
+    const ready = feastReady(state, id);
+    lines.push({ text: ready ? TEXT.feastInfo(LOYALTY.feast.gain) : TEXT.feastWait, cls: 'hint' });
+    lines.push({
+      button: {
+        text: TEXT.feastButton(TEXT.money(cost)),
+        disabled: !ready || state.money < cost,
+        onClick: () => {
+          if (holdFeast(state, id)) hud.toast(TEXT.feastDone(p.name), 'good');
+          updateHud();
+        },
+      },
+    });
   }
   if (manifest.local[id]) lines.push({ button: { text: TEXT.openMap, onClick: () => openPlace(id) } });
   inspector.show({ id: `place:${id}`, title: p.name, arms: armsUrl(id), subtitle: TEXT.kinds[p.kind] ?? p.kind, lines });
@@ -872,7 +925,8 @@ function updateHud() {
   }
   for (const r of ['nahrung', 'brennholz']) if (fc[r]) low.add(r);
   if (state.warnings.hunger || state.warnings.cold) low.add('einwohner');
-  const values = Object.fromEntries(RESOURCES.map((r) => [r, fmt(Math.floor(res[r]))]));
+  const values = Object.fromEntries(RESOURCES.filter((r) => resourceShown(state, r)).map((r) => [r, fmt(Math.floor(res[r]))]));
+  if (s.neglect) low.add('holz');
   values.einwohner = `${fmt(state.population)} / ${fmt(s.housing)}`;
   values.einfluss = fmt(influence(state).total);
   values.muenzen = TEXT.money(state.money);
@@ -900,12 +954,37 @@ function updateRealmPanel() {
   const opts = screens.startOpen ? [] : realmOptions(state, influence(state).total);
   const ok = opts.filter((o) => o.ok);
   renderer.chances = new Set(ok.map((o) => o.placeId));
-  if (!opts.length) {
+  const governed = screens.startOpen ? [] : governedPlaces(state);
+  if (!opts.length && !governed.length) {
     realmPanel.render(null);
     return;
   }
   const view = { items: [] };
-  if (ok.length) {
+  // Unruhige Orte zuerst (src/core/governance.js)
+  const restless = restlessPlaces(state).slice(0, 3);
+  if (restless.length) {
+    view.warn = {
+      label: TEXT.restlessHead,
+      items: restless.map((r) => ({ placeId: r.id, bad: true, title: TEXT.restlessItem(PLACES_BY_ID[r.id].name, Math.round(r.loyalty)) })),
+    };
+  }
+  if (governed.length) {
+    const cap = adminCapacity(state);
+    view.admin = [{ text: TEXT.adminLine(governed.length, cap), bad: governed.length > cap }];
+    if (governed.length > cap) view.admin.push({ text: TEXT.adminOver(governed.length - cap), bad: true });
+    const taxes = taxesOf(state);
+    view.taxes = {
+      text: `${TEXT.taxesLabel}: ${TEXT.taxes[taxes]} ▸`,
+      tip: () => [
+        { text: `${TEXT.taxesLabel}: ${TEXT.taxes[taxesOf(state)]}`, cls: 'head' },
+        ...TAXES.order.map((k) => ({ text: `${TEXT.taxes[k]}: ${TEXT.taxesInfo[k]}`, cls: k === taxesOf(state) ? 'good' : null })),
+        { text: TEXT.taxesClick, cls: 'hint' },
+      ],
+    };
+  }
+  if (!opts.length) {
+    // nichts mehr zu erwerben
+  } else if (ok.length) {
     view.items = ok.slice(0, 3).map((o) => ({ placeId: o.placeId, ok: true, title: `${optionTitle(o)} · ${TEXT.money(o.cost)}` }));
     if (ok.length > 3) view.more = TEXT.realmMore(ok.length - 3);
   } else {
@@ -916,8 +995,16 @@ function updateRealmPanel() {
     view.label = TEXT.realmNext;
     view.items = [{ placeId: o.placeId, ok: false, title: optionTitle(o), parts }];
   }
-  view.foot = chanceryCount(state) ? TEXT.realmChancery[chanceryMode(state)] : TEXT.realmChanceryTip;
+  if (opts.length) view.foot = chanceryCount(state) ? TEXT.realmChancery[chanceryMode(state)] : isUnlocked(state, 'kanzlei') ? TEXT.realmChanceryTip : null;
   realmPanel.render(view);
+}
+
+/** Abgaben reihum: milde → üblich → streng. */
+function cycleTaxes() {
+  const order = TAXES.order;
+  state.realm.taxes = order[(order.indexOf(taxesOf(state)) + 1) % order.length];
+  hud.toast(`${TEXT.taxesLabel}: ${TEXT.taxes[state.realm.taxes]} – ${TEXT.taxesInfo[state.realm.taxes]}`);
+  updateHud();
 }
 
 /** Klick in der Herrschafts-Liste: Regionskarte öffnen und den Ort zeigen. */
@@ -1105,6 +1192,9 @@ function resourceTooltip(id) {
       if (sold) lines.push({ text: TEXT.soldLastWeek(sold) });
     }
     if (!allBuildings(state).some((b) => b.type === 'markt')) lines.push({ text: TEXT.noMarket, cls: 'bad' });
+    // Ausgaben: Vögte der übernommenen Orte (src/core/governance.js)
+    const cost = adminCost(state);
+    lines.push(cost ? { text: TEXT.adminCost(TEXT.money(cost)), cls: state.warnings.vogtUnpaid ? 'bad' : null } : { text: TEXT.adminCostNone });
     lines.push({ text: TEXT.moneyUse, cls: 'hint' });
     return lines;
   }
@@ -1136,6 +1226,8 @@ function resourceTooltip(id) {
   if (id === 'nahrung') lines.push({ text: TEXT.foodHint(fmt(BALANCE.foodPerPerson, 1)), cls: 'hint' });
   if (id === 'brennholz') lines.push({ text: TEXT.heatingHint(fmt(BALANCE.heatingWood + BALANCE.cookingWood, 2)), cls: 'hint' });
   if (id === 'holz') lines.push({ text: TEXT.buildHint, cls: 'hint' });
+  if (s.upkeep[id]) lines.push({ text: TEXT.upkeepLine(TEXT.amount(fmt(s.upkeep[id], 1), TEXT.resources[id])) });
+  if (s.neglect && s.upkeep[id]) lines.push({ text: TEXT.neglect, cls: 'bad' });
   const safe = Math.round(coverage(state) * 100);
   lines.push({ text: TEXT.protectedShare(safe), cls: safe >= 75 ? 'good' : 'bad' });
   return lines;
@@ -1164,7 +1256,7 @@ function describeTool(t) {
   if (def.info) lines.push({ text: def.info });
   lines.push({ text: TEXT.cost(costText(def.cost)), cls: missing(def.cost) ? 'bad' : null });
   lines.push(...buildingFacts(def));
-  lines.push({ text: TEXT.hotkey(BUILD_KEYS[BUILD_ORDER.indexOf(t)]), cls: 'hint' });
+  lines.push({ text: TEXT.hotkey(GROUP_OF[t].key), cls: 'hint' });
   return lines;
 }
 
@@ -1196,6 +1288,19 @@ function buildingFacts(def, b = null, stats = null) {
   }
   if (b && def.mill && stats?.idle?.has(b)) lines.push({ text: TEXT.noMill, cls: 'bad' });
   if (def.storage) lines.push({ text: TEXT.storageInfo(def.storage) });
+  if (def.fire) lines.push({ text: TEXT.fireRange(def.fire.radius) });
+  if (b && def.fire && ownTown()) {
+    lines.push({ text: TEXT.fireShare(Math.round(fireCoverage(ownTown().buildings) * 100)) });
+    lines.push({ text: TEXT.fireChanceLine(fmt(fireChance(state, ownTown().buildings) * 100, 1)) });
+  }
+  if (b && isHouse(b) && ownTown()) {
+    lines.push(fireCovered(b, ownTown().buildings) ? { text: TEXT.fireCovered, cls: 'good' } : { text: TEXT.fireUncovered, cls: 'hint' });
+  }
+  if (def.chancery) {
+    const n = governedPlaces(state).length;
+    const cap = adminCapacity(state);
+    lines.push({ text: TEXT.adminLine(n, cap), cls: n > cap ? 'bad' : null });
+  }
   if (def.guards) lines.push({ text: TEXT.guardsInfo(def.guards.radius, def.guards.watchmen) });
   if (b && def.guards) lines.push({ text: TEXT.coverageInfo(Math.round(coverage(state) * 100)) });
   if (b && def.storage) {
@@ -1578,9 +1683,10 @@ function onAction(action) {
     hud.toggleHelp(false);
     return;
   }
-  if (action.startsWith('build:')) {
-    const t = BUILD_ORDER[Number(action.slice(6))];
-    if (t) setTool(tool === t ? null : t);
+  if (action.startsWith('group:')) {
+    if (!current?.own) return;
+    const t = buildbar.next(action.slice(6));
+    if (t) setTool(t);
     return;
   }
   switch (action) {
@@ -1692,7 +1798,7 @@ function onResize() {
 }
 window.addEventListener('resize', onResize);
 
-const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft', 'housesDown']);
+const BAD_EVENTS = new Set(['hunger', 'cold', 'storageFull', 'theft', 'housesDown', 'vogtUnpaid']);
 const GOOD_EVENTS = new Set(['goodWinter', 'theftPrevented', 'housesUp']);
 function onEvent(ev) {
   // Rivalen (src/core/rivals.js)
@@ -1702,6 +1808,30 @@ function onEvent(ev) {
   }
   if (ev.id === 'chancery') {
     onChanceryEvent(ev);
+    return;
+  }
+  if (ev.id === 'unlock') {
+    buildbar.markNew(ev.type);
+    hud.toast(TEXT.unlockToast(BUILDINGS[ev.type].name, TEXT.unlockWhy[ev.type]), 'good');
+    updateHud();
+    return;
+  }
+  if (ev.id === 'fire') {
+    onFire(ev);
+    return;
+  }
+  if (ev.id === 'unrest') {
+    hud.toast(TEXT.unrestToast(PLACES_BY_ID[ev.placeId].name), 'bad');
+    return;
+  }
+  if (ev.id === 'revolt') {
+    const p = PLACES_BY_ID[ev.placeId];
+    const text = [TEXT.revolt.text(p.name)];
+    if (ev.rival) text.push(TEXT.revolt.rival(RIVALS_BY_ID[ev.rival].name));
+    text.push(TEXT.revolt.hint);
+    story({ title: TEXT.revolt.title(p.name), text, art: p.icon, choices: [{ label: TEXT.storyNext }] });
+    refreshRealm();
+    updateHud();
     return;
   }
   // Herrschaft: Dialoge bzw. Meldungen
@@ -1756,6 +1886,7 @@ function atmosphere(dt) {
     light: lightAt(clock.dayPhase, month, snowy),
     smoke: cold ? 0.04 : 0.2 + 0.8 * heat,
     snowfall: snowy ? Effects.snowfall(state.day) : 0,
+    fires: current?.mode === 'local' ? (state.fires ?? []).filter((f) => f.placeId === current.map.placeId && f.until > state.day) : [],
   };
 }
 

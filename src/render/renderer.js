@@ -537,6 +537,15 @@ export class Renderer {
           chimneys.push([wx, wy, seedOf(wx, wy)]);
         }
       }
+      // Brandstätten: Asche, Flammen und viel Rauch (src/buildings/fire.js)
+      for (const f of env.fires ?? []) {
+        fx.drawFire(ctx, f, time);
+        for (let k = 0; k < f.w * f.h * 4; k++) {
+          const wx = f.x * TILE + 2 + Math.floor(hash2(f.x, f.y, k) * (f.w * TILE - 4));
+          const wy = f.y * TILE + 2 + Math.floor(hash2(f.y, f.x, k + 9) * (f.h * TILE - 4));
+          chimneys.push([wx, wy, 1]);
+        }
+      }
       fx.updateSmoke(env.dt, chimneys, env.smoke, time);
       fx.drawSmoke(ctx, this.look.snow);
       ctx.setTransform(1, 0, 0, 1, 0, 0);

@@ -3,7 +3,7 @@
 // gespeicherten Zustand (Leistung und Äcker stehen an den Gebäuden), das Spiel läuft also
 // auch weiter, während die Übersichtskarte offen ist.
 
-import { BALANCE, RESOURCES, SEASONAL, INFLUENCE, DIFFICULTY, PATHS } from '../data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, INFLUENCE, DIFFICULTY, PATHS, UPKEEP } from '../data/balance.js';
 import { settings } from './settings.js';
 import { BUILDINGS } from '../data/buildings.js';
 import { PLACES_BY_ID } from '../data/places.js';
@@ -13,7 +13,10 @@ import { stageOf } from './stages.js';
 import { allBuildings } from './towns.js';
 import { rightsYield, realmInfluence, weekTrade, realmWeek } from './realm.js';
 import { chanceryWeek } from './chancery.js';
-import { houseCapacity, housingWeek, housingInfluence, breadNeed } from './housing.js';
+import { houseCapacity, housingWeek, housingInfluence, breadNeed, meatNeed, clothNeed } from './housing.js';
+import { fireWeek } from '../buildings/fire.js';
+import { governanceWeek } from './governance.js';
+import { checkUnlocks } from './unlocks.js';
 
 const zero = () => Object.fromEntries(RESOURCES.map((r) => [r, 0]));
 const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
@@ -35,6 +38,7 @@ export function townStats(state, month = dateOf(state.day).month) {
   let growthBonus = 0;
   let capacity = BALANCE.storageBase;
   const production = zero();
+  const upkeep = zero();
   let yearlyFood = 0;
   const buildings = allBuildings(state);
 
@@ -44,7 +48,11 @@ export function townStats(state, month = dateOf(state.day).month) {
     if (def.workers) jobs += def.workers;
     if (def.growth) growthBonus += def.growth;
     if (def.storage) capacity += def.storage;
+    // Unterhalt: ein Teil der Baukosten jede Woche (Bauholz und Stein)
+    for (const r of ['holz', 'stein']) upkeep[r] += (def.cost?.[r] ?? 0) * UPKEEP.share;
   }
+  // Fehlt Bauholz oder Stein für den Unterhalt, verfallen die Gebäude: Betriebe arbeiten schlechter
+  const neglect = ['holz', 'stein'].some((r) => upkeep[r] > 0 && state.resources[r] < 1);
   growthBonus += stageOf(state).bonus?.growth ?? 0;
   const workforce = Math.floor(pop * BALANCE.workforceShare);
   const employment = jobs ? Math.min(1, workforce / jobs) : 1;
@@ -52,8 +60,7 @@ export function townStats(state, month = dateOf(state.day).month) {
   // Mühlen versorgen je `mills` Bäckereien; ohne Mühle backt keine
   let millSlots = buildings.filter((b) => BUILDINGS[b.type].mills).reduce((n, b) => n + BUILDINGS[b.type].mills, 0);
   const idle = new Set();
-  const input = zero();
-  const output = zero();
+  const convert = {}; // Verarbeitung je Gebäudetyp: { input, output } – ruht ohne Rohstoffe
 
   for (const b of buildings) {
     const def = BUILDINGS[b.type];
@@ -70,7 +77,8 @@ export function townStats(state, month = dateOf(state.day).month) {
     const avg = def.season ? SEASONAL_MEAN[def.season] * local : 1;
     // Betriebe ohne Weganschluss arbeiten schlechter (nur wenn Wege selbst gebaut werden)
     const linked = b.linked === false && settings.paths === 'manuell' ? PATHS.unlinkedFactor : 1;
-    const base = (b.eff ?? 1) * employment * linked;
+    const base = (b.eff ?? 1) * employment * linked * (neglect ? UPKEEP.neglectFactor : 1);
+    const conv = def.consumes ? (convert[b.type] ??= { input: zero(), output: zero() }) : null;
     for (const [r, n] of Object.entries(def.produces)) {
       if (def.firewood) {
         const fw = firewoodShare(b);
@@ -80,9 +88,9 @@ export function townStats(state, month = dateOf(state.day).month) {
         production[r] += n * base * now;
       }
       if (r === 'nahrung') yearlyFood += n * base * avg;
-      if (def.consumes) output[r] += n * base * now;
+      if (conv) conv.output[r] += n * base * now;
     }
-    for (const [r, n] of Object.entries(def.consumes ?? {})) input[r] += n * base * now;
+    for (const [r, n] of Object.entries(def.consumes ?? {})) conv.input[r] += n * base * now;
   }
 
   // Erträge erworbener Rechte (Zehnt, Fischenz, Holzrecht) – das ganze Jahr gleich
@@ -100,12 +108,15 @@ export function townStats(state, month = dateOf(state.day).month) {
   const heating = BALANCE.heatingWood * SEASONAL.heizen[month] * (climate.heating ?? 1);
   consumption.brennholz = pop * (BALANCE.cookingWood + heating) * need;
   consumption.brot = breadNeed(state) * need; // Bürgerhäuser
-  // Rohstoffe der Bäckereien (fallen weg, wenn sie nicht im Lager sind – siehe dayTick)
-  for (const r of RESOURCES) consumption[r] += input[r];
+  consumption.fleisch = meatNeed(state) * need; // Häuser und Bürgerhäuser
+  consumption.tuch = clothNeed(state) * need; // Bürgerhäuser
+  // Rohstoffe der Verarbeitung (fallen weg, wenn sie nicht im Lager sind – siehe dayTick)
+  for (const c of Object.values(convert)) for (const r of RESOURCES) consumption[r] += c.input[r];
+  for (const r of RESOURCES) consumption[r] += upkeep[r];
 
   return {
     housing, jobs, workforce, employment, production, consumption, yearlyFood, capacity, growthBonus,
-    convert: { input, output }, idle,
+    convert, idle, upkeep, neglect,
   };
 }
 
@@ -129,9 +140,9 @@ export function dayTick(state) {
   const res = state.resources;
   const k = 1 / BALANCE.daysPerWeek;
 
-  // Verarbeitung nur, wenn die Rohstoffe für heute im Lager sind
-  const { input, output } = s.convert;
-  if (RESOURCES.some((r) => input[r] > 0 && res[r] < input[r] * k)) {
+  // Verarbeitung nur, wenn die Rohstoffe für heute im Lager sind (je Gebäudetyp)
+  for (const { input, output } of Object.values(s.convert)) {
+    if (!RESOURCES.some((r) => input[r] > 0 && res[r] < input[r] * k)) continue;
     for (const r of RESOURCES) {
       s.consumption[r] -= input[r];
       s.production[r] -= output[r];
@@ -207,15 +218,22 @@ function weekStep(state, s, events) {
     events.push(theft);
   }
 
+  // Brände (src/buildings/fire.js)
+  events.push(...fireWeek(state, s));
+
   // Wohnstufen (src/core/housing.js)
   events.push(...housingWeek(state));
 
-  // Markthandel und Herrschaft (src/core/realm.js)
+  // Markthandel und Herrschaft (src/core/realm.js), Vögte und Treue (src/core/governance.js)
   if (state.realm) {
     weekTrade(state, s);
+    events.push(...governanceWeek(state));
     events.push(...chanceryWeek(state, influence(state).total)); // Kanzlei (src/core/chancery.js)
     events.push(...realmWeek(state));
   }
+
+  // Neue Gebäude in der Bauleiste (src/core/unlocks.js)
+  for (const type of checkUnlocks(state)) events.push({ id: 'unlock', type });
 }
 
 /**
