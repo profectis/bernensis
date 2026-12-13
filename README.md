@@ -68,7 +68,7 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   verkauft Überschuss und erhebt Zoll. Mit Einfluss und einem Geschenk schliesst du ein Burgrecht mit
   einem fremden Ort, dann kaufst du seine Herrschaftsrechte (Twing und Bann, Zehnt, Markt- und
   Zollrecht, Burg, Kirchensatz, Fischenz, Holzrecht) oder nimmst sie als Pfand. Gehören dir alle
-  Rechte, ist der Ort deiner: Sein Gebiet färbt sich golden, Bern, Thun und Reutigen werden bebaubar.
+  Rechte, ist der Ort deiner: Sein Gebiet färbt sich golden, und seine Ortskarte wird bebaubar.
   Gehört dir der ganze Kanton, hast du gewonnen – und spielst weiter, so lange du willst.
 - Meilenstein 6 (0.6.0): echte Landschaft aus swisstopo-Daten (Höhen, Seen, Flüsse, Wald, Fels,
   Gemeindegrenzen), für 1300 angepasst – die Kander fliesst wie vor dem Durchstich von 1714 zur Aare,
@@ -79,6 +79,12 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   du deinen Kanton, dann den Ort: Bern (Bern, Thun, Reutigen) oder neu Thurgau (Frauenfeld, Arbon,
   Tobel) mit eigenen Rivalen (Bischof von Konstanz, Habsburg, Abt von St. Gallen), Strassen und
   Geschichten. Gemeindegebiete ohne Exklaven und schmale Zungen.
+- Meilenstein 8 (0.8.0): der ganze alte Kanton Bern mit dem Jura auf der Regionskarte, 75 statt 26 Orte
+  (Seeland mit Biel, Ins, Lyss, Oberland mit Aarmühle, Brienz, Grindelwald, Jura mit Pruntrut,
+  Delsberg …), neue Rivalen (Fürstbischof von Basel, Grafen von Neuenburg-Nidau). Seeland vor der
+  Juragewässerkorrektion (höhere Seen, St. Petersinsel als Insel, Grosses Moos als Sumpf, Aare im
+  alten Lauf). Jeder Ort ist startbar, mit eigener, recherchierter Einleitung und Ereignissen nach
+  Landschaft (See, Gebirge, Moos, Jura, Emmental, Rebberge, Klöster).
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

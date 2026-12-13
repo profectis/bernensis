@@ -5,7 +5,7 @@ Inspiration Manor Lords, aber bewusst simpel: Wachstum und Atmosphäre statt Mik
 
 ## Eckdaten
 
-- **Startorte** (eine gemeinsame Karte): Bern (leicht), Thun (mittel), Reutigen (schwer).
+- **Startorte:** jeder Ort ist startbar; vorgeschlagen werden je Kanton drei, in Bern: Bern (leicht), Thun (mittel), Reutigen (schwer).
 - **Ziel:** vom Dorf zur Region wachsen, danach die anderen Orte friedlich übernehmen, bis der ganze Kanton dem Spieler gehört.
 - **Sprache:** alle Texte im Spiel auf Deutsch (Schweizer Rechtschreibung: „ss" statt „ß").
 - **Plattform:** Desktop-Browser. Maus (Klick, Rechtsklick, Mausrad-Zoom, Kamera ziehen), Hover-Tooltips, Tastenkürzel.
@@ -80,6 +80,8 @@ Zwei Ebenen, beide im **selben Datenformat**:
 }
 ```
 
+Seit 0.8.0 umfasst die Berner Regionskarte den ganzen alten Kanton mit dem Jura (640 × 670 Tiles, 75 Orte). `convert.py` schreibt je Gebiet ein grobes Raster (100 m) und je Ort ein feines Fenster (20 m, `win/<ort>/`) für die Ortskarte; `model.local(id)` in `swisstopo-model.js` liefert es. Das Seeland steht vor der Juragewässerkorrektion (`LAKE_LEVELS`: Seen gut 2 m höher, St. Petersinsel als Insel; Aare ab Aarberg im alten Lauf; Grosses Moos als Terrain `sumpf`, nicht bebaubar). Edition 3.
+
 Seit 0.6.0 entstehen die Karten aus echten swisstopo-Daten (swissALTIRegio, swissTLMRegio, swissBOUNDARIES3D): `tools/swisstopo/convert.py` (Python ohne Zusatzbibliotheken) wandelt die Rohdaten aus `tools/raw/download/` in Raster unter `tools/raw/model/`, `tools/mapgen/swisstopo-model.js` liefert daraus das Quellmodell für den Generator; die Platzhalterkarte bleibt mit `?quelle=platzhalter` bzw. `platzhalter` als Rückfall. Moderne Eingriffe werden für 1300 zurückgenommen (Kander vor dem Durchstich 1714 durchs Glütschbachtal zur Aare, keine Stauseen und Kanäle, Geröll erst ab 1000 m als Fels). Gemeinden ohne eigenen Ort fallen an den nächsten Ort. Ändert sich die Karte grundlegend, `edition` im Manifest erhöhen – ältere Spielstände stellen ihre Orte dann neu auf (`rebuildTown`). Beides erzeugt exakt dieses Format. Gemeindegrenzen werden geglättet (`cleanRegions` in `generate.js`: keine Exklaven, keine schmalen Zungen). Flüsse müssen sichtbar in Seen bzw. andere Flüsse münden oder dort beginnen; der Generator prüft das (`from`/`to`, siehe `tools/README.md`). Landstrassen zwischen den Orten stehen als Daten in `src/data/roads.js` (Orte in Reihenfolge); der Generator legt sie auf der Übersicht durchs Gelände und führt sie auf den Ortskarten fein nach. Im Spiel zählen sie als Wege (Anschluss für Gebäude, Leute laufen darauf).
 
 Wege: Standard ist automatisch (neue Gebäude erhalten einen Weg zum Netz). In den Einstellungen (Menü, `src/core/settings.js`, pro Browser) lassen sie sich auf „Selbst bauen" stellen: Werkzeug Weg (Taste 0, Route per `routePath` in `town.js`), Brücken kosten `PATHS.bridgeCost`; Betriebe ohne Anschluss ans Wegnetz (`b.linked`) arbeiten mit `PATHS.unlinkedFactor`. Dort auch die Grösse der Oberfläche (100–200 %, automatisch nach Fensterbreite).
@@ -88,10 +90,11 @@ Ortskarten zeigen einen Ortskern (Häuser, besondere Bauten, Wege), den `src/bui
 
 ### Kantone und Schweizer Karte (seit 0.7.0)
 
-- **Kantone** als Daten in `src/data/cantons.js` (`CANTONS`: Name, BFS-Nummern, Wappen, Lage, `playable`). Halbkantone sind zusammengefasst (Unterwalden, Basel, Appenzell); wo es den Kanton 1300 nicht gab, trägt er das Wappen des Herrn (Waadt: Savoyen, Aargau: Habsburg, Jura: Fürstbistum Basel, St. Gallen: Abtei, Graubünden: Gotteshausbund).
+- **Kantone** als Daten in `src/data/cantons.js` (`CANTONS`: Name, BFS-Nummern, Wappen, Lage, `playable`). Halbkantone sind zusammengefasst (Unterwalden, Basel, Appenzell), der Kanton Jura (1979) gehört zu Bern (`bfs: [2, 26]`); wo es den Kanton 1300 nicht gab, trägt er das Wappen des Herrn (Waadt: Savoyen, Aargau: Habsburg, Jura: Fürstbistum Basel, St. Gallen: Abtei, Graubünden: Gotteshausbund).
 - **Orte** tragen `canton` (ohne: Bern), ebenso Rivalen, Strassen, Aufträge und Ereignisse (`canton` oder `places`). `cantonOf`/`placesOf` in `places.js`. Der Kanton des Spielers folgt aus `playerPlaceId` – kein neues Spielstandformat. Sieg = alle Orte des eigenen Kantons.
 - **Gebiete** in `tools/mapgen/areas.js` (`AREAS`: je spielbarem Kanton eine Regionskarte, `LAND`: die Schweiz mit 3 km je Tile, `level: "land"`). Manifest: `overviews: { kanton: datei }`, `land`, `local`; `overview` bleibt als Bern für ältere Stände.
-- **Startbildschirm** zweistufig: zuerst der Kanton auf der Schweizer Karte (grosse Wappen, `drawCantons` in `renderer.js`), dann der Ort auf dessen Regionskarte. Spielbar: Bern (Bern, Thun, Reutigen) und Thurgau (Frauenfeld leicht, Arbon mittel, Tobel schwer); die übrigen Kantone sind als „folgt" sichtbar.
+- **Startbildschirm** zweistufig: zuerst der Kanton auf der Schweizer Karte (grosse Wappen, `drawCantons` in `renderer.js`), dann der Ort auf dessen Regionskarte. Spielbar: Bern und Thurgau; die übrigen Kantone sind als „folgt" sichtbar. **Jeder Ort ist startbar** (seit 0.8.0): Die Orte mit `suggested` stehen als Karten oben (Bern, Thun, Reutigen bzw. Frauenfeld, Arbon, Tobel), alle übrigen in einer Suchliste und per Klick auf die Karte. Fehlende Werte (Ortskern, Anfangsbestand, Schwierigkeit nach `kind`, Bergklima ab `alt` 700/900 m) setzt `PLACE_DEFAULTS` in `places.js`.
+- **Rivalen in Bern** (seit 0.8.0): Kyburg, Savoyen, Habsburg, dazu Fürstbischof von Basel (Biel, Jura) und Grafen von Neuenburg-Nidau (Nidau, Erlach); `RIVALRY_EXTRA` gibt Bern einen Rivalen mehr.
 - **Höhen** für Thurgau und die Schweiz aus dem swissALTIRegio-COG (`tools/swisstopo/cog.py`, nur die nötigen Kacheln, Cache in `tools/raw/download/cog/`).
 
 ## Spielmechanik (Version 1)
@@ -140,7 +143,7 @@ Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ere
 
 Umsetzung (seit M4):
 - **Startbildschirm** (`src/ui/screens.js`) über der Schweizer bzw. der Regionskarte: Kantonswahl, Ortswahl mit Schwierigkeit, Spielweise, Weiterspielen. Im Spiel öffnet „Neues Spiel" im Menü ihn wieder (mit „Zurück zum Spiel"). Testhilfe `?ort=thun` startet sofort ohne Einleitung.
-- **Story-Daten** in `src/data/story.js`: `INTROS` (Einleitungen), `START_INFO`, `STAGE_TEXTS`, `EVENTS`. Ein Ereignis hat Bedingungen (`when`: Monate, Jahr, Einwohner, freie Wohnplätze, Gebäude, Merker), Häufigkeit, Abklingzeit und Wahlmöglichkeiten mit Kosten und Folgen (Ressourcen fest oder anteilig, je Gebäude, Einwohner, Ansehen, Merker). Neue Ereignisse = neuer Eintrag, kein Code.
+- **Story-Daten** in `src/data/story.js`: `INTROS` (Einleitungen, für jeden Ort eine eigene, recherchiert nach HLS u. a.), `START_INFO`, `STAGE_TEXTS`, `EVENTS`. Ereignisse und Aufträge gelten für `places`, `canton` oder Landschaften `tags` (`LANDSCAPES` in `places.js`: see, berg, pass, seeland, jura, emmental, wein, kloster …; Prüfung `appliesTo`). Ein Ereignis hat Bedingungen (`when`: Monate, Jahr, Einwohner, freie Wohnplätze, Gebäude, Merker), Häufigkeit, Abklingzeit und Wahlmöglichkeiten mit Kosten und Folgen (Ressourcen fest oder anteilig, je Gebäude, Einwohner, Ansehen, Merker). Neue Ereignisse = neuer Eintrag, kein Code.
 - **Aufträge und Bitten** (seit 0.5.4) als Daten in `src/data/quests.js` (`QUESTS`, `GIVERS`, `QUEST_RULES`): Auftraggeber, Bedingungen wie bei Ereignissen, Ziel (`deliver` per Knopf abgeben, `build`, `population`, `houses`), Frist, Lohn, Strafe. Angebot am Monatsanfang, wenn kein Ereignis kam; Fortschritt und Fristen wöchentlich in `src/story/quests.js`; Liste links unter dem HUD (`src/ui/quests.js`). Liefermengen und Geldlohn wachsen mit den Einwohnern. `state.quests`, Spielstand-Version 6. Testhilfe `bernensis.showQuest(id)`.
 - **Auslösung** in `src/story/events.js`: am Monatsanfang mit `STORY.monthlyChance` (`balance.js`), mit Mindestabstand; Unglücke gewichtet nach Spielweise. Dialoge pausieren das Spiel. Ansehen aus Ereignissen zählt zum Einfluss.
 
@@ -167,6 +170,7 @@ Umsetzung (seit M3):
 | **M5** ✓ | Übernahme | Münzen (Pfund/Schilling/Pfennig, Einnahmen aus Markthandel), Einfluss & Burgrecht, Rechte kaufen/verpfänden, Übernahme-Ablauf, Kantonsfärbung, Siegbedingung |
 | **M6** ✓ | Echte Daten | Konverter swissALTIRegio/swissTLMRegio/swissBOUNDARIES3D → `src/data/maps/`, Landschaft um 1300, Ortslagen nach swissTLMRegio |
 | **M7** ✓ | Eidgenossenschaft | Schweizer Karte mit Kantonswappen als Stufe über der Regionskarte, Kantonswahl, Kanton Thurgau (Frauenfeld, Arbon, Tobel) mit Rivalen, Strassen und Geschichten, geglättete Gemeindegrenzen |
+| **M8** ✓ | Ganzer Kanton Bern | Kanton Bern mit Jura (75 Orte), Seeland vor der Juragewässerkorrektion mit Sumpf, jeder Ort startbar mit eigener Einleitung, Ereignisse nach Landschaft, neue Rivalen |
 | später | Mehr Land | weitere Kantone spielbar, feinere Daten (swissALTI3D, swissTLM3D), weitere Gemeinden mit Ortskarte, historische Wege (IVS) |
 
 ## Arbeitsweise
