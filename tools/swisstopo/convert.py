@@ -1,25 +1,32 @@
 """swisstopo-Rohdaten → Quellmodelle für den Kartengenerator (tools/mapgen/swisstopo-model.js).
 
-    python -I tools/swisstopo/convert.py            alle Gebiete
-    python -I tools/swisstopo/convert.py thurgau    nur ein Gebiet (bern, thurgau, schweiz)
+    python -I -X utf8 tools/swisstopo/convert.py            alle Gebiete
+    python -I -X utf8 tools/swisstopo/convert.py thurgau    nur ein Gebiet (bern, thurgau, schweiz)
 
 Liest aus tools/raw/download/ (nicht im Repo):
-  swissaltiregio_*_2056_5728.xyz.zip          Höhenmodell, 10-m-Kacheln (Gebiet Bern)
+  swissaltiregio_*_2056_5728.xyz.zip          Höhenmodell, 10-m-Kacheln (Raum Bern–Thun)
   cog/                                        Ausschnitte aus swissaltiregio_2056_5728.tif (cog.py)
   swisstlmregio_2026_2056.gpkg.zip           Gewässer, Wald, Fels
   swissboundaries3d_2026-01_2056_5728.gpkg.zip  Gemeinde- und Kantonsgrenzen
 
 Schreibt je Gebiet nach tools/raw/model/<gebiet>/ (ebenfalls nicht im Repo):
   elevation.u16   Höhe in Dezimetern (Little Endian)
-  cover.u8        0 nichts, 1 Wald, 2 Fels/Geröll, 3 See
+  cover.u8        0 nichts, 1 Wald, 2 Fels/Geröll, 3 See, 5 Sumpf
   river.u8        Fluss (Index+1 in model.json → rivers), schon in Flussbreite gemalt
-  region.u8       Gemeinde (Index+1 in model.json → gemeinden) bzw. Kantonsnummer
-  model.json      Raster-Angaben, Flüsse als Linien, Gemeinden mit Mittelpunkt
+  region.u16      Gemeinde (Index+1 in model.json → gemeinden) bzw. Kantonsnummer
+  model.json      Raster-Angaben, Flüsse als Linien, Gemeinden mit Mittelpunkt, Fenster
+  win/<ort>/      dasselbe fein (20 m) um jeden Ort des Kantons – daraus entstehen die Ortskarten
+
+Das Gesamtraster ist grob (100 m, reicht für die Regionskarte mit 200 m je Tile); die Orte
+(src/data/places.js: localCenter bzw. lv95) bekommen feine Fenster. Höhen der Fenster: 10-m-Kacheln
+im Raum Bern–Thun, sonst 40 m bzw. 10 m aus dem COG.
 
 Rasterzellen: Mitte von Zelle (i, j) = (E0 + (i + 0.5)·CELL, N0 − (j + 0.5)·CELL).
 
-Für das Jahr 1300 werden moderne Eingriffe zurückgenommen (HISTORIC, Stauseen):
+Für das Jahr 1300 werden moderne Eingriffe zurückgenommen (HISTORIC, Stauseen, LAKE_LEVELS):
   Kanderdurchstich (1714): die Kander fliesst wieder durchs Glütschbachtal zur Aare.
+  Juragewässerkorrektion (1868–1891): Seen gut 2 m höher (St. Petersinsel ist eine Insel), die Aare
+    fliesst ab Aarberg im alten Lauf nach Meienried, die Zihl von Nidau dorthin; Grosses Moos = Sumpf.
   Wohlensee (Stausee 1920) und andere Stauseen: wieder Fluss, er läuft auf der Seeachse.
 """
 
@@ -27,9 +34,11 @@ import array
 import json
 import math
 import os
+import re
 import sys
 import time
 import zipfile
+from collections import deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gpkg import features, flatten  # noqa: E402
@@ -40,13 +49,19 @@ RAW = os.path.join(ROOT, 'tools', 'raw')
 DOWNLOAD = os.path.join(RAW, 'download')
 EXTRACT = os.path.join(RAW, 'extract')
 MODEL = os.path.join(RAW, 'model')
+PLACES_JS = os.path.join(ROOT, 'src', 'data', 'places.js')
 
-# Flüsse: Name in swissTLMRegio → Breite (m, geschätzt) und ob er auf der Übersicht erscheint.
+# Flüsse: Name (nach HISTORIC) → Breite (m, geschätzt) und ob er auf der Regionskarte erscheint.
 RIVERS_BERN = {
-    'Aare': (70, True), 'Kander': (35, True), 'Simme': (30, True), 'Emme': (30, True),
-    'Sense': (22, True), 'Zulg': (12, True), 'Schwarzwasser': (12, True), 'Gürbe': (10, True),
+    'Aare': (70, True), 'La Sarine': (40, True), 'Saane': (40, True), 'Le Doubs': (35, True),
+    'Kander': (35, True), 'Simme': (30, True), 'Emme': (30, True), 'Zihl': (25, True),
+    'Sense': (22, True), 'Birs': (20, True), 'La Broye': (18, True), 'Lütschine': (16, True),
+    'Weisse Lütschine': (12, True), 'Schwarze Lütschine': (12, True), 'La Suze': (12, True),
+    'Zulg': (12, True), 'Schwarzwasser': (12, True), 'Entschlige': (12, True), 'Ilfis': (12, True),
+    "L'Allaine": (10, True), 'La Sorne': (10, True), 'Gürbe': (10, True), 'Langete': (8, True),
     'Chiene': (10, False), 'Chirel': (8, False), 'Chise': (6, False), 'Rotache': (6, False),
-    'Glütschbach': (6, False), 'Worble': (5, False),
+    'Glütschbach': (6, False), 'Worble': (5, False), 'Lombach': (8, False), 'Önz': (6, False),
+    'Lyssbach': (5, False), 'Gadmerwasser': (10, False), 'Urbachwasser': (8, False), 'Murg': (10, True),
 }
 RIVERS_THURGAU = {
     'Rhein': (110, True), 'Thur': (45, True), 'Sitter': (25, True), 'Murg': (12, True),
@@ -58,19 +73,20 @@ RIVERS_SCHWEIZ = {
     'Ticino': (50, True), 'En': (40, True), 'Linth': (35, True),
 }
 
-# Gebiete: Ausschnitt (NW e/n, SO e/n), Zellgrösse, Höhenquelle, Regionen
+# Gebiete: Ausschnitt (NW e/n, SO e/n), Zellgrösse, Höhenquelle, Regionen, feine Fenster
 AREAS = {
-    # Regionskarte Bern–Thun (200 × 215 Tiles à 200 m) und ihre Ortskarten
+    # Ganzer Kanton Bern mit dem Jura (640 × 670 Tiles à 200 m)
     'bern': {
-        'extent': (2588000, 1206000, 2628000, 1163000), 'cell': 20, 'dem': 'xyz',
-        'regions': 'gemeinden', 'kanton': [2], 'rivers': RIVERS_BERN,
+        'extent': (2552000, 1262000, 2680000, 1128000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [2, 26], 'rivers': RIVERS_BERN,
+        'canton': 'bern', 'windows': {'xyz': (2588000, 1206000, 2628000, 1163000)},
+        'historic': True,
     },
-    # Ganzer Thurgau (340 × 200 Tiles à 200 m); Höhen 80 m, um die Ortskarten 10 m
-    # (Mitte = localCenter bzw. lv95 der Startorte in src/data/places.js)
+    # Ganzer Thurgau (340 × 200 Tiles à 200 m); um die drei Startorte 10-m-Höhen
     'thurgau': {
-        'extent': (2690000, 1286000, 2758000, 1246000), 'cell': 20,
-        'dem': {'level': 2, 'detail': [(2710116, 1268639), (2749500, 1263750), (2720024, 1263937)], 'half': 1900},
+        'extent': (2690000, 1286000, 2758000, 1246000), 'cell': 100, 'dem': {'level': 2},
         'regions': 'gemeinden', 'kanton': [20], 'rivers': RIVERS_THURGAU,
+        'canton': 'thurgau', 'windows': {'fine': ['frauenfeld', 'arbon', 'tobel']},
     },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {
@@ -78,27 +94,24 @@ AREAS = {
         'regions': 'kantone', 'rivers': RIVERS_SCHWEIZ,
     },
 }
+WINDOW_CELL = 20
+WINDOW_HALF = 1900  # Ortskarte 160 × 20 m = 3.2 km, dazu Rand für Hangneigung und Strassen
 
 E0 = N0 = E1 = N1 = CELL = W = H = 0
-BBOX = OUT = None
 
 
-def setup(name):
-    global E0, N0, E1, N1, CELL, W, H, BBOX, OUT
-    area = AREAS[name]
-    E0, N0, E1, N1 = area['extent']
-    CELL = area['cell']
+def use_extent(e0, n0, e1, n1, cell):
+    global E0, N0, E1, N1, CELL, W, H
+    E0, N0, E1, N1, CELL = e0, n0, e1, n1, cell
     W = (E1 - E0) // CELL
     H = (N0 - N1) // CELL
-    BBOX = (E0, N1, E1, N0)
-    OUT = os.path.join(MODEL, name)
-    return area
 
 
 TLM = 'swissTLMRegio_Product_LV95.gpkg'
 BOUNDARIES = 'swissBOUNDARIES3D_1_5_LV95_LN02.gpkg'
 
-# Moderne Eingriffe zurücknehmen (Stand um 1300)
+# Moderne Eingriffe zurücknehmen (Stand um 1300). Regeln je Linie aus swissTLMRegio:
+#   name, optional box (minE, minN, maxE, maxN: ganze Linie darin), drop / rename, drop_north_of, starts_near
 HISTORIC = [
     # Kanderdurchstich 1714: Stollen und Delta in den Thunersee entfallen
     {'name': 'Kander', 'drop_north_of': 1172980},
@@ -106,13 +119,36 @@ HISTORIC = [
     {'name': 'Glütschbach', 'starts_near': (2614595, 1172689), 'rename': 'Kander'},
     # … und mündete unterhalb von Uttigen (heute Amletebach) in die Aare
     {'name': 'Amletebach', 'starts_near': (2610560, 1182077), 'rename': 'Kander'},
+    # Juragewässerkorrektion: Hagneckkanal (Aarberg–Bielersee) entfällt …
+    {'name': 'Aare', 'box': (2579000, 1209400, 2587400, 1212400), 'drop': True},
+    # … die Aare fliesst im alten Lauf über Lyss und Busswil nach Meienried
+    {'name': 'Alte Aare', 'rename': 'Aare'},
+    # … und der Nidau-Büren-Kanal war die gewundene Zihl
+    {'name': 'Aare', 'box': (2584000, 1218600, 2592990, 1222000), 'rename': 'Zihl'},
+    {'name': 'Alte Zihl', 'rename': 'Zihl'},
+    {'name': 'La Thielle', 'rename': 'Zihl'},
 ]
 # Moderne Kanäle, die es um 1300 nicht gab
-DROP_NAMES = {'Schifffahrtkanal'}
+DROP_NAMES = {'Schifffahrtkanal', 'Kanal', 'Unterwasserkanal', 'Lyssbachstollen', 'Grand Canal'}
+
+# Seespiegel vor der Juragewässerkorrektion (m ü. M.; heute rund 429 m): ein Punkt im See, Höhe und
+# ein Rahmen, über den das Wasser nicht hinausgeht (sonst liefe es über die Zihl ins tiefere Aaretal)
+LAKE_LEVELS = [
+    # Die Kästen halten die Seen getrennt: Zihl- und Broyeebene dazwischen werden Sumpf, nicht See
+    ((2578000, 1215000), 431.5, (2573500, 1207000, 2586300, 1222000)),  # Bielersee, bis Nidau
+    ((2555000, 1195000), 432.1, (2525000, 1170000, 2567000, 1215000)),  # Neuenburgersee
+    ((2573000, 1198000), 432.0, (2569500, 1192000, 2578500, 1204000)),  # Murtensee
+]
+# Sumpf: Seeland-Ebene unter MARSH_MAX_M (Grosses Moos, Aareebene bei Meienried), nicht an den Orten.
+# Der Torfboden lag vor der Korrektion bis 2 m höher, darum gilt heute bis 438 m als damaliger Sumpf.
+MARSH_BOX = (2560000, 1195000, 2598000, 1224000)
+MARSH_MAX_M = 438
+MARSH_FREE_M = 700
 
 COVER = {'Wald': 1, 'Fels': 2, 'Geroell': 4}
 LAKE = 3
 SCREE = 4  # nur vorläufig: Geröll zählt erst ab SCREE_MIN_M als Fels, darunter sind es heutige Kiesgruben
+MARSH = 5
 SCREE_MIN_M = 1000
 
 
@@ -128,35 +164,64 @@ def extract(zip_name, member):
     return target
 
 
-# ---------------------------------------------------------------------------
-# Höhenmodell: 10-m-Punkte zu 20-m-Zellen mitteln
+def read_places(canton):
+    """Orte eines Kantons aus src/data/places.js: id → Mitte der Ortskarte (localCenter, sonst lv95)."""
+    text = open(PLACES_JS, encoding='utf-8').read()
+    text = text[text.index('export const PLACES'):]
+    starts = [m.start() for m in re.finditer(r"\{\s*\n?\s*id: '", text)]
+    out = {}
+    for k, s in enumerate(starts):
+        block = text[s: starts[k + 1] if k + 1 < len(starts) else len(text)]
+        pid = re.search(r"id: '([^']+)'", block).group(1)
+        c = re.search(r"canton: '([^']+)'", block)
+        if (c.group(1) if c else 'bern') != canton:
+            continue
+        lv = re.search(r'lv95: \[(\d+), (\d+)\]', block)
+        lc = re.search(r'localCenter: \[(\d+), (\d+)\]', block)
+        center = lc or lv
+        if center:
+            out[pid] = {'center': (int(center.group(1)), int(center.group(2))),
+                        'lv95': (int(lv.group(1)), int(lv.group(2)))}
+    return out
 
-def elevation_xyz():
-    total = array.array('d', bytes(8 * W * H))
-    count = array.array('H', bytes(2 * W * H))
+
+# ---------------------------------------------------------------------------
+# Höhenmodell
+
+def elevation_xyz(box):
+    """10-m-Punkte im Ausschnitt `box` zu 20-m-Zellen mitteln (einmal, dann zwischengespeichert)."""
+    e0, n0, e1, n1 = box
+    cache = os.path.join(MODEL, f'xyz20_{e0}_{n0}_{e1}_{n1}.u16')
+    w, h = (e1 - e0) // 20, (n0 - n1) // 20
+    if os.path.exists(cache):
+        out = array.array('H')
+        with open(cache, 'rb') as f:
+            out.fromfile(f, w * h)
+        return out, w, h
+    total = array.array('d', bytes(8 * w * h))
+    count = array.array('H', bytes(2 * w * h))
     files = sorted(f for f in os.listdir(DOWNLOAD) if f.startswith('swissaltiregio_') and f.endswith('.xyz.zip'))
     for k, name in enumerate(files):
         z = zipfile.ZipFile(os.path.join(DOWNLOAD, name))
-        member = z.namelist()[0]
-        data = z.read(member).split()
+        data = z.read(z.namelist()[0]).split()
         # erste drei Tokens sind die Kopfzeile „x y z"
         for t in range(3, len(data) - 2, 3):
             x = int(data[t])
             y = int(data[t + 1])
-            if x < E0 or x >= E1 or y >= N0 or y < N1:
+            if x < e0 or x >= e1 or y >= n0 or y < n1:
                 continue
-            i = (x - E0) // CELL
-            j = (N0 - y) // CELL
-            c = j * W + i
+            c = ((n0 - y) // 20) * w + (x - e0) // 20
             total[c] += float(data[t + 2])
             count[c] += 1
-        log(f'  Höhen {k + 1}/{len(files)}: {name}')
-    out = array.array('H', bytes(2 * W * H))
-    for c in range(W * H):
+        log(f'  10-m-Höhen {k + 1}/{len(files)}: {name}')
+    out = array.array('H', bytes(2 * w * h))
+    for c in range(w * h):
         if count[c]:
             out[c] = int(round(total[c] / count[c] * 10))
-    fill_gaps(out, count)
-    return out
+    os.makedirs(MODEL, exist_ok=True)
+    with open(cache, 'wb') as f:
+        out.tofile(f)
+    return out, w, h
 
 
 def sample(grid, res, nw, e, n):
@@ -177,12 +242,11 @@ def sample(grid, res, nw, e, n):
     return s / w if w > 0 else None
 
 
-def elevation_cog(spec):
+def elevation_cog(level):
     out = array.array('H', bytes(2 * W * H))
     have = bytearray(W * H)
-    pad = 2 * cog._index()[spec['level']]['res']
-    grid, res, nw = cog.read_window(spec['level'], E0 - pad, N0 + pad, E1 + pad, N1 - pad)
-    log(f'  Stufe {spec["level"]}: {res:.0f}-m-Raster {len(grid[0])}×{len(grid)}')
+    pad = 2 * cog._index()[level]['res']
+    grid, res, nw = cog.read_window(level, E0 - pad, N0 + pad, E1 + pad, N1 - pad)
     for j in range(H):
         n = N0 - (j + 0.5) * CELL
         for i in range(W):
@@ -190,27 +254,24 @@ def elevation_cog(spec):
             if v is not None:
                 out[j * W + i] = int(round(max(v, 0) * 10))
                 have[j * W + i] = 1
-    half = spec.get('half', 0)
-    for (ce, cn) in spec.get('detail', []):
-        grid, res, nw = cog.read_window(0, ce - half - 20, cn + half + 20, ce + half + 20, cn - half - 20)
-        i0, i1 = max(0, int((ce - half - E0) // CELL)), min(W - 1, int((ce + half - E0) // CELL))
-        j0, j1 = max(0, int((N0 - cn - half) // CELL)), min(H - 1, int((N0 - cn + half) // CELL))
-        for j in range(j0, j1 + 1):
-            n = N0 - (j + 0.5) * CELL
-            for i in range(i0, i1 + 1):
-                v = sample(grid, res, nw, E0 + (i + 0.5) * CELL, n)
-                if v is not None:
-                    out[j * W + i] = int(round(max(v, 0) * 10))
-                    have[j * W + i] = 1
-        log(f'  10-m-Höhen um {ce}/{cn}')
     fill_gaps(out, have)
     return out
 
 
+def elevation_from_xyz(xyz):
+    """Fenster aus dem 20-m-Raster der 10-m-Kacheln (gleiche Zellgrösse, nur ausschneiden)."""
+    grid, w, h, (xe0, xn0) = xyz
+    out = array.array('H', bytes(2 * W * H))
+    di, dj = (E0 - xe0) // 20, (xn0 - N0) // 20
+    for j in range(H):
+        src = (j + dj) * w + di
+        out[j * W: j * W + W] = grid[src: src + W]
+    return out
+
+
 def fill_gaps(out, have):
-    missing = W * H - sum(1 for c in range(W * H) if have[c])
+    missing = W * H - sum(have)
     if missing:
-        # Lücken (fehlende Kacheln) senkrecht aus der nächsten Zeile mit Daten auffüllen
         # Lücken (fehlende Kacheln, Ausland) senkrecht aus der nächsten Zeile mit Daten auffüllen
         log(f'  Hinweis: {missing} Zellen ohne Höhe – aus der nächsten Zeile aufgefüllt')
         for i in range(W):
@@ -227,6 +288,16 @@ def fill_gaps(out, have):
 
 # ---------------------------------------------------------------------------
 # Rasterisieren
+
+def bbox_of(rings):
+    es = [p[0] for r in rings for p in r]
+    ns = [p[1] for r in rings for p in r]
+    return (min(es), min(ns), max(es), max(ns))
+
+
+def overlaps(b):
+    return b[2] >= E0 and b[0] <= E1 and b[3] >= N1 and b[1] <= N0
+
 
 def fill_polygon(raster, rings, value, only_empty=False):
     """Polygon (mit Löchern, gerade-ungerade-Regel) in das Raster malen (Zellmittelpunkte)."""
@@ -316,9 +387,8 @@ def point_in_rings(rings, e, n):
     return inside
 
 
-def clip_line(line):
+def clip_line(line, pad=500):
     """Teile einer Linie innerhalb des Ausschnitts (mit kleinem Rand)."""
-    pad = 500
     out, cur = [], []
     for p in line:
         if E0 - pad <= p[0] <= E1 + pad and N1 - pad <= p[1] <= N0 + pad:
@@ -332,110 +402,75 @@ def clip_line(line):
     return out
 
 
-# ---------------------------------------------------------------------------
+def historic_name(name, line):
+    """Name einer Linie für 1300 (None = gab es nicht)."""
+    if name in DROP_NAMES:
+        return None
+    nm = name
+    for rule in HISTORIC:
+        if rule['name'] != name:
+            continue
+        if 'box' in rule:
+            b = rule['box']
+            if not all(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for p in line):
+                continue
+            if rule.get('drop'):
+                return None
+            nm = rule['rename']
+        elif 'drop_north_of' in rule:
+            if max(p[1] for p in line) > rule['drop_north_of']:
+                return None
+        elif 'starts_near' in rule:
+            if math.dist(line[0], rule['starts_near']) < 50:
+                nm = rule['rename']
+        else:
+            nm = rule['rename']
+    return nm
 
-def convert(name):
-    t0 = time.time()
-    area = setup(name)
-    RIVERS = area['rivers']
-    os.makedirs(OUT, exist_ok=True)
+
+# ---------------------------------------------------------------------------
+# Quelldaten eines Gebiets (einmal lesen, dann für Gesamtraster und Fenster rastern)
+
+def load_sources(area):
     tlm = extract('swisstlmregio_2026_2056.gpkg.zip', TLM)
     bnd = extract('swissboundaries3d_2026-01_2056_5728.gpkg.zip', BOUNDARIES)
-    log(f'== {name}: {W}×{H} Zellen à {CELL} m')
-
-    log('Höhenmodell …')
-    elev = elevation_xyz() if area['dem'] == 'xyz' else elevation_cog(area['dem'])
-    with open(os.path.join(OUT, 'elevation.u16'), 'wb') as f:
-        elev.tofile(f)
-
-    log('Wald, Fels, Seen …')
-    cover = bytearray(W * H)
-    for a, g in features(tlm, 'tlmregio_landcover_landcover', ['objval'], BBOX):
+    bbox = (E0, N1, E1, N0)
+    src = {'cover': [], 'lakes': [], 'rivers': [], 'regions': [], 'region_polys': []}
+    for a, g in features(tlm, 'tlmregio_landcover_landcover', ['objval'], bbox):
         v = COVER.get(a['objval'])
         if v:
             for poly in flatten(g, 'polygon'):
-                fill_polygon(cover, poly, v)
-    for c in range(W * H):
-        if cover[c] == SCREE:
-            cover[c] = 2 if elev[c] >= SCREE_MIN_M * 10 else 0
-    lakes = []
+                src['cover'].append((v, poly, bbox_of(poly)))
     reservoirs = []
-    for a, g in features(tlm, 'tlmregio_hydrography_lake', ['objval'], BBOX):
+    for a, g in features(tlm, 'tlmregio_hydrography_lake', ['objval'], bbox):
         for poly in flatten(g, 'polygon'):
             if a['objval'] == 'Stausee':
                 reservoirs.append(poly)  # um 1300 gab es keine Stauseen
             else:
-                fill_polygon(cover, poly, LAKE)
-                lakes.append(poly)
-    with open(os.path.join(OUT, 'cover.u8'), 'wb') as f:
-        f.write(cover)
-
-    log('Flüsse …')
-    tol = max(8, CELL / 4)
-    rivers = []  # { name, line }
-    for a, g in features(tlm, 'tlmregio_hydrography_flowingwater', ['namn', 'objval'], BBOX):
-        name_ = a['namn']
-        if name_ in DROP_NAMES:
-            continue
+                src['lakes'].append((poly, bbox_of(poly)))
+    RIVERS = area['rivers']
+    for a, g in features(tlm, 'tlmregio_hydrography_flowingwater', ['namn', 'objval'], bbox):
         for line in flatten(g, 'line'):
+            line = [p[:2] for p in line]
             if a['objval'] == 'Seeachse':
                 # Seeachse nur in (heutigen) Stauseen: dort floss der Fluss
                 mid = line[len(line) // 2]
                 if not any(point_in_rings(r, mid[0], mid[1]) for r in reservoirs):
                     continue
-            nm = name_
-            drop = False
-            for rule in HISTORIC:
-                if rule['name'] != name_:
-                    continue
-                if 'drop_north_of' in rule and max(p[1] for p in line) > rule['drop_north_of']:
-                    drop = True
-                if 'starts_near' in rule and math.dist(line[0], rule['starts_near']) < 50:
-                    nm = rule['rename']
-            if drop or nm not in RIVERS:
+            nm = historic_name(a['namn'], line)
+            if nm is None or nm not in RIVERS:
                 continue
             for part in clip_line(line):
-                rivers.append({'name': nm, 'line': simplify(part, tol)})
-    river_ids = sorted({r['name'] for r in rivers}, key=lambda nm: -RIVERS[nm][0])
-    river_raster = bytearray(W * H)
-    for r in sorted(rivers, key=lambda r: RIVERS[r['name']][0]):
-        width, _ = RIVERS[r['name']]
-        half = max(width / 2, 0.71 * CELL)
-        paint_line(river_raster, r['line'], half, river_ids.index(r['name']) + 1)
-    with open(os.path.join(OUT, 'river.u8'), 'wb') as f:
-        f.write(river_raster)
-
-    # Anschluss prüfen: swissTLMRegio digitalisiert in Fliessrichtung, das letzte Linienende ist
-    # also die Mündung – sie muss an einem anderen Fluss, in (oder an) einem See oder am Rand liegen
-    loose = []
-    near = max(40, CELL * 2)
-    for r in rivers:
-        end = r['line'][-1]
-        if not (E0 + 300 < end[0] < E1 - 300 and N1 + 300 < end[1] < N0 - 300):
-            continue
-        joined = any(o is not r and dist_to_line(end, o['line']) < near for o in rivers)
-        in_lake = any(point_in_rings(l, end[0], end[1]) or min(dist_to_line(end, ring + ring[:1]) for ring in l) < near for l in lakes)
-        if not joined and not in_lake:
-            loose.append((r['name'], [round(end[0]), round(end[1])]))
-
-    log('Gemeinden …' if area['regions'] == 'gemeinden' else 'Kantone …')
-    regions = []
-    reg_raster = bytearray(W * H)
+                src['rivers'].append({'name': nm, 'line': part})
     table, cols = (('tlm_hoheitsgebiet', ['name', 'kantonsnummer']) if area['regions'] == 'gemeinden'
                    else ('tlm_kantonsgebiet', ['name', 'kantonsnummer']))
-    for a, g in features(bnd, table, cols, BBOX):
+    for a, g in features(bnd, table, cols, bbox):
         polys = flatten(g, 'polygon')
         if not polys:
             continue
-        if area['regions'] == 'gemeinden':
-            idx = len(regions) + 1
-            if idx > 255:
-                raise SystemExit('Mehr als 255 Gemeinden im Ausschnitt – Raster auf u16 umstellen')
-        else:
-            idx = a['kantonsnummer']
+        idx = len(src['regions']) + 1 if area['regions'] == 'gemeinden' else a['kantonsnummer']
         se = sn = sa = 0.0
         for poly in polys:
-            fill_polygon(reg_raster, poly, idx)
             ring = poly[0]
             ar = ce = cn = 0.0
             for (ae, an), (be, bn) in zip(ring, ring[1:] + ring[:1]):
@@ -447,43 +482,185 @@ def convert(name):
                 se += ce / 3
                 sn += cn / 3
                 sa += ar
-        regions.append({
+            src['region_polys'].append((idx, poly, bbox_of(poly)))
+        src['regions'].append({
             'name': a['name'],
             'kanton': a['kantonsnummer'],
             'lv95': [round(se / sa), round(sn / sa)] if sa else None,
         })
-    with open(os.path.join(OUT, 'region.u8'), 'wb') as f:
-        f.write(reg_raster)
+    return src
 
-    model = {
-        'format': 2,
-        'area': name,
+
+def rasterize(area, src, elev, places, out_dir, report=False):
+    """Bodenbedeckung, Flüsse und Regionen für den aktuellen Ausschnitt; schreibt alles nach out_dir."""
+    os.makedirs(out_dir, exist_ok=True)
+    RIVERS = area['rivers']
+    with open(os.path.join(out_dir, 'elevation.u16'), 'wb') as f:
+        elev.tofile(f)
+
+    cover = bytearray(W * H)
+    for v, poly, b in src['cover']:
+        if overlaps(b):
+            fill_polygon(cover, poly, v)
+    for c in range(W * H):
+        if cover[c] == SCREE:
+            cover[c] = 2 if elev[c] >= SCREE_MIN_M * 10 else 0
+    lake_id = bytearray(W * H)
+    lakes = [(k, poly) for k, (poly, b) in enumerate(src['lakes']) if overlaps(b)]
+    for k, poly in lakes:
+        fill_polygon(cover, poly, LAKE)
+        fill_polygon(lake_id, poly, 1 + k % 250)
+
+    if area.get('historic'):
+        # Seen vor der Juragewässerkorrektion: tiefer liegende Zellen am Ufer gehören zum See
+        for point, level, (be0, bn0, be1, bn1) in LAKE_LEVELS:
+            lake = next((k for k, (poly, b) in enumerate(src['lakes']) if point_in_rings(poly, *point)), None)
+            if lake is None:
+                continue
+            mark = 1 + lake % 250
+            limit = int(level * 10)
+            queue = deque(c for c in range(W * H) if lake_id[c] == mark)
+            seen = bytearray(W * H)
+            for c in queue:
+                seen[c] = 1
+            while queue:
+                c = queue.popleft()
+                i, j = c % W, c // W
+                for nb in (c - 1 if i > 0 else -1, c + 1 if i < W - 1 else -1, c - W if j > 0 else -1, c + W if j < H - 1 else -1):
+                    if nb < 0 or seen[nb] or elev[nb] >= limit:
+                        continue
+                    if be0 <= E0 + (nb % W + 0.5) * CELL <= be1 and bn0 <= N0 - (nb // W + 0.5) * CELL <= bn1:
+                        seen[nb] = 1
+                        cover[nb] = LAKE
+                        queue.append(nb)
+        # Sumpf im Seeland (Grosses Moos), nicht an den Orten selbst
+        mb = MARSH_BOX
+        free = [p['lv95'] for p in places.values()]
+        for j in range(H):
+            n = N0 - (j + 0.5) * CELL
+            if not mb[1] <= n <= mb[3]:
+                continue
+            for i in range(W):
+                c = j * W + i
+                e = E0 + (i + 0.5) * CELL
+                if mb[0] <= e <= mb[2] and cover[c] in (0, 2) and elev[c] < MARSH_MAX_M * 10:
+                    if all(math.hypot(e - p[0], n - p[1]) > MARSH_FREE_M for p in free):
+                        cover[c] = MARSH
+    with open(os.path.join(out_dir, 'cover.u8'), 'wb') as f:
+        f.write(cover)
+
+    tol = max(8, CELL / 4)
+    rivers = []
+    for r in src['rivers']:
+        for part in clip_line(r['line'], pad=max(500, CELL * 5)):
+            rivers.append({'name': r['name'], 'line': simplify(part, tol)})
+    river_ids = sorted({r['name'] for r in rivers}, key=lambda nm: -RIVERS[nm][0])
+    river_raster = bytearray(W * H)
+    for r in sorted(rivers, key=lambda r: RIVERS[r['name']][0]):
+        half = max(RIVERS[r['name']][0] / 2, 0.71 * CELL)
+        paint_line(river_raster, r['line'], half, river_ids.index(r['name']) + 1)
+    with open(os.path.join(out_dir, 'river.u8'), 'wb') as f:
+        f.write(river_raster)
+
+    region = array.array('H', bytes(2 * W * H))
+    for idx, poly, b in src['region_polys']:
+        if overlaps(b):
+            fill_polygon(region, poly, idx)
+    with open(os.path.join(out_dir, 'region.u16'), 'wb') as f:
+        region.tofile(f)
+
+    meta = {
         'origin': {'crs': 'LV95', 'e': E0, 'n': N0},
         'cell': CELL,
         'width': W,
         'height': H,
-        'cover': {'wald': 1, 'fels': 2, 'see': LAKE},
-        'sources': ['swissALTIRegio', 'swissTLMRegio 2026', 'swissBOUNDARIES3D 2026-01'],
         'rivers': [
             {'id': i + 1, 'name': nm, 'width': RIVERS[nm][0], 'overview': RIVERS[nm][1],
              'lines': [[[round(p[0]), round(p[1])] for p in r['line']] for r in rivers if r['name'] == nm]}
             for i, nm in enumerate(river_ids)
         ],
+    }
+    if report:
+        share = lambda raster, v: round(100 * sum(1 for x in raster if x == v) / (W * H), 1)  # noqa: E731
+        log(f'  Wald {share(cover, 1)} %, Fels {share(cover, 2)} %, See {share(cover, LAKE)} %, Sumpf {share(cover, MARSH)} %')
+        log(f'  Flüsse: {", ".join(river_ids)}')
+        # Anschluss prüfen: swissTLMRegio digitalisiert in Fliessrichtung, das letzte Linienende ist
+        # die Mündung – sie muss an einem anderen Fluss, in (oder an) einem See oder am Rand liegen
+        loose = []
+        near = max(40, CELL * 2)
+        for r in src['rivers']:
+            end = r['line'][-1]
+            if not (E0 + 300 < end[0] < E1 - 300 and N1 + 300 < end[1] < N0 - 300):
+                continue
+            if any(o is not r and dist_to_line(end, o['line']) < near for o in src['rivers']):
+                continue
+            c = int((N0 - end[1]) // CELL) * W + int((end[0] - E0) // CELL)
+            if 0 <= c < W * H and cover[c] == LAKE:
+                continue
+            if any(point_in_rings(l, end[0], end[1]) or min(dist_to_line(end, ring + ring[:1]) for ring in l) < near for l, b in src['lakes']):
+                continue
+            loose.append((r['name'], [round(end[0]), round(end[1])]))
+        meta['looseEnds'] = loose
+        if loose:
+            log(f'  Warnung: Mündungen ohne Anschluss: {loose}')
+    return meta
+
+
+# ---------------------------------------------------------------------------
+
+def convert(name):
+    t0 = time.time()
+    area = AREAS[name]
+    out = os.path.join(MODEL, name)
+    use_extent(*area['extent'], area['cell'])
+    log(f'== {name}: {W}×{H} Zellen à {CELL} m')
+    src = load_sources(area)
+    log(f'  Quellen gelesen ({time.time() - t0:.0f} s): {len(src["regions"])} {area["regions"].capitalize()}')
+    elev = elevation_cog(area['dem']['level'])
+    places = read_places(area['canton']) if 'canton' in area else {}
+    meta = rasterize(area, src, elev, places, out, report=True)
+
+    # Feine Fenster um jeden Ort (Ortskarten)
+    windows = []
+    spec = area.get('windows')
+    if spec:
+        xyz = None
+        if 'xyz' in spec:
+            grid, w, h = elevation_xyz(spec['xyz'])
+            xyz = (grid, w, h, spec['xyz'][:2])
+        for k, (pid, p) in enumerate(sorted(places.items())):
+            ce, cn = p['center']
+            e0 = int(round((ce - WINDOW_HALF) / WINDOW_CELL)) * WINDOW_CELL
+            n0 = int(round((cn + WINDOW_HALF) / WINDOW_CELL)) * WINDOW_CELL
+            use_extent(e0, n0, e0 + 2 * WINDOW_HALF, n0 - 2 * WINDOW_HALF, WINDOW_CELL)
+            box = spec.get('xyz')
+            if box and box[0] <= E0 and E1 <= box[2] and box[3] <= N1 and N0 <= box[1]:
+                welev, source = elevation_from_xyz(xyz), '10 m (Kacheln)'
+            else:
+                level = 0 if pid in spec.get('fine', []) else 1
+                welev, source = elevation_cog(level), f'{cog._index()[level]["res"]:.0f} m'
+            wmeta = rasterize(area, src, welev, places, os.path.join(out, 'win', pid))
+            windows.append({'id': pid, **{k2: wmeta[k2] for k2 in ('origin', 'cell', 'width', 'height')}})
+            with open(os.path.join(out, 'win', pid, 'model.json'), 'w', encoding='utf-8') as f:
+                json.dump(wmeta, f, ensure_ascii=False)
+            log(f'  Fenster {k + 1}/{len(places)} {pid}: Höhen {source}')
+        use_extent(*area['extent'], area['cell'])
+
+    model = {
+        'format': 3,
+        'area': name,
+        **meta,
+        'cover': {'wald': 1, 'fels': 2, 'see': LAKE, 'sumpf': MARSH},
+        'sources': ['swissALTIRegio', 'swissTLMRegio 2026', 'swissBOUNDARIES3D 2026-01'],
         'regionKind': area['regions'],
         'kanton': area.get('kanton', []),
         # gemeinden: Index+1 im Raster; kantone: Raster = Kantonsnummer
-        'gemeinden' if area['regions'] == 'gemeinden' else 'kantone': regions,
-        'looseEnds': loose,
+        'gemeinden' if area['regions'] == 'gemeinden' else 'kantone': src['regions'],
+        'windows': windows,
     }
-    with open(os.path.join(OUT, 'model.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(out, 'model.json'), 'w', encoding='utf-8') as f:
         json.dump(model, f, ensure_ascii=False)
-
-    share = lambda raster, v: round(100 * sum(1 for x in raster if x == v) / (W * H), 1)  # noqa: E731
     log(f'Fertig in {time.time() - t0:.0f} s')
-    log(f'  Wald {share(cover, 1)} %, Fels {share(cover, 2)} %, See {share(cover, LAKE)} %')
-    log(f'  Flüsse: {", ".join(river_ids)}; {len(regions)} {area["regions"].capitalize()}')
-    if loose and CELL <= 50:
-        log(f'  Warnung: Mündungen ohne Anschluss: {loose}')
 
 
 def main():

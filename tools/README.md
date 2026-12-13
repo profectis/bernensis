@@ -27,10 +27,12 @@ python -I -X utf8 tools/swisstopo/convert.py            # alle Gebiete
 python -I -X utf8 tools/swisstopo/convert.py thurgau    # nur eines: bern | thurgau | schweiz
 ```
 
-Jedes Gebiet landet in `tools/raw/model/<gebiet>/`. Bern nutzt die 10-m-Kacheln (`.xyz.zip`),
-Thurgau und die Schweizer Karte lesen ihre Höhen aus dem COG `swissaltiregio_2056_5728.tif`
-(gröbere Stufen fürs ganze Gebiet, 10 m um die Startorte). `cog.py` lädt dabei nur die nötigen
-Kacheln (Thurgau und Schweiz zusammen rund 14 MB) und merkt sie sich.
+Jedes Gebiet landet in `tools/raw/model/<gebiet>/`: ein grobes Raster (100 m, für die Regionskarte,
+Höhen aus der 80-m-Stufe des COG `swissaltiregio_2056_5728.tif`) und je Ort ein feines Fenster
+(20 m, 3,8 km breit) unter `win/<ort>/` für seine Ortskarte. Die Fenster lesen ihre Höhen um Bern
+und Thun aus den 10-m-Kacheln (`.xyz.zip`), sonst aus der 40-m-Stufe des COG (Frauenfeld, Arbon,
+Tobel: 10 m). `cog.py` lädt nur die nötigen Kacheln (Bern mit Jura, Thurgau und Schweiz zusammen
+rund 50 MB) und merkt sie sich. Region-Raster sind `region.u16` (mehr als 255 Gemeinden).
 
 Dann die Karten erzeugen – mit Node:
 
@@ -51,7 +53,8 @@ Ohne Rohdaten geht es mit der Platzhalterkarte: `node tools/build-maps.mjs platz
 ## swisstopo-Daten
 
 Quelle: https://data.geo.admin.ch (frei nutzbar, Quellenangabe „© swisstopo" – steht im Spiel
-unten rechts). Ausschnitt = Übersichtskarte, LV95 E 2 588 000–2 628 000, N 1 163 000–1 206 000.
+unten rechts). Ausschnitt Bern = Kanton mit Jura, LV95 E 2 552 000–2 680 000, N 1 128 000–1 262 000
+(Regionskarte 640 × 670 Tiles à 200 m).
 
 | Datensatz | Dateien | Wofür |
 |---|---|---|
@@ -59,17 +62,22 @@ unten rechts). Ausschnitt = Übersichtskarte, LV95 E 2 588 000–2 628 000, N 1 
 | swissTLMRegio 2026 | `swisstlmregio_2026_2056.gpkg.zip` | Seen, Flüsse, Wald, Fels, Ortsnamen |
 | swissBOUNDARIES3D 2026-01 | `swissboundaries3d_2026-01_2056_5728.gpkg.zip` | Gemeindegrenzen → Regionen |
 
-`convert.py` legt daraus ein 20-m-Raster an (Höhe, Bodenbedeckung, Flüsse in ihrer Breite,
-Gemeinden) und nimmt moderne Eingriffe zurück, damit die Landschaft um 1300 stimmt:
+`convert.py` legt daraus die Raster an (Höhe, Bodenbedeckung, Flüsse in ihrer Breite, Gemeinden)
+und nimmt moderne Eingriffe zurück, damit die Landschaft um 1300 stimmt:
 
 - **Kander:** Vor dem Kanderdurchstich (1714) floss sie nicht in den Thunersee, sondern durchs
   heutige Glütschbachtal und den Amletebach unterhalb von Uttigen in die Aare (`HISTORIC`).
+- **Juragewässerkorrektion** (1868–1891): Bieler-, Neuenburger- und Murtensee liegen gut 2 m höher
+  (`LAKE_LEVELS`, Flutung bis zur alten Höhe, je See in einem Kasten, damit sie getrennt bleiben) –
+  die St. Petersinsel ist wieder eine Insel. Hagneck- und Nidau-Büren-Kanal entfallen; die Aare
+  fliesst ab Aarberg im alten Lauf nach Meienried, die Zihl von Nidau dorthin. Das Grosse Moos und
+  die Ebenen unter 438 m im Seeland werden **Sumpf** (`MARSH_BOX`, nicht an den Orten selbst).
 - **Stauseen** (Wohlensee 1920 u. a.) entfallen; die Aare läuft dort auf der Seeachse.
 - **Kanäle** wie der Schifffahrtkanal in Thun entfallen.
 - **Geröll** zählt erst ab 1000 m als Fels, darunter sind es heutige Kiesgruben.
 
 Gemeinden werden zu Regionen: Jeder Ort bekommt seine Gemeinde (Name bzw. `gemeinde` in
-`places.js`), Gemeinden ohne eigenen Ort fallen an den nächsten Ort desselben Kantons (bis 7 km).
+`places.js`), Gemeinden ohne eigenen Ort fallen an den nächsten Ort desselben Kantons.
 Heutige Grenzen gelten als Näherung für die historischen. Danach glättet `cleanRegions`
 (`generate.js`) die Grenzen: Mehrheitsfilter, schmale Zungen abschneiden (Öffnung), Exklaven an
 die Nachbarn verteilen.

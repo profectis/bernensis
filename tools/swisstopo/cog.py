@@ -9,6 +9,7 @@ nächsten Lauf von dort genommen.
     grid, res = read_window(level, e0, n0, e1, n1)   # Liste von Zeilen (float, None = keine Daten)
 """
 
+import array
 import math
 import os
 import struct
@@ -77,7 +78,12 @@ def _index():
     return levels
 
 
+_decoded = {}  # entpackte Kacheln (Fenster teilen sich oft eine Kachel)
+
+
 def _tile(level, row, col):
+    if (level, row, col) in _decoded:
+        return _decoded[(level, row, col)]
     L = _index()[level]
     tw, th = L[322], L[323]
     across = math.ceil(L[256] / tw)
@@ -90,7 +96,9 @@ def _tile(level, row, col):
         with open(path, 'wb') as f:
             f.write(raw)
     data = lzw_decode(raw)
-    return struct.unpack(f'<{tw * th}f', data[: 4 * tw * th]), tw, th
+    vals = array.array('f', data[: 4 * tw * th])  # Little Endian wie die Datei (Windows/x86)
+    _decoded[(level, row, col)] = (vals, tw, th)
+    return vals, tw, th
 
 
 def lzw_decode(data):
