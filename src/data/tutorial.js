@@ -38,6 +38,11 @@ export const TUTORIAL = [
     text: 'Die Gebäude sind in Gruppen geordnet: Wohnen, Nahrung, Rohstoffe, Lager und Handel, Gemeinwesen, Herrschaft. Ein Klick (oder Taste 1–6) öffnet die Gruppe, nochmals dieselbe Taste wählt das nächste Gebäude darin. Neue Gebäude kommen dazu, sobald dein Ort sie braucht – ein Punkt markiert sie. Grün heisst: hier geht es; rot: Der Tooltip sagt, was fehlt. Wege entstehen von selbst – oder du baust sie mit Taste 0 (umstellen im Menü unter Einstellungen).',
   },
   {
+    target: ['#log'],
+    title: 'Meldungen',
+    text: 'Was im Ort geschieht – Ernte, Diebe, Brände, neue Gebäude – steht hier mit Datum. Ein Klick auf den Kopf klappt die Liste ein; dann zeigt er, wie viele Meldungen neu sind, und die neueste erscheint kurz darunter.',
+  },
+  {
     target: ['#btn-back', '#minimap'],
     title: 'Regionskarte und Minikarte',
     text: 'Hier geht es zur Karte des ganzen Kantons (auch mit Esc). Dort klickst du auf andere Orte, um Burgrechte zu schliessen und Rechte zu erwerben – was schon erschwinglich ist, zeigt links die Liste „Herrschaft" und ein ! hinter dem Ortsnamen. Die Minikarte zeigt, wo du gerade bist.',

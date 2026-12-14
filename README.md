@@ -97,6 +97,10 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Land. Neue Ketten: Jagdhütte → Fleisch für Häuser, Schäferei → Wolle → Weberei → Tuch für
   Bürgerhäuser. Brände und die Feuerwache mit Ledereimern. Bauleiste in sechs Gruppen (Tasten 1–6) mit
   Untermenü; Gebäude werden freigeschaltet, sobald der Ort sie braucht.
+- 0.9.1: Meldungen als einklappbares Protokoll links statt über der Bauleiste; × schliesst das
+  Orts-Fenster wieder; Neu-Punkt einzelner Gebäude verschwindet beim Überfahren; Startbetriebe werden
+  auch weiter weg vom Ortskern platziert (Bern hatte keine Holzfäller), Orte mit Markt starten mit
+  einer Jagdhütte.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
