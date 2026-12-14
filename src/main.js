@@ -93,7 +93,13 @@ const hud = new Hud({
   resourceTooltip: (id) => resourceTooltip(id),
 });
 
-const inspector = new Inspector({ onClose: () => select(null) });
+// × schliesst das Fenster – Gebäude wie Orte der Regionskarte
+const inspector = new Inspector({
+  onClose: () => {
+    if (selectedPlace) selectPlace(null);
+    else select(null);
+  },
+});
 const questPanel = new QuestPanel(hud, (a) => {
   const ev = deliverQuest(state, a);
   if (ev) showQuestResult(ev);
@@ -343,6 +349,7 @@ async function openPlace(placeId) {
 async function enter(s) {
   const edition = manifest.edition ?? 1;
   let mapNote = null;
+  hud.clearLog();
   if (!s.towns[s.playerPlaceId]) {
     const map = await loadMap(manifest.local[s.playerPlaceId]);
     s.towns[s.playerPlaceId] = createTown(map, PLACES_BY_ID[s.playerPlaceId]);

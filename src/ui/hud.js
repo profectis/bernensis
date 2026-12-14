@@ -7,6 +7,8 @@ import { TUTORIAL_TEXT } from '../data/tutorial.js';
 import { iconUrls } from '../render/sprites/icons.js';
 
 const $ = (id) => document.getElementById(id);
+const LOG_KEY = 'bernensis.meldungen';
+const LOG_MAX = 40;
 
 export class Hud {
   /**
@@ -33,6 +35,18 @@ export class Hud {
       tr.append(a, b);
       table.appendChild(tr);
     }
+    // Protokoll der Meldungen (links oben, einklappbar)
+    this.log = [];
+    this.logUnread = 0;
+    try {
+      this.logOpen = localStorage.getItem(LOG_KEY) !== '0';
+    } catch {
+      this.logOpen = true;
+    }
+    $('log-head').addEventListener('click', () => this.toggleLog());
+    this.hoverTooltip($('log-head'), () => [{ text: this.logOpen ? TEXT.logClose : TEXT.logOpen, cls: 'hint' }]);
+    this.renderLog();
+
     $('help-note').textContent = TEXT.version(VERSION);
     $('help-guide').textContent = TEXT.guideLink;
     $('help-tutorial').textContent = TUTORIAL_TEXT.restart;
@@ -129,6 +143,7 @@ export class Hud {
 
   setDate(text) {
     $('hud-year').textContent = text;
+    this.date = text.split(' · ')[0];
   }
 
   get menuOpen() {
@@ -143,16 +158,78 @@ export class Hud {
     $('menu-status').textContent = status;
   }
 
-  /** Kurze Meldung unten in der Mitte; cls: 'good' | 'bad' | undefined. */
+  /**
+   * Meldung ins Protokoll links oben (cls: 'good' | 'bad' | undefined). Aufgeklappt stehen die
+   * letzten Meldungen mit Datum untereinander; eingeklappt zeigt der Kopf, wie viele neu sind, und
+   * die neueste erscheint kurz darunter.
+   */
   toast(text, cls) {
-    const el = document.createElement('div');
-    el.className = `toast${cls ? ` ${cls}` : ''}`;
-    el.textContent = text;
-    const box = $('toasts');
-    box.appendChild(el);
-    while (box.children.length > 4) box.firstChild.remove();
-    setTimeout(() => el.classList.add('fade'), 4500);
-    setTimeout(() => el.remove(), 5200);
+    this.log.unshift({ text, cls, date: this.date ?? '' });
+    if (this.log.length > LOG_MAX) this.log.length = LOG_MAX;
+    if (!this.logOpen) this.logUnread++;
+    this.renderLog();
+    const last = $('log-last');
+    if (!this.logOpen) {
+      last.textContent = text;
+      last.className = `show${cls ? ` ${cls}` : ''}`;
+      clearTimeout(this.logTimer);
+      this.logTimer = setTimeout(() => last.classList.remove('show'), 6000);
+    }
+  }
+
+  clearLog() {
+    this.log = [];
+    this.logUnread = 0;
+    $('log-last').className = '';
+    this.renderLog();
+  }
+
+  toggleLog() {
+    this.logOpen = !this.logOpen;
+    try {
+      localStorage.setItem(LOG_KEY, this.logOpen ? '1' : '0');
+    } catch {}
+    if (this.logOpen) {
+      this.logUnread = 0;
+      $('log-last').className = '';
+    }
+    this.renderLog();
+  }
+
+  renderLog() {
+    const head = $('log-head');
+    head.replaceChildren();
+    const t = document.createElement('span');
+    t.textContent = `${this.logOpen ? '▾' : '▸'} ${TEXT.logHead}`;
+    head.appendChild(t);
+    if (this.logUnread) {
+      const n = document.createElement('span');
+      n.className = 'log-new';
+      n.textContent = TEXT.logNew(this.logUnread);
+      head.appendChild(n);
+    }
+    $('log').classList.toggle('open', this.logOpen);
+    const list = $('log-list');
+    if (!this.logOpen) {
+      list.replaceChildren();
+      return;
+    }
+    if (!this.log.length) {
+      const e = document.createElement('div');
+      e.className = 'log-item hint';
+      e.textContent = TEXT.logEmpty;
+      list.replaceChildren(e);
+      return;
+    }
+    list.replaceChildren(...this.log.map(({ text, cls, date }) => {
+      const e = document.createElement('div');
+      e.className = `log-item${cls ? ` ${cls}` : ''}`;
+      const d = document.createElement('span');
+      d.className = 'log-date';
+      d.textContent = date;
+      e.append(d, document.createTextNode(text));
+      return e;
+    }));
   }
 
   setView(map) {

@@ -200,28 +200,22 @@ html, body {
 #buildbar .bb-new { position: absolute; right: 3px; bottom: 3px; width: 8px; height: 8px; background: var(--gold); box-shadow: 0 0 0 2px var(--ink); }
 #buildbar .bb-new[hidden], .bb-fly .btn:not(.fresh) .bb-new { display: none; }
 
-#toasts {
-  position: fixed;
-  left: 50%;
-  bottom: 84px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  z-index: 15;
-}
-.toast {
-  background: var(--wood-dark);
-  border: 2px solid var(--ink);
-  box-shadow: inset 0 0 0 2px var(--wood-light), 3px 3px 0 rgba(30, 23, 18, 0.55);
-  padding: 6px 14px;
-  transition: opacity 0.6s;
-}
-.toast.bad { color: var(--red); }
-.toast.good { color: var(--green); }
-.toast.fade { opacity: 0; }
+/* Protokoll der Meldungen (links oben) */
+#log { font-size: 12px; padding: 4px 10px 5px; }
+#log-head { display: flex; justify-content: space-between; gap: 6px; cursor: pointer; color: var(--straw); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; user-select: none; }
+#log-head:hover { color: var(--gold); }
+#log .log-new { color: var(--gold); text-transform: none; letter-spacing: 0; }
+#log-last { display: none; margin-top: 3px; }
+#log-last.show { display: block; animation: log-in 0.3s; }
+#log-list { max-height: 190px; overflow-y: auto; scrollbar-width: thin; }
+#log:not(.open) #log-list { display: none; }
+#log .log-item { margin-top: 3px; padding-top: 3px; border-top: 1px solid var(--wood-light); line-height: 1.3; }
+#log .log-item:first-child { border-top: 0; }
+#log .log-date { display: block; color: var(--straw); font-size: 10px; opacity: 0.8; }
+#log .bad, #log-last.bad { color: var(--red); }
+#log .good, #log-last.good { color: var(--green); }
+#log .hint { color: var(--straw); font-style: italic; }
+@keyframes log-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 
 .menu-buttons { display: flex; flex-direction: column; gap: 8px; min-width: 240px; margin-bottom: 8px; }
 .menu-buttons .btn.warn { color: var(--red); }
@@ -266,7 +260,7 @@ html, body {
 
 /* --- Startbildschirm und Story (M4) --- */
 
-body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #toasts, body.title #leftcol { display: none !important; }
+body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect, body.title #leftcol { display: none !important; }
 #minimap[hidden] { display: none; }
 #buildbar .bb-sep { width: 2px; align-self: stretch; margin: 4px 6px; background: var(--wood-light); box-shadow: 1px 0 0 var(--ink); }
 
@@ -403,7 +397,6 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #hud-center { transform: scale(var(--ui)); transform-origin: top center; }
 #hud-right { transform: scale(var(--ui)); transform-origin: top right; }
 #buildbar { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; z-index: 6; }
-#toasts { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; bottom: calc(10px + 74px * var(--ui)); }
 #inspect { transform: scale(var(--ui)); transform-origin: top right; top: calc(64px * var(--ui)); max-height: calc((100vh - 150px * var(--ui)) / var(--ui)); }
 #attribution { transform: scale(var(--ui)); transform-origin: bottom right; }
 #leftcol { transform: scale(var(--ui)); transform-origin: top left; top: calc(10px + 72px * var(--ui)); }

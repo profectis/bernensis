@@ -56,6 +56,11 @@ export class BuildBar {
       const dot = el('span', 'bb-new');
       b.append(el('span', 'bb-slot'), el('span', 'key', g.key), more, dot);
       b.addEventListener('click', () => this.clickGroup(g));
+      // Gruppe mit nur einem Gebäude: Überfahren des Knopfs gilt als angesehen
+      b.addEventListener('mouseenter', () => {
+        const free = this.free(g);
+        if (free.length === 1 && this.fresh.delete(free[0])) this.refresh();
+      });
       hud.hoverTooltip(b, () => this.groupTooltip(g, describe), true);
       const fly = el('div', 'panel bb-fly');
       fly.hidden = true;
@@ -140,6 +145,11 @@ export class BuildBar {
     this.open = null;
   }
 
+  /** Gewählte Gebäude gelten als angesehen. */
+  seen(t) {
+    if (this.fresh.delete(t)) this.refresh();
+  }
+
   /** Taste einer Gruppe: zuletzt gewähltes (sonst erstes) Gebäude, nochmals: das nächste. */
   next(key) {
     const g = BUILD_GROUPS.find((x) => x.key === key);
@@ -191,6 +201,7 @@ export class BuildBar {
 
   setActive(tool) {
     this.tool = tool;
+    this.fresh.delete(tool);
     if (!tool || (this.open && GROUP_OF[tool]?.id !== this.open)) this.close();
     this.refresh();
   }

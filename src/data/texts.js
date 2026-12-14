@@ -475,4 +475,9 @@ export const TEXT = {
   unlinked: 'Kein Weg angeschlossen – arbeitet nur halb so gut',
   unlinkedHint: 'Noch ohne Weg: Lege einen Weg an (Taste 0)',
   close: 'Schliessen',
+  logHead: 'Meldungen',
+  logNew: (n) => `${n} neu`,
+  logEmpty: 'Noch keine Meldungen.',
+  logOpen: 'Klick: Meldungen aufklappen',
+  logClose: 'Klick: Meldungen einklappen',
 };
