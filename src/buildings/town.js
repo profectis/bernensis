@@ -5,6 +5,7 @@
 //          paths: [Tile-Index, …] }  – Wege des Ortes; Landstrassen kommen aus der Karte (map.road)
 
 import { BUILDINGS } from '../data/buildings.js';
+import { START_EXTRA } from '../data/balance.js';
 import { hash2 } from '../map/noise.js';
 import { layoutSettlement } from './settlement.js';
 import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
@@ -26,10 +27,15 @@ export function createTown(map, place, withStart = true) {
 
   // Betriebe des Anfangsbestands an guten Stellen nahe beim Ortskern anlegen
   const anchor = map.places.find((p) => p.id === place.id);
-  for (const [type, count] of Object.entries(withStart ? place.start?.buildings ?? {} : {})) {
+  const startBuildings = { ...(withStart ? place.start?.buildings ?? {} : {}) };
+  for (const rule of withStart ? START_EXTRA : []) {
+    if (!town.buildings.some((b) => b.type === rule.ifBuilt)) continue;
+    for (const [t, n] of Object.entries(rule.add)) startBuildings[t] = Math.max(startBuildings[t] ?? 0, n);
+  }
+  for (const [type, count] of Object.entries(startBuildings)) {
     for (let n = 0; n < count; n++) {
       const idx = indexTown(map, town);
-      const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40);
+      const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40) ?? bestSpot(map, idx, type, anchor.x, anchor.y, 90);
       if (spot) addBuilding(map, town, type, spot[0], spot[1]);
     }
   }

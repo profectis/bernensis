@@ -3,7 +3,10 @@
 
 export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'wolle', 'tuch'];
 // Anfangsbestand, wo der Ort (start in places.js) nichts angibt
-export const START_STOCK = { fleisch: 30 };
+export const START_STOCK = { fleisch: 60 };
+// Betriebe, die ein Ort beim Start zusätzlich erhält, wenn sein Ortskern ein bestimmtes Gebäude hat
+// (z. B. Jagdhütte, wo ein Markt steht – sonst steigen die Häuser mangels Fleisch gleich ab)
+export const START_EXTRA = [{ ifBuilt: 'markt', add: { jagd: 1 } }];
 // Ressourcen, die erst mit ihren Gebäuden im HUD erscheinen (src/core/unlocks.js)
 export const LATE_RESOURCES = { brot: 'baeckerei', fleisch: 'jagd', wolle: 'schaeferei', tuch: 'schaeferei' };
 

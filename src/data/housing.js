@@ -27,6 +27,6 @@ export const HOUSING_RULES = {
   upWeeks: 2, // so viele Wochen müssen die Bedürfnisse erfüllt sein, bis das Haus aufsteigt
   downWeeks: 4, // so lange darf etwas fehlen, bevor es zurückfällt
   breadPerPerson: 0.06, // Brot pro Bewohner eines Bürgerhauses und Woche
-  meatPerPerson: 0.03, // Fleisch pro Bewohner eines Hauses oder Bürgerhauses und Woche
+  meatPerPerson: 0.015, // Fleisch pro Bewohner eines Hauses oder Bürgerhauses und Woche
   clothPerPerson: 0.02, // Tuch pro Bewohner eines Bürgerhauses und Woche
 };
