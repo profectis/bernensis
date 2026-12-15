@@ -56,7 +56,8 @@ export const TUTORIAL = [
     title: 'Dein Ziel',
     text: [
       'Lass {ort} wachsen: Wohnhäuser, Höfe oder Fischer für Nahrung, Holzfäller für Bau- und Brennholz. Bring deine Leute gut durch die Winter.',
-      'Mit einem Markt verdienst du Münzen. Schliesse Burgrechte mit den Nachbarorten und erwirb ihre Herrschaftsrechte, bis sie dir gehören – Ort um Ort, bis dein ganzer Kanton auf {ort} hört. Eine Kanzlei erledigt das auf Wunsch selbst.',
+      'Mit einem Markt verdienst du Münzen. Schliesse Burgrechte mit den Nachbarorten und erwirb ihre Herrschaftsrechte, bis sie dir gehören – Ort um Ort. Eine Kanzlei erledigt das auf Wunsch selbst.',
+      'Gewonnen hast du mit der Vorherrschaft: Halte 60 % des Kantons zwei Jahre lang (Städte zählen mehr als Dörfer) – oder besiege alle Rivalen und halte die Hauptorte. Wie weit du bist, steht oben in der Liste Herrschaft.',
       'Doch jeder neue Ort will regiert sein: Vögte kosten Geld, ferne und überlastete Orte werden unruhig und können sich lossagen. Wachse nicht schneller, als du verwalten kannst.',
     ],
   },

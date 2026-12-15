@@ -101,6 +101,13 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Orts-Fenster wieder; Neu-Punkt einzelner Gebäude verschwindet beim Überfahren; Startbetriebe werden
   auch weiter weg vom Ortskern platziert (Bern hatte keine Holzfäller), Orte mit Markt starten mit
   einer Jagdhütte.
+- Meilenstein 10 (0.10.0), Urschweiz: Uri, Schwyz, Unterwalden, Zug und Glarus sind spielbar (54 Orte,
+  je Kanton eine Regionskarte aus swisstopo-Daten, Rivalen wie Fraumünster, Einsiedeln, Engelberg,
+  Hünenberg und Säckingen, Gotthardweg, Brünig, Pilgerweg; Linth vor der Linthkorrektion, Sumpf in der
+  Linthebene). Neue Siegbedingung „Vorherrschaft": 60 % des Kantons zwei Jahre halten oder alle Rivalen
+  besiegen und die Hauptorte halten. Bergwirtschaft: Sennhütte (Käse statt Fleisch) und Säumerei
+  (Passzoll). Der Markt kauft Brennholz, Nahrung und Bauholz ein, wenn sie fehlen. Prüfwerkzeug
+  `tools/check-places.html` spielt alle Startorte zwei Jahre durch.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
