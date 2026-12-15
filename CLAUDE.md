@@ -144,11 +144,11 @@ Umsetzung (seit M5):
 
 ## Startorte
 
-- **Bern (leicht):** Aareschlaufe, viel Ackerland und Handel, hohe Ansprüche der Bevölkerung. 1191 von Herzog Berchtold V. von Zähringen gegründet; der Legende nach nach dem ersten erlegten Tier, einem Bären, benannt.
+- **Bern (leicht):** Aareschlaufe, viel Ackerland und Handel, hohe Ansprüche der Bevölkerung. 1191 (laut HLS mit Fragezeichen) von Herzog Berchtold V. von Zähringen gegründet; der Legende nach nach dem ersten erlegten Tier, einem Bären, benannt.
 - **Thun (mittel):** Ausfluss der Aare aus dem Thunersee; Fischerei, Handel, Schloss bietet Schutz, Tor zum Oberland. Zähringer-Burg; 1218 an die Kyburger vererbt; 1322 Brudermord im Schloss (Eberhard II. an Hartmann II.); 1384 nach dem Burgdorferkrieg endgültig bernisch.
 - **Reutigen (schwer):** Nordosthang der Stockhornkette nahe der Kander; viel Holz und Stein, wenig Ackerland, harte Winter. Um 1300 als „Rötingen" erwähnt; Herrschaft Strättligen, um 1308 an die von Burgistein. Marien-Wallfahrtskapelle (12. Jh., Wandmalereien 14.–15. Jh.) bringt Ansehen und Handel durch Pilger. Bubenberg und Schütz verkauften ihre Rechte an Bern (vor 1486 bzw. 1494). Wappen: goldenes „H" mit Kreuz auf Blau (von Hans Schütz).
 
-- **Thurgau** (seit 0.7.0): **Frauenfeld (leicht)** – kyburgische Gründung, seit 1264 habsburgisch, Schloss über der Murg, Wappen Löwe an der Kette (hält eine Frau). **Arbon (mittel)** – Römerkastell Arbor Felix, Burg des Bischofs von Konstanz, Fischerei und Leinwandhandel am Bodensee, kaum Wald. **Tobel (schwer)** – Johanniter-Kommende, um 1226–1228 von den Grafen von Toggenburg gestiftet, am Jakobsweg; karges Hügelland, harte Winter. Rivalen: Bischof von Konstanz, Habsburg, Abt von St. Gallen.
+- **Thurgau** (seit 0.7.0): **Frauenfeld (leicht)** – unter den Kyburgern gewachsen (Gründung unsicher), 1286 habsburgische Stadt, Schloss über der Murg, Wappen Löwe an der Kette (hält eine Frau; Siegel erst 1331). **Arbon (mittel)** – Römerkastell Arbor Felix, Burg des Bischofs von Konstanz, Fischerei, Markt und Landeplatz am Bodensee (Leinwand erst nach 1400), kaum Wald. **Tobel (schwer)** – Johanniter-Kommende, um 1226–1228 von den Grafen von Toggenburg gestiftet, am Jakobsweg; karges Hügelland, harte Winter. Rivalen: Bischof von Konstanz, Habsburg, Abt von St. Gallen.
 
 Jeder Startort: Story-Einleitung (3–5 Sätze) + gelegentliche kleine Story-Ereignisse (Texte in `src/data/`).
 

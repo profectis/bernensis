@@ -19,7 +19,7 @@ export const RIVALS = [
     color: 'F',
     seats: ['thun', 'steffisburg', 'burgdorf', 'wangen'],
     arms: 'kyburg',
-    info: 'Die verschuldeten Grafen halten Thun, Burgdorf und Wangen – und wollen mehr.',
+    info: 'Die Grafen halten Thun, Burgdorf und Wangen – und wollen mehr.',
   },
   {
     id: 'basel',
