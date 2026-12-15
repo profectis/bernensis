@@ -933,6 +933,443 @@ export const INTROS = {
       'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
     ],
   },
+  // --- Uri ---
+  altdorf: {
+    title: 'Altdorf, im Frühjahr 1300',
+    text: [
+      'Am Ende des Urnersees, wo die Reuss ins weite Tal tritt, liegt Altdorf, der Hauptflecken des Landes Uri. Seit dem Freibrief König Heinrichs von 1231 untersteht das Tal keinem Grafen mehr, nur noch dem Reich.',
+      'Vor neun Jahren haben sich die Leute von Uri mit Schwyz und Unterwalden verbündet, einander gegen jeden beizustehen. Seit der Weg durch die Schöllenen offen ist, ziehen Säumer mit Salz, Tuch und Wein über den Gotthard – und Uri verdient an jeder Last.',
+      'Führe Altdorf zu Grösse – bis das ganze Land Uri auf den Flecken hört.',
+    ],
+  },
+  silenen: {
+    title: 'Silenen, im Frühjahr 1300',
+    text: [
+      'Im engen Reusstal, wo der Weg zum Gotthard steil zu werden beginnt, steht der Wohnturm der Herren von Silenen. Sie sind Meier der Fraumünsterabtei in Zürich und ziehen deren Zinsen und Zehnten ein; einer von ihnen war bis vor kurzem Landammann von Uri.',
+      'Unten in Amsteg rasten die Säumer, bevor es durch die Schluchten hinauf nach Urseren geht. Holz und Stein gibt es genug, ebenes Ackerland kaum.',
+      'Mache Silenen stark, bevor es andere tun.',
+    ],
+  },
+  andermatt: {
+    title: 'Andermatt, im Frühjahr 1300',
+    text: [
+      'Hinter der Schöllenenschlucht öffnet sich das hohe Tal Urseren, und mitten darin liegt Andermatt. Das Tal gehört seit alter Zeit dem Kloster Disentis; Walser haben sich hier niedergelassen und wählen ihren eigenen Ammann.',
+      'Seit die Grafen von Rapperswil ausgestorben sind, halten die Habsburger die Vogtei. Wald wächst kaum, der Winter dauert lange – doch jeder Saumzug über den Gotthard kommt durchs Dorf.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  fluelen: {
+    title: 'Flüelen, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Urnersees liegt Flüelen, der Hafen des Landes Uri. Hier werden die Lasten vom Gotthard auf Schiffe verladen, die sie über den See nach Luzern bringen.',
+      'Das Dorf gehört zur Pfarrei Altdorf und zur Talgemeinde Uri. Zwischen See und Felsen ist wenig Platz für Äcker, dafür fangen die Fischer reichlich.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'buerglen-ur': {
+    title: 'Bürglen, im Frühjahr 1300',
+    text: [
+      'Am Eingang ins Schächental, über dem Talboden der Reuss, liegt Bürglen. Hier steht einer der Meierhöfe der Fraumünsterabtei, die seit karolingischer Zeit in Uri begütert ist.',
+      'Die Bauern leben von Vieh und Alpweiden im Schächental. Nach Gewittern bringt der Schächenbach Geröll bis an die Häuser.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  schattdorf: {
+    title: 'Schattdorf, im Frühjahr 1300',
+    text: [
+      'Zwischen Altdorf und Erstfeld, am Fuss steiler Bergflanken, liegt Schattdorf. Die Fraumünsterabtei hat hier Güter, und die Bauern gehören zur Talgemeinde Uri.',
+      'Nahe am Weg zum Gotthard gedeiht das Vieh auf den Wiesen am Talboden. Doch die Bäche aus den Bergen bringen nach Gewittern Schutt und Steine.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  attinghausen: {
+    title: 'Attinghausen, im Frühjahr 1300',
+    text: [
+      'Am Westufer der Reuss, gegenüber von Altdorf, steht die Burg der Freiherren von Attinghausen. Werner von Attinghausen ist Landammann von Uri und eines der angesehensten Häupter im Land.',
+      'Das Geschlecht ist ein Zweig der Freiherren von Schweinsberg aus dem Emmental. Vom Dorf aus führt ein Saumweg über die Surenen hinüber nach Engelberg.',
+      'Mache Attinghausen stark, bevor es andere tun.',
+    ],
+  },
+  seedorf: {
+    title: 'Seedorf, im Frühjahr 1300',
+    text: [
+      'Am Südende des Urnersees, nahe der Mündung der Reuss, liegt Seedorf. Freiherr Arnold von Brienz hat hier vor Jahrzehnten ein Haus der Lazariter gestiftet, in dem Brüder und Schwestern unter einem Meister leben.',
+      'Das Haus hat Güter in Uri und im Haslital und pflegt Kranke. Im Ried am See wächst wenig Korn, doch das Wasser gibt Fisch.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  erstfeld: {
+    title: 'Erstfeld, im Frühjahr 1300',
+    text: [
+      'Wo das Reusstal enger wird und der Weg zum Gotthard zu steigen beginnt, liegt Erstfeld. Viele Güter hier gehören dem Zisterzienserkloster Wettingen im Aargau, das sie von seinem Stifter aus dem Haus Rapperswil erhalten hat.',
+      'Die Bauern leben von Vieh und den Alpen in den Seitentälern. Im Winter donnern Lawinen von den steilen Hängen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  unterschaechen: {
+    title: 'Unterschächen, im Frühjahr 1300',
+    text: [
+      'Hoch im Schächental, unter steilen Felswänden, liegt Unterschächen. Von hier führt ein Saumweg über den Klausen ins Glarnerland.',
+      'Die Leute gehören zur Talgemeinde Uri und leben von Vieh und Alpen. Die Sommer sind kurz, die Winter lang und schneereich.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wassen: {
+    title: 'Wassen, im Frühjahr 1300',
+    text: [
+      'Hoch über der Reuss, am Weg zum Gotthard, liegt Wassen. Die Säumer rasten hier, bevor sie zur Schöllenen hinaufsteigen, und durchs Meiental führt ein Weg über den Susten ins Haslital.',
+      'Das Dorf gehört zur Talgemeinde Uri. Holz und Stein gibt es genug, aber kaum einen ebenen Acker.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  hospental: {
+    title: 'Hospental, im Frühjahr 1300',
+    text: [
+      'Wo sich die Wege über Gotthard und Furka treffen, liegt Hospental im Tal Urseren. Das Kloster Disentis hat hier einst eine Herberge für Reisende gegründet, die dem Ort den Namen gab.',
+      'Über dem Dorf steht der Turm der Herren von Hospental, die für die Habsburger als Vögte im Tal walten. Wald wächst kaum, die Winter sind lang und hart.',
+      'Mache Hospental stark, bevor es andere tun.',
+    ],
+  },
+  // --- Schwyz ---
+  schwyz: {
+    title: 'Schwyz, im Frühjahr 1300',
+    text: [
+      'Am Fuss der beiden Mythen liegt Schwyz, der Hauptort des Landes. Kaiser Friedrich II. hat den Schwyzern 1240 einen Freibrief gegeben – doch die Habsburger erkennen ihn nicht an und wollen das Land für sich.',
+      'Vor neun Jahren hat Schwyz mit Uri und Unterwalden einen Bund geschworen. Mit dem Kloster Einsiedeln streiten die Landleute seit Menschengedenken um Alpen und Wälder an der Grenze.',
+      'Führe Schwyz zu Grösse – bis das ganze Land auf den Flecken hört.',
+    ],
+  },
+  arth: {
+    title: 'Arth, im Frühjahr 1300',
+    text: [
+      'Am Südende des Zugersees, zwischen Rigi und Rossberg, liegt Arth. Seit die Kyburger ausgestorben sind, gehört das Dorf den Habsburgern, die es durch ihre Vögte verwalten.',
+      'Hier führt der Weg von Zug nach Schwyz und weiter zum Gotthard vorbei. Die Schwyzer Nachbarn schauen misstrauisch herüber.',
+      'Mache Arth stark, bevor es andere tun.',
+    ],
+  },
+  muotathal: {
+    title: 'Muotathal, im Frühjahr 1300',
+    text: [
+      'Tief im engen Tal der Muota, zwischen steilen Wäldern und Kalkfelsen, liegt Muotathal. Seit 1288 leben hier fromme Schwestern in einem kleinen Kloster.',
+      'Die Leute gehören zur Talgemeinde Schwyz und leben von Vieh und Holz. Über den Pragel führt ein Weg ins Glarnerland, doch im Winter ist das Tal oft abgeschnitten.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  brunnen: {
+    title: 'Brunnen, im Frühjahr 1300',
+    text: [
+      'Wo die Muota in den See fliesst und sich der Urnersee nach Süden öffnet, liegt Brunnen, der Hafen von Schwyz. Hier legen die Schiffe aus Luzern und Flüelen an.',
+      'Von hier tragen Säumer die Lasten hinauf nach Schwyz. Das Dorf gehört zur Pfarrei Schwyz; Fischer und Schiffleute bestimmen sein Leben.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  steinen: {
+    title: 'Steinen, im Frühjahr 1300',
+    text: [
+      'Zwischen Schwyz und dem Sattel liegt Steinen, eines der alten Dörfer des Landes. Hier hat das Geschlecht der Stauffacher seinen Hof, das schon Landammänner von Schwyz gestellt hat.',
+      'Durch das Dorf führt der Weg über den Sattel nach Ägeri und Zug. Die Bauern sind freie Landleute der Talgemeinde Schwyz.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  kuessnacht: {
+    title: 'Küssnacht, im Frühjahr 1300',
+    text: [
+      'Am Ende eines Seearms, zwischen Rigi und Luzern, liegt Küssnacht. Über dem Dorf steht die Burg der Ritter von Küssnacht; die Vogtei halten die Habsburger.',
+      'Zum Zugersee ist es nur ein kurzer Weg, und Händler ziehen zwischen Luzern, Zug und Schwyz hindurch. Die Schwyzer Nachbarn sehen die habsburgischen Vögte nicht gern.',
+      'Mache Küssnacht stark, bevor es andere tun.',
+    ],
+  },
+  gersau: {
+    title: 'Gersau, im Frühjahr 1300',
+    text: [
+      'Am Fuss der Rigi, zwischen steilen Hängen und dem See, liegt Gersau. Das Dorf gehört den Habsburgern, ist aber nur über das Wasser gut zu erreichen.',
+      'Auf dem schmalen Uferstreifen ist kaum Platz für Äcker. Die Leute leben von Fisch, Vieh und dem, was die Schiffe bringen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sattel: {
+    title: 'Sattel, im Frühjahr 1300',
+    text: [
+      'Auf dem Übergang zwischen dem Tal von Schwyz und dem Ägerital liegt Sattel. Hier führt der Weg von Schwyz nach Zug über die Höhe.',
+      'Die Bauern gehören zur Talgemeinde Schwyz. Wald und Weiden gibt es genug, doch der Schnee bleibt lange liegen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  einsiedeln: {
+    title: 'Einsiedeln, im Frühjahr 1300',
+    text: [
+      'Im rauen Waldland über dem Zürichsee steht das Kloster Einsiedeln, dort, wo einst der heilige Meinrad als Einsiedler lebte. Der Abt ist ein Fürst des Reiches, die Habsburger sind seine Schirmvögte.',
+      'Pilger kommen von weit her zur Gnadenkapelle. Mit den Schwyzern streitet das Kloster seit bald zweihundert Jahren um Alpen und Wälder an der Grenze.',
+      'Mache Einsiedeln stark, bevor es andere tun.',
+    ],
+  },
+  pfaeffikon: {
+    title: 'Pfäffikon, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Zürichsees liegt Pfäffikon mit dem Hof und dem festen Turm des Klosters Einsiedeln. Von hier verwaltet das Kloster seine Güter am See und die Insel Ufenau.',
+      'Fischer und Schiffleute leben am Wasser, an den Hängen wachsen Korn und Reben. Über den See ist Zürich nicht weit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  lachen: {
+    title: 'Lachen, im Frühjahr 1300',
+    text: [
+      'Am oberen Zürichsee, in der Landschaft March, liegt Lachen. Das Land gehörte den Grafen von Rapperswil; seit ihrem Aussterben halten es ihre Erben aus dem Haus Habsburg-Laufenburg.',
+      'Fischer fahren hinaus auf den See, und gegen die Linth hin liegen Weiden und Äcker. Schwyz und Einsiedeln sind gleich hinter den Hügeln.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  altendorf: {
+    title: 'Altendorf, im Frühjahr 1300',
+    text: [
+      'Auf einem Hügel über Altendorf steht die alte Stammburg der Grafen von Rapperswil. Seit sie jenseits des Sees eine neue Burg und Stadt gebaut haben, heisst sie Alt-Rapperswil.',
+      'Heute gehört sie den Grafen von Habsburg-Laufenburg, den Erben der Rapperswiler. Unten am See liegen Äcker, Weiden und Fischgründe.',
+      'Mache Altendorf stark, bevor es andere tun.',
+    ],
+  },
+  // --- Unterwalden ---
+  sarnen: {
+    title: 'Sarnen, im Frühjahr 1300',
+    text: [
+      'Am Nordende des Sarnersees liegt Sarnen, der Hauptort von Obwalden. Die Talleute halten hier Gericht, doch viele Rechte im Land gehören noch Klöstern und den Habsburgern.',
+      'Vor neun Jahren haben die Unterwaldner mit Uri und Schwyz einen Bund geschworen. Am See und an den Hängen weidet das Vieh, im Winter liegt viel Schnee.',
+      'Führe Sarnen zu Grösse – bis ganz Unterwalden auf den Ort hört.',
+    ],
+  },
+  stans: {
+    title: 'Stans, im Frühjahr 1300',
+    text: [
+      'Zwischen Stanserhorn und Bürgenberg liegt Stans, der Hauptort von Nidwalden. Um die alte Pfarrkirche wohnen freie Bauern neben Leuten des Klosters Engelberg und der Habsburger.',
+      'Die Nidwaldner haben vor neun Jahren den Bund mit Uri und Schwyz besiegelt. Vom See her kommen die Schiffe, und durchs Tal der Aa führt der Weg nach Engelberg.',
+      'Führe Stans zu Grösse – bis ganz Unterwalden auf den Flecken hört.',
+    ],
+  },
+  engelberg: {
+    title: 'Engelberg, im Frühjahr 1300',
+    text: [
+      'Hoch im Tal unter dem Titlis hat Konrad von Sellenbüren 1120 ein Kloster gestiftet und Mönche aus Muri hergeholt. Der Abt ist Herr über das ganze Tal, und unterhalb der Mönche lebt auch ein Konvent von Frauen.',
+      'Die Winter sind lang, Korn wächst kaum. Über die Surenen führt ein Saumweg nach Uri, und das Kloster hat Güter bis hinunter an den See.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  kerns: {
+    title: 'Kerns, im Frühjahr 1300',
+    text: [
+      'Am Hang östlich von Sarnen liegt Kerns, von wo das Melchtal in die Berge zieht. Die Bauern sind freie Talleute von Obwalden.',
+      'Auf den Alpen im Melchtal sömmern sie ihr Vieh. Wald gibt es genug, gutes Ackerland weniger.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sachseln: {
+    title: 'Sachseln, im Frühjahr 1300',
+    text: [
+      'Am Ostufer des Sarnersees liegt Sachseln mit seiner alten Kirche des heiligen Theodul. Die Bauern gehören zur Talgemeinde Obwalden.',
+      'Fischer fahren auf den See, auf den Alpen über dem Dorf weidet das Vieh. Nach Gewittern bringen die Wildbäche Geröll.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  alpnach: {
+    title: 'Alpnach, im Frühjahr 1300',
+    text: [
+      'Am Alpnachersee, einem Arm des Vierwaldstättersees, liegt Alpnach am Fuss des Pilatus. Der Hof gehörte lange dem Kloster Murbach im Elsass, bis es vor neun Jahren seine Güter um Luzern den Habsburgern verkaufte.',
+      'Am Pilatus wächst viel Holz, und der See trägt die Stämme bis nach Luzern. Die Talleute von Obwalden sehen die neuen Herren nicht gern.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  giswil: {
+    title: 'Giswil, im Frühjahr 1300',
+    text: [
+      'Am Südende des Sarnersees liegt Giswil, über dem die Burg der Herren von Rudenz steht. Sie sind ein angesehenes Geschlecht im Land Obwalden.',
+      'Vom Dorf führt der Weg hinauf zum Brünig und hinüber ins Haslital. Wildbäche bringen nach Gewittern Geröll auf die Wiesen.',
+      'Mache Giswil stark, bevor es andere tun.',
+    ],
+  },
+  lungern: {
+    title: 'Lungern, im Frühjahr 1300',
+    text: [
+      'Am Lungerersee, unter dem Brünig, liegt Lungern. Über den Pass ziehen Säumer und Händler ins Haslital an der Aare.',
+      'Die Bauern gehören zur Talgemeinde Obwalden und leben von Vieh, Fisch und Holz. Die Winter sind lang.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  buochs: {
+    title: 'Buochs, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Vierwaldstättersees, unter dem Buochserhorn, liegt Buochs. Das Kloster Engelberg hat hier Güter, daneben wohnen freie Talleute aus Nidwalden.',
+      'Fischer fahren hinaus, und auf der Ebene an der Aa liegen Weiden und Äcker.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  beckenried: {
+    title: 'Beckenried, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Vierwaldstättersees, gegenüber von Gersau, liegt Beckenried. Fischer und Schiffleute leben hier, und Boote setzen über den See.',
+      'Das Dorf gehört zur Talgemeinde Nidwalden. Am steilen Hang dahinter gibt es Wald und Alpweiden, aber wenig Ackerland.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  stansstad: {
+    title: 'Stansstad, im Frühjahr 1300',
+    text: [
+      'Wo der See zwischen Bürgenberg und Lopper am engsten ist, liegt Stansstad, der Hafen von Nidwalden. Hier legen die Schiffe aus Luzern an, ihre Lasten gehen weiter nach Stans.',
+      'Die Nidwaldner wissen, dass auch Feinde über den See kommen könnten, und denken an Pfähle und einen festen Turm am Ufer. Zwischen Fels und Wasser ist wenig Platz für Äcker.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wolfenschiessen: {
+    title: 'Wolfenschiessen, im Frühjahr 1300',
+    text: [
+      'Im Engelbergertal, auf halbem Weg zwischen Stans und dem Kloster, liegt Wolfenschiessen. Viele Höfe gehören dem Kloster Engelberg, das hier Zinsen einzieht.',
+      'Die Aa rauscht durch das enge Tal, an den Hängen stehen dichte Wälder. Ackerland gibt es wenig, Alpweiden umso mehr.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  // --- Zug ---
+  zug: {
+    title: 'Zug, im Frühjahr 1300',
+    text: [
+      'Am Ostufer des Zugersees haben die Kyburger eine kleine Stadt mit Mauer und Burg gegründet. Seit 1273 gehört Zug den Habsburgern, die von hier aus das Land ringsum verwalten.',
+      'Durch Zug führt der Weg von Zürich zum Gotthard, Händler und Säumer machen hier Rast. Die Fischer fangen Felchen und Rötel im See.',
+      'Mache Zug zum Herz des Landes am See – bis alle Orte ringsum auf die Stadt hören.',
+    ],
+  },
+  huenenberg: {
+    title: 'Hünenberg, im Frühjahr 1300',
+    text: [
+      'Über der Reuss, im Westen des Zuger Landes, steht die Burg der Herren von Hünenberg. Das angesehene Geschlecht dient den Habsburgern und hat Güter und Rechte weit herum.',
+      'Zwischen Reuss und Zugersee liegen Äcker, Weiden und Wälder. Wer klug ist, gewinnt von der Burg aus das ganze Land ringsum.',
+      'Mache Hünenberg stark, bevor es andere tun.',
+    ],
+  },
+  aegeri: {
+    title: 'Ägeri, im Frühjahr 1300',
+    text: [
+      'Hoch über Zug, am Ägerisee, liegt das Tal Ägeri. Der grosse Hof gehört dem Kloster Einsiedeln, die Vogtei halten die Habsburger.',
+      'Die Bauern leben von Vieh, Fisch und Holz; das Korn reift spät. Am Südende des Sees beginnt der Weg nach Schwyz, und die Schwyzer Nachbarn sind nicht immer freundlich.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  baar: {
+    title: 'Baar, im Frühjahr 1300',
+    text: [
+      'Am Ausgang des Lorzentals, auf der weiten Ebene nördlich von Zug, liegt Baar mit seiner grossen Pfarrkirche St. Martin. Die Vogtei halten die Habsburger.',
+      'Die Ebene trägt gutes Ackerland, und die Lorze gibt Wasser. Nach Zug und seinem Markt ist es nur ein kurzer Weg.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  cham: {
+    title: 'Cham, im Frühjahr 1300',
+    text: [
+      'Am Nordufer des Zugersees, wo die Lorze den See verlässt, liegt Cham. Seit karolingischer Zeit gehört der Hof der Fraumünsterabtei in Zürich.',
+      'Fischer fangen im See, auf den sanften Hügeln liegen Äcker. Die Reuss und ihre Fähren sind nicht weit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  steinhausen: {
+    title: 'Steinhausen, im Frühjahr 1300',
+    text: [
+      'Zwischen Zug und Cham, auf flachen Hügeln am Rand des Riedes, liegt Steinhausen. Das Zisterzienserkloster Kappel am Albis hat hier Güter und Zinsen.',
+      'Die Bauern leben von Äckern und Weiden, im nassen Ried schneiden sie Streu für das Vieh.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  risch: {
+    title: 'Risch, im Frühjahr 1300',
+    text: [
+      'Am Westufer des Zugersees liegt Risch mit seiner Kirche nahe am Wasser. Die Herren von Hünenberg haben hier Rechte und Güter.',
+      'Fischer fahren auf den See, auf den Hügeln dahinter liegen Äcker und Wälder.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  menzingen: {
+    title: 'Menzingen, im Frühjahr 1300',
+    text: [
+      'Auf dem hügeligen Hochland zwischen Zug und der Sihl liegt Menzingen. Die Vogtei halten die Habsburger.',
+      'Die Bauern roden Wald und schaffen neue Weiden. Die Winter sind rau, der Weg in die Stadt ist weit.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  walchwil: {
+    title: 'Walchwil, im Frühjahr 1300',
+    text: [
+      'Am Ostufer des Zugersees, am steilen Hang des Rossbergs, liegt Walchwil. Die Habsburger haben hier Rechte, die Leute gehören zum Amt Zug.',
+      'Auf dem schmalen Ufer ist wenig Platz für Äcker, dafür gibt der See Fisch und der Berg Holz.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  // --- Glarus ---
+  glarus: {
+    title: 'Glarus, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Glärnisch liegt Glarus, der Hauptflecken im Tal der Linth. Das Land gehört seit alter Zeit dem Frauenstift Säckingen, und die Glarner verehren dessen Heiligen, Fridolin.',
+      'Die Habsburger sind Vögte der Äbtissin und haben 1288 auch das Meieramt an sich gezogen. Die Talleute fürchten, dass aus den Vögten bald Herren werden.',
+      'Führe Glarus zu Grösse – bis das ganze Tal auf den Flecken hört.',
+    ],
+  },
+  naefels: {
+    title: 'Näfels, im Frühjahr 1300',
+    text: [
+      'Wo die Linth aus dem Tal in die weite Ebene tritt, liegt Näfels. Wer ins Glarnerland will, kommt hier vorbei.',
+      'Die Habsburger, seit 1288 Meier der Äbtissin von Säckingen, halten den Eingang ins Tal fest in der Hand. Die Ebene ist nass und oft überschwemmt, an den Hängen wächst Wald.',
+      'Mache Näfels stark, bevor es andere tun.',
+    ],
+  },
+  elm: {
+    title: 'Elm, im Frühjahr 1300',
+    text: [
+      'Zuhinterst im Sernftal, unter hohen Felswänden, liegt Elm. Die Höfe zinsen der Fürstäbtissin von Säckingen wie das ganze Glarnerland.',
+      'Über die Pässe gehen Wege nach Rätien, doch im Winter ist das Tal abgeschnitten. Korn reift hier kaum, die Leute leben vom Vieh.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  netstal: {
+    title: 'Netstal, im Frühjahr 1300',
+    text: [
+      'Am Eingang ins Klöntal, wenig unterhalb von Glarus, liegt Netstal. Die Höfe gehören der Fürstäbtissin von Säckingen.',
+      'Die Löntsch rauscht aus dem Klöntal herab, an den Hängen gibt es Wald und Alpweiden.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  niederurnen: {
+    title: 'Niederurnen, im Frühjahr 1300',
+    text: [
+      'Am Rand der Linthebene, über dem Dorf Niederurnen, steht die Burg der Meier von Windegg. Das Geschlecht verwaltet Güter im unteren Glarnerland und ist mächtig in der Gegend.',
+      'Vor der Burg liegt die weite, nasse Ebene der Linth. Hirten weiden ihr Vieh im Ried, und bei Hochwasser steht das Land unter Wasser.',
+      'Mache Niederurnen stark, bevor es andere tun.',
+    ],
+  },
+  bilten: {
+    title: 'Bilten, im Frühjahr 1300',
+    text: [
+      'Am Nordrand der Linthebene, am Fuss steiler Hänge, liegt Bilten. Die Habsburger haben hier Rechte.',
+      'Die Ebene ist nass und oft überschwemmt, die Bauern weiden ihr Vieh im Ried und am Hang.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  schwanden: {
+    title: 'Schwanden, im Frühjahr 1300',
+    text: [
+      'Wo der Sernf in die Linth fliesst, liegt Schwanden mitten im Glarnerland. Die Höfe gehören der Fürstäbtissin von Säckingen.',
+      'Von hier führen die Wege ins Sernftal und hinauf ins hintere Linthtal. Wald und Weide gibt es genug, Ackerland wenig.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  matt: {
+    title: 'Matt, im Frühjahr 1300',
+    text: [
+      'Im Sernftal, zwischen steilen Hängen, liegt Matt. Die Leute zinsen der Fürstäbtissin von Säckingen und leben von Vieh und Holz.',
+      'Im Winter steht die Sonne kaum über den Bergen, und Lawinen drohen.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  linthal: {
+    title: 'Linthal, im Frühjahr 1300',
+    text: [
+      'Zuhinterst im Glarnerland, wo die Linth aus den Bergen kommt, liegt Linthal. Über den Klausen führt ein Saumweg nach Uri.',
+      'Die Höfe gehören der Fürstäbtissin von Säckingen. Wald und Alpen gibt es viel, aber der Sommer ist kurz.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -1052,6 +1489,65 @@ export const START_INFO = {
   uttwil: 'Kleines Seedorf mit Ackerland und Fischerei, viele Herren, kein Schutz.',
   erlen: 'Ackerland zwischen Thur und Aach, aber kein Schutz und wenig Handel.',
   egnach: 'Weites Ackerland am Bodensee, verstreute Höfe, kein Schutz.',
+  // --- Uri ---
+  altdorf: 'Hauptflecken von Uri: Handel vom Gotthard, Wiesen im Reusstal. Die Klöster sind mächtige Nachbarn.',
+  silenen: 'Säumer in Amsteg bringen Passzoll, viel Holz und Stein. Kaum Ackerland, der Turm schützt.',
+  andermatt: 'Säumerei am Gotthard bringt Zoll, Sennhütten Käse. Kaum Wald, sehr lange Winter, Habsburg ist Vogt.',
+  fluelen: 'Hafen am Urnersee: Fischerei und Umschlag der Gotthardwaren. Wenig Ackerland zwischen Fels und See.',
+  'buerglen-ur': 'Meierhof der Fraumünsterabtei am Schächental: Vieh, Alpen und Käse. Wenig Ackerland.',
+  schattdorf: 'Wiesen am Talboden und Alpen am Hang, Altdorf ist nah. Wildbäche bringen Geröll.',
+  attinghausen: 'Burg der Freiherren am Surenenweg, Wald und Weide. Wenig Ackerland, kein Markt.',
+  seedorf: 'Fischerei am See, das Lazariterhaus bringt Ansehen. Wenig Ackerland im Ried.',
+  erstfeld: 'Vieh und Alpen am Weg zum Gotthard, viel Holz. Wenig Ackerland, Lawinen im Winter.',
+  unterschaechen: 'Hoch im Schächental: Alpen und Käse, Säumer über den Klausen. Kaum Ackerland, harte Winter.',
+  wassen: 'Säumerei am Weg zum Gotthard, viel Holz und Stein. Kaum Ackerland, lange Winter.',
+  hospental: 'Wo Gotthard und Furka sich treffen: Säumerei und Zoll, der Turm schützt. Kaum Wald, harte Winter.',
+  // --- Schwyz ---
+  schwyz: 'Hauptort der freien Landleute: Weiden, Vieh und Handel. Einsiedeln und Habsburg sind nah.',
+  arth: 'Fischerei am Zugersee und Handel am Weg nach Schwyz. Habsburgisch, die Schwyzer sind misstrauisch.',
+  muotathal: 'Enges Tal: viel Holz, Alpen und Käse aus der Sennhütte. Wenig Ackerland, harte Winter.',
+  brunnen: 'Hafen von Schwyz: Fischerei und Schiffe nach Luzern und Flüelen. Wenig Ackerland.',
+  steinen: 'Freie Bauern am Weg über den Sattel, Weiden und etwas Ackerland. Kein Schutz.',
+  kuessnacht: 'Habsburgische Vogtei am See: Fischerei und Handel zwischen Luzern und Zug, die Burg schützt.',
+  gersau: 'Fischerei am Fuss der Rigi, kaum Ackerland am steilen Ufer. Habsburg ist Herr.',
+  sattel: 'Übergang von Schwyz nach Ägeri: Wald und Weide, wenig Ackerland, lange Winter.',
+  einsiedeln: 'Kloster mit Pilgern und Ansehen, viel Wald und Weide. Raues Hochland, Streit mit Schwyz.',
+  pfaeffikon: 'Klosterhof am Zürichsee: Fischerei, Korn und Reben. Habsburg-Laufenburg ist nah.',
+  lachen: 'Fischerei am Zürichsee und Weiden in der March. Einsiedeln und Schwyz sind nah.',
+  altendorf: 'Die Burg Alt-Rapperswil schützt, Äcker und Fischerei am See. Einsiedeln ist nah.',
+  // --- Unterwalden ---
+  sarnen: 'Hauptort von Obwalden: Fischerei am See, Weiden und Alpen. Habsburg und Rudenz sind nah.',
+  stans: 'Hauptort von Nidwalden: Weiden, Alpen und Handel über den See. Engelberg ist ein mächtiger Nachbar.',
+  engelberg: 'Klostertal unter dem Titlis: Holz, Alpen und Käse. Kaum Ackerland, sehr lange Winter.',
+  kerns: 'Weiden und Alpen im Melchtal, viel Wald. Wenig Ackerland, kein Schutz.',
+  sachseln: 'Fischerei am Sarnersee und Alpen am Hang. Wenig Ackerland, kein Schutz.',
+  alpnach: 'Viel Holz am Pilatus, Fischerei am See. Habsburg ist neuer Herr, die Talleute murren.',
+  giswil: 'Die Burg der Herren von Rudenz schützt, Fischerei am See, Weg zum Brünig. Wenig Ackerland.',
+  lungern: 'Säumer über den Brünig, Fischerei im See. Wenig Ackerland, lange Winter.',
+  buochs: 'Fischerei am See, Weiden in der Ebene an der Aa. Das Kloster Engelberg hat hier Güter.',
+  beckenried: 'Fischerei und Boote über den See, Wald und Alpen am Hang. Kaum Ackerland.',
+  stansstad: 'Hafen von Nidwalden: Fischerei und Schiffe aus Luzern. Kaum Ackerland zwischen Fels und Wasser.',
+  wolfenschiessen: 'Wald und Alpen im engen Engelbergertal, Käse aus der Sennhütte. Wenig Ackerland.',
+  // --- Zug ---
+  zug: 'Habsburgische Stadt am See: Fischerei, Handel zum Gotthard, Mauer und Burg schützen.',
+  huenenberg: 'Burg der Herren von Hünenberg, Ackerland zwischen Reuss und See. Habsburg ist nah.',
+  aegeri: 'Hochtal am See: Fischerei, Holz und Alpen. Wenig Ackerland, harte Winter, Einsiedeln ist Herr.',
+  baar: 'Weite Ebene mit gutem Ackerland an der Lorze, Zug ist nah. Kein Schutz.',
+  cham: 'Fischerei und Ackerland am Nordufer des Zugersees. Die Fraumünsterabtei ist Herrin.',
+  steinhausen: 'Ackerland und Riedwiesen zwischen Zug und Cham. Kloster Kappel ist Herr, kein Schutz.',
+  risch: 'Fischerei und Äcker am Westufer des Zugersees. Die Herren von Hünenberg sind nah.',
+  menzingen: 'Hügelland mit Wald und Weide, wenig Ackerland und raue Winter.',
+  walchwil: 'Fischerei am Zugersee, Holz am Rossberg. Kaum Ackerland am steilen Hang.',
+  // --- Glarus ---
+  glarus: 'Hauptflecken des Tals: Weiden, Alpen und Käse. Säckingen ist Herrin, Habsburg ihr Vogt.',
+  naefels: 'Eingang ins Glarnerland, die Burg schützt. Nasse Linthebene, Wald am Hang.',
+  elm: 'Zuhinterst im Sernftal: Alpen und Käse, viel Holz. Kaum Ackerland, sehr lange Winter.',
+  netstal: 'Wald und Alpen am Eingang ins Klöntal, Glarus ist nah. Wenig Ackerland.',
+  niederurnen: 'Die Burg der Meier von Windegg schützt, Weiden im Linthried. Hochwasser droht.',
+  bilten: 'Weiden im nassen Linthried, Wald am Hang. Wenig Ackerland, Hochwasser.',
+  schwanden: 'Mitten im Tal an Sernf und Linth: Wald und Alpen. Wenig Ackerland.',
+  matt: 'Enges Sernftal: Holz, Alpen und Käse, kaum Ackerland, Lawinen im Winter.',
+  linthal: 'Säumer über den Klausen, Alpen und Wald. Kaum Ackerland, sehr lange Winter.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -1104,6 +1600,41 @@ export const REALM_TEXTS = {
       title: 'Der ganze Thurgau',
       text: [
         'Von Diessenhofen am Rhein bis Fischingen im Murgtal, vom Untersee bis Arbon hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das Land zwischen Thur und Bodensee.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    uri: {
+      title: 'Das ganze Land Uri',
+      text: [
+        'Von Flüelen am See bis Hospental unter dem Gotthard, vom Schächental bis Attinghausen hören alle Orte auf {ort}. Wer über den Pass will, zahlt nun dir den Zoll, und das Tal der Reuss ist eins.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    schwyz: {
+      title: 'Das ganze Land Schwyz',
+      text: [
+        'Von Küssnacht bis an den Zürichsee, vom Muotathal bis Einsiedeln hören alle Orte auf {ort}. Der alte Streit um die Alpen an der Grenze ist beigelegt – beide Seiten gehören nun dir.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    unterwalden: {
+      title: 'Ganz Unterwalden',
+      text: [
+        'Ob und nid dem Kernwald, von Lungern unter dem Brünig bis Stansstad am See und hinauf nach Engelberg, hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das Land zwischen Pilatus und Titlis.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    zug: {
+      title: 'Das ganze Zuger Land',
+      text: [
+        'Von Cham bis Ägeri, von Hünenberg an der Reuss bis Walchwil am Rossberg hören alle Orte auf {ort}. Rund um den Zugersee weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    glarus: {
+      title: 'Das ganze Glarnerland',
+      text: [
+        'Von Bilten an der Linthebene bis Linthal unter dem Klausen, hinauf bis Elm im Sernftal hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das ganze Tal der Linth.',
         'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
       ],
     },
@@ -1609,6 +2140,110 @@ export const EVENTS = [
     choices: [
       { label: 'Reichlich geben', cost: { nahrung: 15 }, effects: { influence: 12 } },
       { label: 'Nur das Nötigste', effects: { influence: -4 } },
+    ],
+  },
+
+  // --- Urschweiz (Uri, Schwyz, Unterwalden, Zug, Glarus) ---
+  {
+    id: 'us-foehn',
+    title: 'Föhnsturm über dem See',
+    tags: ['vierwaldstaettersee'],
+    text: 'Der Föhn fällt warm und heulend von den Bergen und peitscht den See auf. In {ort} reisst er an den Dächern, und jeder Funke aus einem Herd könnte das Dorf in Brand setzen.',
+    when: { months: [2, 3, 9, 10] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Föhnwache halten, alle Herdfeuer löschen', effects: { share: { nahrung: -0.03 }, influence: 4 } },
+      { label: 'Nur die Boote an Land ziehen', effects: { share: { holz: -0.1 } } },
+    ],
+  },
+  {
+    id: 'us-ruefe',
+    title: 'Die Rüfe kommt',
+    places: ['silenen', 'erstfeld', 'wassen', 'unterschaechen', 'buerglen-ur', 'schattdorf', 'muotathal', 'engelberg', 'wolfenschiessen', 'giswil', 'sachseln', 'linthal', 'schwanden', 'matt', 'elm'],
+    text: 'Nach einem Gewitter wälzt sich ein Strom aus Schlamm und Steinen aus dem Wildbach über {ort}. Er verschüttet Wiesen und reisst einen Steg mit.',
+    when: { months: [5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Die Wiesen räumen und die Steine verbauen', cost: { nahrung: 8 }, effects: { resources: { stein: 20 }, influence: 4 } },
+      { label: 'Einen neuen Steg bauen', cost: { holz: 12 } },
+      { label: 'Liegen lassen', effects: { share: { nahrung: -0.06 } } },
+    ],
+  },
+  {
+    id: 'ur-teilfuhr',
+    title: 'Säumer am Gotthard',
+    places: ['fluelen', 'altdorf', 'silenen', 'erstfeld', 'wassen', 'andermatt', 'hospental'],
+    text: 'Die Säumer des Tals teilen die Lasten unter sich auf und tragen sie von Rast zu Rast über den Berg. Ein grosser Zug mit Tuch aus dem Norden wartet in {ort} auf Saumtiere, Futter und Quartier.',
+    when: { months: [5, 6, 7, 8] },
+    cooldownYears: 1,
+    weight: 2,
+    choices: [
+      { label: 'Saumtiere und Futter stellen', cost: { nahrung: 10, brennholz: 5 }, effects: { money: 180, influence: 4 } },
+      { label: 'Nur den Wegzoll nehmen', effects: { money: 60, influence: -2 } },
+      { label: 'Weiterziehen lassen' },
+    ],
+  },
+  {
+    id: 'sz-marchenstreit',
+    title: 'Streit um die Alpen',
+    places: ['schwyz', 'steinen', 'sattel', 'muotathal', 'arth', 'brunnen'],
+    text: 'Wieder treiben Schwyzer Hirten ihr Vieh auf Weiden, die das Kloster Einsiedeln für sich beansprucht. Klosterleute haben Kühe gepfändet, und in {ort} wird laut nach Vergeltung gerufen.',
+    when: { months: [5, 6, 7], minPopulation: 20 },
+    cooldownYears: 3,
+    choices: [
+      { label: 'Schiedsleute anrufen und bezahlen', cost: { money: 120 }, effects: { influence: 10 } },
+      { label: 'Das Vieh mit Gewalt zurückholen', effects: { resources: { nahrung: 15 }, influence: -8 } },
+      { label: 'Nachgeben', effects: { share: { nahrung: -0.05 } } },
+    ],
+  },
+  {
+    id: 'us-landsgemeinde',
+    title: 'Die Landsgemeinde',
+    places: ['altdorf', 'schwyz', 'sarnen', 'stans'],
+    text: 'Im Frühling versammeln sich die freien Landleute unter freiem Himmel. Sie wählen den Landammann und beraten, was das Land braucht – und schauen genau, was {ort} beiträgt.',
+    when: { months: [3, 4], minPopulation: 25 },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Die Landleute bewirten', cost: { nahrung: 12 }, effects: { influence: 12 } },
+      { label: 'Eine Steuer für Wege und Brücken vorschlagen', effects: { money: 100, influence: -4 } },
+      { label: 'Nur zuhören', effects: { influence: 2 } },
+    ],
+  },
+  {
+    id: 'sz-engelweihe',
+    title: 'Pilger zur Engelweihe',
+    places: ['einsiedeln', 'pfaeffikon', 'altendorf', 'lachen', 'sattel', 'schwyz', 'steinen', 'brunnen'],
+    text: 'Zur Engelweihe im September ziehen Pilger nach Einsiedeln, manche barfuss. Auf dem Weg bitten sie in {ort} um Brot und ein Lager im Heu.',
+    when: { months: [8] },
+    cooldownYears: 1,
+    weight: 2,
+    choices: [
+      { label: 'Die Pilger bewirten', cost: { nahrung: 10 }, effects: { influence: 10, money: 48 } },
+      { label: 'Nur einen Segen erbitten', effects: { influence: 2 } },
+    ],
+  },
+  {
+    id: 'zg-roetel',
+    title: 'Rötel im Netz',
+    tags: ['zugersee'],
+    text: 'Im späten Herbst steigen die Rötel aus der Tiefe des Zugersees ans Ufer. Die Fischer von {ort} ziehen volle Netze ein.',
+    when: { months: [10, 11], buildings: [['fischer']] },
+    cooldownYears: 2,
+    effects: { perBuilding: { fischer: { nahrung: 12 } } },
+  },
+  {
+    id: 'gl-fridolin',
+    title: 'Fest des heiligen Fridolin',
+    canton: 'glarus',
+    text: 'Anfang März feiert das Glarnerland seinen Heiligen Fridolin. Aus allen Dörfern kommen die Leute, und der Bote der Äbtissin von Säckingen schaut, wer was gibt.',
+    when: { months: [2] },
+    cooldownYears: 1,
+    choices: [
+      { label: 'Eine Kerze und Gaben stiften', cost: { nahrung: 8, brennholz: 4 }, effects: { influence: 10 } },
+      { label: 'Ein Fest für alle geben', cost: { nahrung: 15 }, effects: { influence: 14 } },
+      { label: 'Still feiern', effects: { influence: 2 } },
     ],
   },
 ];
