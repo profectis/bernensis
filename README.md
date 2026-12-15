@@ -116,6 +116,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Rhein ohne Stausee), Rivalen (Habsburg, Freiherren von Hasenburg, Stift Beromünster, Freiherren von
   Regensberg, Johanniter von Bubikon), Wegen, Einleitungen für jeden Ort und neuen Ereignissen. Seeflächen,
   die heute eine eigene Gemeinde bilden (Zürichsee, Bielersee), werden unter die Uferorte aufgeteilt.
+- 0.11.1: Die Liste „Herrschaft“ zeigt „Deine Orte: x von y“; die frühere Zeile „Verwaltung: 8 von 10 Orten“
+  heisst jetzt „Vögte“ (sie zählte die Vögte gegen die Kapazität der Verwaltung, nicht den Besitz). Alle
+  Einleitungen und Herren in Luzern und Zürich sind gegen die HLS-Artikel geprüft und berichtigt.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
