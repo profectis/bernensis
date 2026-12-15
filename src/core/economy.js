@@ -108,7 +108,8 @@ export function townStats(state, month = dateOf(state.day).month) {
   const heating = BALANCE.heatingWood * SEASONAL.heizen[month] * (climate.heating ?? 1);
   consumption.brennholz = pop * (BALANCE.cookingWood + heating) * need;
   consumption.brot = breadNeed(state) * need; // Bürgerhäuser
-  consumption.fleisch = meatNeed(state) * need; // Häuser und Bürgerhäuser
+  // Häuser und Bürgerhäuser essen Fleisch, sonst Käse
+  consumption[state.resources.fleisch >= 1 || state.resources.kaese < 1 ? 'fleisch' : 'kaese'] = meatNeed(state) * need;
   consumption.tuch = clothNeed(state) * need; // Bürgerhäuser
   // Rohstoffe der Verarbeitung (fallen weg, wenn sie nicht im Lager sind – siehe dayTick)
   for (const c of Object.values(convert)) for (const r of RESOURCES) consumption[r] += c.input[r];

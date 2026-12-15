@@ -472,6 +472,48 @@ function buildFirehouse(look) {
   return pb.toCanvas(0, look);
 }
 
+function buildAlpHut(look) {
+  const pb = new PixelBuffer(2 * TILE, TILE);
+  pb.rect(1, 1, 30, 14, 'c', G);
+  speckle(pb, 'c', [['b', 6], ['d', 9]], 61);
+  // Alphütte aus Rundholz, flaches Schindeldach mit Steinen beschwert
+  houseV(pb, 1, 1, 12, 9, 'schindel');
+  for (const [x, y] of [[3, 3], [6, 2], [9, 4], [4, 6], [8, 7]]) pb.set(x, y, 't', true);
+  pb.stamp(['.l.', 'lml'], 5, 10);
+  // Käsekessel über dem Feuer und Käselaibe auf dem Brett
+  pb.rect(15, 3, 5, 1, 'l');
+  pb.stamp(['.ss.', 'svvs', '.ss.'], 15, 4);
+  pb.set(17, 7, 'F');
+  pb.rect(15, 10, 7, 1, 'm');
+  for (const x of [15, 18]) pb.stamp(['OOO', 'EOO'], x, 8);
+  // Kühe auf der Weide
+  for (const [x, y] of [[23, 3], [25, 9]]) pb.stamp(['.nnnnE', 'nnEnnnE', '.n..n.'], x, y);
+  pb.stamp(['.vvvvk', 'vvkvvvk', '.v..v.'], 21, 12);
+  return pb.toCanvas(0, look);
+}
+
+function buildMuleStation(look) {
+  const pb = new PixelBuffer(2 * TILE, TILE);
+  pb.rect(1, 1, 30, 14, 'o', G);
+  speckle(pb, 'o', [['n', 6], ['p', 9]], 67);
+  // Sust (Lagerhaus der Säumer) mit Ziegeldach
+  house(pb, 1, 1, 13, 9, 'ziegel');
+  pb.windows.push([5, 8]);
+  // Saumtiere mit Lasten am Anbindebalken
+  pb.rect(16, 4, 14, 1, 'm');
+  pb.rect(16, 4, 1, 4, 'l');
+  pb.rect(29, 4, 1, 4, 'l');
+  for (const x of [18, 23]) {
+    pb.stamp(['..OO.', '.nNNn', 'nnnnnk', '.k..k'], x, 6);
+  }
+  // Fässer und Salzsäcke
+  pb.stamp(['.mm.', 'mllm', '.mm.'], 3, 12);
+  pb.stamp(['vv', 'vv'], 8, 12);
+  pb.stamp(['vv', 'vv'], 10, 13);
+  pb.stamp(['.mm.', 'mllm', '.mm.'], 26, 11);
+  return pb.toCanvas(0, look);
+}
+
 /** Alle Gebäude-Sprites für ein Jahreszeiten-Aussehen (Standard: Sommer). */
 export function buildBuildingSprites(look = null) {
   return {
@@ -495,6 +537,8 @@ export function buildBuildingSprites(look = null) {
     schaeferei: [buildSheepfold(look)],
     weberei: [buildWeaver(look)],
     feuerwache: [buildFirehouse(look)],
+    sennerei: [buildAlpHut(look)],
+    saeumerei: [buildMuleStation(look)],
   };
 }
 

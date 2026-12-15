@@ -42,7 +42,7 @@ export const TEXT = {
   date: (d, monthName) => `${d.dayOfMonth}. ${monthName} ${d.year}`,
 
   // Ressourcen
-  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', brot: 'Brot', fleisch: 'Fleisch', wolle: 'Wolle', tuch: 'Tuch', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
+  resources: { holz: 'Bauholz', brennholz: 'Brennholz', stein: 'Stein', nahrung: 'Nahrung', brot: 'Brot', fleisch: 'Fleisch', kaese: 'Käse', wolle: 'Wolle', tuch: 'Tuch', einwohner: 'Einwohner', einfluss: 'Einfluss', muenzen: 'Münzen' },
   stock: (n, cap) => `Im Lager: ${n} von ${cap}`,
   storageFullLine: 'Lager voll – was mehr anfällt, verdirbt.',
   lastsUntil: (month, year) => `Reicht bis etwa ${month} ${year}`,
@@ -118,6 +118,8 @@ export const TEXT = {
     near_jagd: 'Kein Wald in der Nähe',
     terrain_schaeferei: 'Eine Schäferei braucht Wiese oder Hang',
     near_schaeferei: 'Zu wenig Weideland in der Nähe',
+    terrain_sennerei: 'Eine Sennhütte braucht Wiese oder Hang',
+    near_sennerei: 'Zu wenig Alpweiden und Hänge in der Nähe',
     needsPath: 'Muss an einem Weg liegen',
     unreachable: 'Vom Ort aus nicht erreichbar',
   },
@@ -189,6 +191,8 @@ export const TEXT = {
     weberei: 'Bürgerhäuser brauchen Tuch.',
     feuerwache: 'Feuerknechte löschen Brände.',
     kanzlei: 'Der Stadtschreiber verhandelt und verwaltet.',
+    sennerei: 'Im Bergland machen die Sennen Käse.',
+    saeumerei: 'Über die Pässe ziehen Saumzüge.',
   },
 
   // Unterhalt (UPKEEP in balance.js)
@@ -255,7 +259,7 @@ export const TEXT = {
   },
   moneyHint: '1 Pfund = 20 Schilling = 240 Pfennig. Münzen bringt der Markt: Er verkauft Überschuss und erhebt Zoll.',
   incomeHead: 'Einnahmen letzte Woche',
-  incomeParts: { markt: 'Verkauf am Markt', zoll: 'Marktzoll', buendnis: 'Zoll aus verbündeten Orten', rechte: 'Herrschaftsrechte' },
+  incomeParts: { markt: 'Verkauf am Markt', zoll: 'Marktzoll', saumer: 'Säumer und Passzoll', buendnis: 'Zoll aus verbündeten Orten', rechte: 'Herrschaftsrechte' },
   incomePart: (label, m) => `${label}: ${m}`,
   noMarket: 'Ohne Markt kein Handel – baue einen Markt.',
   soldLastWeek: (parts) => `Verkauft: ${parts}`,

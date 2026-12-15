@@ -3,7 +3,9 @@
 // buildable: erscheint in der Bauleiste (Gruppen und Tasten: BUILD_GROUPS unten).
 // unlock: erst baubar, wenn eine der Bedingungen erfüllt ist (danach bleibt es; src/core/unlocks.js):
 //   { built: [Typen] } ein solches Gebäude steht · { level: n } ein Haus hat Stufe n erreicht ·
-//   { population: n } · { stage: id } Siedlungsstufe erreicht · { fire: true } es hat schon gebrannt
+//   { population: n } · { stage: id } Siedlungsstufe erreicht · { fire: true } es hat schon gebrannt ·
+//   { mountain: true } dir gehört ein Bergort (isMountain in places.js)
+// saumer: Säumerei – Zoll und Fuhrlohn aus dem Passverkehr (SAUMER in balance.js)
 // fire: Feuerwache – löscht Brände im Umkreis `radius` (FIRE in balance.js, src/buildings/fire.js)
 // cost: Baukosten; workers: Arbeitsplätze; produces: Menge pro Woche bei voller Leistung.
 // season: Jahresverlauf der Produktion (src/data/balance.js → SEASONAL).
@@ -97,6 +99,19 @@ export const BUILDINGS = {
     info: 'Backt aus Korn Brot – Bürgerhäuser brauchen es. Braucht eine Mühle im Ort.',
   },
 
+  sennerei: {
+    name: 'Sennhütte', size: [2, 1], buildable: true, unlock: { mountain: true },
+    cost: { holz: 20 }, workers: 2, produces: { kaese: 4, nahrung: 2 }, season: 'alp',
+    needs: { terrain: ['wiese', 'hang'], near: { hang: 1, gebirge: 1, wiese: 0.25 }, radius: 5, full: 28 },
+    info: 'Im Sommer ziehen die Sennen mit dem Vieh auf die Alp und machen Käse – im Winter ruht sie. Käse hält sich lange, ersetzt den Häusern das Fleisch und bringt am Markt gutes Geld. Braucht Hänge und Weiden ringsum.',
+  },
+  saeumerei: {
+    name: 'Säumerei', size: [2, 1], buildable: true, unlock: { mountain: true },
+    cost: { holz: 25, stein: 10 }, workers: 3, consumes: { nahrung: 2 }, saumer: true,
+    needs: { path: true },
+    info: 'Säumer führen Saumzüge mit Wein, Salz und Tuch über den Pass und nehmen Zoll und Fuhrlohn – im Passort am meisten, im Winter weniger. Die Maultiere fressen Nahrung. Muss an einem Weg liegen.',
+  },
+
   kanzlei: {
     name: 'Kanzlei', size: [2, 1], buildable: true, unlock: { stage: 'marktflecken', allies: 1 },
     cost: { holz: 30, stein: 40 }, workers: 2, influence: 15, chancery: true,
@@ -136,9 +151,9 @@ export const BUILDINGS = {
 // Gruppe, nochmals drücken das nächste. Eine Gruppe mit nur einem freien Gebäude ist ein Knopf.
 export const BUILD_GROUPS = [
   { id: 'wohnen', key: '1', items: ['haus'] },
-  { id: 'nahrung', key: '2', items: ['hof', 'fischer', 'jagd', 'muehle', 'baeckerei'] },
+  { id: 'nahrung', key: '2', items: ['hof', 'fischer', 'jagd', 'sennerei', 'muehle', 'baeckerei'] },
   { id: 'rohstoffe', key: '3', items: ['holzfaeller', 'steinbruch', 'schaeferei', 'weberei'] },
-  { id: 'lager', key: '4', items: ['lagerhaus', 'markt'] },
+  { id: 'lager', key: '4', items: ['lagerhaus', 'markt', 'saeumerei'] },
   { id: 'gemeinwesen', key: '5', items: ['kapelle', 'brunnen', 'wache', 'feuerwache'] },
   { id: 'herrschaft', key: '6', items: ['kanzlei'] },
 ];

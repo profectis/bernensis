@@ -2,7 +2,7 @@
 // ältere Stände werden über MIGRATIONS schrittweise auf die aktuelle Version gebracht.
 
 const KEY = 'bernensis.spielstand';
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 // MIGRATIONS[n] wandelt einen Stand der Version n in Version n + 1 um.
 const MIGRATIONS = {
@@ -65,6 +65,8 @@ const MIGRATIONS = {
       },
     };
   },
+  // 8 → 9: Käse (Sennhütte); Vorherrschaft wird beim Spielen angelegt
+  8: (data) => ({ ...data, version: 9, state: { ...data.state, resources: { kaese: 0, ...data.state.resources } } }),
 };
 
 function toJSON(state) {

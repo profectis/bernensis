@@ -19,7 +19,7 @@ const center = (b) => [b.x + b.w / 2, b.y + b.h / 2];
 /** Ist ein Bedürfnis für dieses Haus erfüllt? buildings: Gebäude desselben Ortes. */
 export function needMet(state, id, b, buildings) {
   const need = NEEDS[id];
-  if (need.kind === 'resource') return (state.resources[need.resource] ?? 0) >= 1;
+  if (need.kind === 'resource') return [need.resource].flat().some((r) => (state.resources[r] ?? 0) >= 1);
   if (need.kind === 'guarded') return isGuarded(b, buildings);
   const [hx, hy] = center(b);
   return buildings.some((o) => {

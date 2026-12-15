@@ -250,7 +250,8 @@ export const PLACE_DEFAULTS = {
 };
 // Bergorte: ab `alt` Metern rauheres Klima; ab 900 m eine Stufe schwerer
 export const MOUNTAIN_CLIMATE = [
-  { alt: 900, harder: true, climate: { heating: 1.4, harvest: 0.8, snow: [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1] } },
+  // Hochtäler: dazu eine Sennhütte beim Start (Käse im Alpsommer)
+  { alt: 900, harder: true, climate: { heating: 1.4, harvest: 0.8, snow: [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1] }, buildings: { sennerei: 1 } },
   { alt: 700, harder: false, climate: { heating: 1.2, harvest: 0.9, snow: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1] } },
 ];
 const HARDER = { leicht: 'mittel', mittel: 'schwer', schwer: 'schwer' };
@@ -262,7 +263,7 @@ for (const p of PLACES) {
   p.difficulty ??= mountain?.harder ? HARDER[d.difficulty] : d.difficulty;
   p.climate ??= mountain ? { ...mountain.climate } : undefined;
   p.settlement ??= { ...d.settlement, landmarks: p.landmarks ?? d.settlement.landmarks };
-  if (!p.start?.population) p.start = { ...d.start, ...p.start, buildings: { ...d.start.buildings, ...p.start?.buildings } };
+  if (!p.start?.population) p.start = { ...d.start, ...p.start, buildings: { ...d.start.buildings, ...mountain?.buildings, ...p.start?.buildings } };
   if (p.climate === undefined) delete p.climate;
 }
 
@@ -293,6 +294,13 @@ export const appliesTo = (item, placeId) =>
   (!item.places || item.places.includes(placeId)) &&
   (!item.tags || item.tags.some((t) => LANDSCAPES[t]?.includes(placeId))) &&
   (!item.canton || item.canton === cantonOf(placeId));
+
+/** Bergort: hoch gelegen (MOUNTAIN_ALT) oder in den Landschaften berg/pass (Sennerei, Säumerei). */
+export const MOUNTAIN_ALT = 700;
+export const isMountain = (placeOrId) => {
+  const p = typeof placeOrId === 'string' ? PLACES_BY_ID[placeOrId] : placeOrId;
+  return Boolean(p) && ((p.alt ?? 0) >= MOUNTAIN_ALT || LANDSCAPES.berg.includes(p.id) || LANDSCAPES.pass.includes(p.id));
+};
 
 /** Kanton eines Ortes (ohne Angabe: Bern). */
 export const cantonOf = (placeOrId) => (typeof placeOrId === 'string' ? PLACES_BY_ID[placeOrId] : placeOrId)?.canton ?? 'bern';

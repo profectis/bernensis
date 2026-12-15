@@ -8,11 +8,12 @@
 // state.money: Pfennig (Gleitkomma, angezeigt abgerundet)
 
 import { victoryWeek } from './victory.js';
-import { PLACES_BY_ID, cantonOf, placesOf } from '../data/places.js';
+import { PLACES_BY_ID, cantonOf, placesOf, LANDSCAPES } from '../data/places.js';
 import { RIGHTS, DEFAULT_RIGHTS, PLACE_SIZE } from '../data/rights.js';
-import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY } from '../data/balance.js';
-import { DAYS_PER_YEAR } from './time.js';
-import { allBuildings } from './towns.js';
+import { RESOURCES, TRADE, BURGRECHT, PLEDGE, REALM_INFLUENCE, MONEY, SAUMER } from '../data/balance.js';
+import { DAYS_PER_YEAR, dateOf } from './time.js';
+import { allBuildings, townList } from './towns.js';
+import { BUILDINGS } from '../data/buildings.js';
 import { tollFactor } from './housing.js';
 import { contestFactor, releaseToPlayer, rivalRight, clearRivalPlace, rivalsWeek, checkDefeats } from './rivals.js';
 import { yieldFactor, taxIncome, startLoyalty } from './governance.js';
@@ -180,7 +181,16 @@ export function weekTrade(state, stats, apply = true) {
       if (apply) state.resources[r] += k;
     }
   }
+  // Säumereien: Zoll und Fuhrlohn aus dem Passverkehr (SAUMER), im Winter weniger
+  const winter = dateOf(state.day).season === 'winter' ? SAUMER.winter : 1;
+  let saumer = 0;
+  for (const town of townList(state)) {
+    const n = town.buildings.filter((b) => BUILDINGS[b.type].saumer).length;
+    if (n) saumer += n * SAUMER.toll * (LANDSCAPES.pass.includes(town.placeId) ? 1 : SAUMER.offPass);
+  }
+  saumer *= winter * stats.employment * taxIncome(state);
   const income = {
+    saumer,
     markt,
     zoll: markets ? state.population * TRADE.tollPerPerson * tollFactor(state) * taxIncome(state) : 0,
     buendnis: markets ? state.realm.allies.length * TRADE.allyToll : 0,

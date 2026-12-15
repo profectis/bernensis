@@ -18,7 +18,7 @@ export const NEEDS = {
   brunnen: { kind: 'near', types: ['brunnen'], radius: 6, name: 'Brunnen in der Nähe' },
   brot: { kind: 'resource', resource: 'brot', name: 'Brot im Lager' },
   wache: { kind: 'guarded', name: 'Schutz durch eine Wache' },
-  fleisch: { kind: 'resource', resource: 'fleisch', name: 'Fleisch im Lager' },
+  fleisch: { kind: 'resource', resource: ['fleisch', 'kaese'], name: 'Fleisch oder Käse im Lager' },
   tuch: { kind: 'resource', resource: 'tuch', name: 'Tuch im Lager' },
   feuer: { kind: 'near', types: ['feuerwache'], radius: 9, name: 'Feuerwache in der Nähe' },
 };

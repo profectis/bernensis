@@ -95,6 +95,20 @@ const SPRITES = {
       '.vv..v...',
     ], 0, 0);
   },
+  kaese: (pb) => {
+    // Käselaib mit Anschnitt
+    pb.stamp([
+      '.........',
+      '..OOOOO..',
+      '.OEEOOOO.',
+      'OOOOOOOOE',
+      'OOOOOOOEE',
+      'OOOOOOEEE',
+      '.OOOOOOO.',
+      '..OOOOO..',
+      '.........',
+    ], 0, 0);
+  },
   wolle: (pb) => {
     // Knäuel
     pb.stamp([

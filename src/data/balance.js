@@ -1,7 +1,7 @@
 // Spielzahlen (Balancing). Ein Tick ist ein Tag; 7 Tage sind eine Woche, 4 Wochen ein Monat,
 // 12 Monate ein Jahr. Mengen in Gebäudedaten und Texten gelten pro Woche.
 
-export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'wolle', 'tuch'];
+export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'kaese', 'wolle', 'tuch'];
 // Anfangsbestand, wo der Ort (start in places.js) nichts angibt
 export const START_STOCK = { fleisch: 60 };
 // Betriebe, die ein Ort beim Start zusätzlich erhält, wenn sein Ortskern ein bestimmtes Gebäude hat
@@ -12,7 +12,7 @@ export const START_EXTRA = [
   { ifLacking: 'holzfaeller', add: { markt: 1 } },
 ];
 // Ressourcen, die erst mit ihren Gebäuden im HUD erscheinen (src/core/unlocks.js)
-export const LATE_RESOURCES = { brot: 'baeckerei', fleisch: 'jagd', wolle: 'schaeferei', tuch: 'schaeferei' };
+export const LATE_RESOURCES = { brot: 'baeckerei', fleisch: 'jagd', kaese: 'sennerei', wolle: 'schaeferei', tuch: 'schaeferei' };
 
 export const BALANCE = {
   startYear: 1300,
@@ -53,6 +53,7 @@ export const SEASONAL = {
   fischfang: [0.7, 0.7, 0.9, 1, 1, 1, 1, 1, 1, 1, 0.9, 0.7], // Fischer: auch im Winter, etwas weniger
   jagd: [0.6, 0.6, 0.6, 0.7, 0.9, 1, 1, 1.1, 1.3, 1.5, 1.3, 0.8], // Jäger: im Herbst am meisten
   schur: [0.4, 0.4, 0.8, 1.2, 1.6, 1.6, 1, 0.8, 1, 1, 0.8, 0.4], // Schafe: Schur im Frühsommer
+  alp: [0, 0, 0, 0.2, 0.8, 1.8, 2.2, 2.2, 1.6, 0.6, 0, 0], // Sennen: Käse nur im Alpsommer
   heizen: [1, 0.9, 0.6, 0.3, 0.1, 0, 0, 0, 0.1, 0.4, 0.7, 1],
   schnee: [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], // Schnee liegt (nur Aussehen; Ortsklima kann abweichen)
 };
@@ -142,7 +143,7 @@ export const MONEY = { pfennigPerSchilling: 12, schillingPerPfund: 20, start: 0 
 // `keepShare` des Lagerplatzes liegt (mal Anteil besetzter Arbeitsplätze). Dazu Marktzoll je
 // Einwohner und Zoll von den Bauern der verbündeten Orte. Preise in Pfennig je Einheit.
 export const TRADE = {
-  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5, brot: 12, fleisch: 10, wolle: 7, tuch: 22 },
+  prices: { holz: 6, brennholz: 4, stein: 8, nahrung: 5, brot: 12, fleisch: 10, kaese: 14, wolle: 7, tuch: 22 },
   perMarket: 30,
   keepShare: 0.5,
   tollPerPerson: 1,
@@ -153,6 +154,11 @@ export const TRADE = {
   imports: { brennholz: { weeks: 4, min: 15 }, nahrung: { weeks: 4, min: 20 }, holz: { weeks: 2, min: 10 } },
   importMarkup: 1.6,
 };
+
+// Säumerei (seit 0.10.0): Säumer führen Saumzüge über die Pässe. Jede Säumerei bringt bei voller
+// Besetzung `toll` Pfennig Zoll und Fuhrlohn pro Woche – in Passorten (LANDSCAPES.pass) voll,
+// anderswo nur `offPass` davon. Im Winter (Schnee auf dem Pass) ruht der Verkehr zum Teil.
+export const SAUMER = { toll: 45, offPass: 0.3, winter: 0.35 };
 
 // Sieg „Vorherrschaft" (src/core/victory.js): Anteil des Kantons (nach Ortsgrösse) so viele Jahre halten
 export const VICTORY = { share: 0.6, years: 2 };

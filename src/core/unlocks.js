@@ -7,6 +7,7 @@ import { LATE_RESOURCES, STAGES } from '../data/balance.js';
 import { allBuildings } from './towns.js';
 import { stageIndex } from './stages.js';
 import { levelOf, isHouse } from './housing.js';
+import { isMountain } from '../data/places.js';
 
 export const isUnlocked = (state, type) => !BUILDINGS[type].unlock || Boolean(state?.unlocked?.includes(type));
 
@@ -20,6 +21,7 @@ function met(state, cond, buildings) {
   if (cond.stage && stageIndex(state) >= STAGES.findIndex((s) => s.id === cond.stage)) return true;
   if (cond.allies !== undefined && (state.realm?.allies.length ?? 0) + state.ownedPlaceIds.size - 1 >= cond.allies) return true;
   if (cond.fire && (state.stats?.fires ?? 0) > 0) return true;
+  if (cond.mountain && [...state.ownedPlaceIds].some((id) => isMountain(id))) return true;
   return false;
 }
 
