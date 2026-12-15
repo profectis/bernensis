@@ -133,6 +133,47 @@ export const AREAS = [
       { text: 'Kerenzerberg', kind: 'berg', lv95: [2728500, 1218500] },
     ],
   },
+  // Luzern und Zürich (seit 0.11.0)
+  {
+    id: 'luzern',
+    canton: 'luzern',
+    overview: { id: 'kanton-luzern', name: 'Luzerner Land', mpt: 200, width: 280, height: 310, e0: 2628000, n0: 1240000 },
+    labels: [
+      { text: 'Vierwaldstättersee', kind: 'wasser', lv95: [2672500, 1208000] },
+      { text: 'Sempachersee', kind: 'wasser', lv95: [2655000, 1222500] },
+      { text: 'Baldeggersee', kind: 'wasser', lv95: [2663500, 1227800] },
+      { text: 'Hallwilersee', kind: 'wasser', lv95: [2660000, 1236000] },
+      { text: 'Reuss', kind: 'wasser', lv95: [2669800, 1217200] },
+      { text: 'Kleine Emme', kind: 'wasser', lv95: [2654500, 1210300] },
+      { text: 'Wigger', kind: 'wasser', lv95: [2640800, 1228000] },
+      { text: 'Wauwiler Moos', kind: 'wald', lv95: [2642500, 1224800] },
+      { text: 'Pilatus', kind: 'berg', lv95: [2661900, 1203300] },
+      { text: 'Rigi', kind: 'berg', lv95: [2679519, 1212281] },
+      { text: 'Napf', kind: 'berg', lv95: [2638600, 1206100] },
+      { text: 'Schrattenflue', kind: 'berg', lv95: [2640500, 1187500] },
+    ],
+  },
+  {
+    id: 'zuerich',
+    canton: 'zuerich',
+    overview: { id: 'kanton-zuerich', name: 'Zürichgau', mpt: 200, width: 260, height: 320, e0: 2667000, n0: 1286000 },
+    labels: [
+      { text: 'Zürichsee', kind: 'wasser', lv95: [2690500, 1238000] },
+      { text: 'Greifensee', kind: 'wasser', lv95: [2694200, 1245400] },
+      { text: 'Pfäffikersee', kind: 'wasser', lv95: [2700800, 1245300] },
+      { text: 'Limmat', kind: 'wasser', lv95: [2677500, 1250000] },
+      { text: 'Rhein', kind: 'wasser', lv95: [2685000, 1273300] },
+      { text: 'Thur', kind: 'wasser', lv95: [2698000, 1271800] },
+      { text: 'Töss', kind: 'wasser', lv95: [2703500, 1257000] },
+      { text: 'Glatt', kind: 'wasser', lv95: [2686500, 1252000] },
+      { text: 'Albis', kind: 'berg', lv95: [2680000, 1240000] },
+      { text: 'Uetliberg', kind: 'berg', lv95: [2679500, 1244700] },
+      { text: 'Lägern', kind: 'berg', lv95: [2671500, 1258500] },
+      { text: 'Irchel', kind: 'berg', lv95: [2689000, 1268000] },
+      { text: 'Hörnli', kind: 'berg', lv95: [2714500, 1247900] },
+      { text: 'Bachtel', kind: 'berg', lv95: [2710400, 1239800] },
+    ],
+  },
 ];
 
 // Schweizer Karte: Regionen sind die Kantone (src/data/cantons.js)

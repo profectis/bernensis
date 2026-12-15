@@ -140,11 +140,14 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
     // Gemeinde → Ort (Index + 1 in PLACES)
     const own = PLACES.map((p, i) => ({ p, i })).filter(({ p }) => cantonOf(p) === canton);
     // Teilen sich mehrere Orte eine Gemeinde (Glarus Nord/Süd seit 2011), fällt jede Zelle an den nächsten
+    // (ebenso Seeflächen ohne Gemeinde)
     const placeOf = meta.gemeinden.map((g) => {
       const same = own.filter(({ p }) => (p.gemeinde ?? p.name) === g.name);
       if (same.length > 1) return same.map(({ p, i }) => ({ e: p.lv95[0], n: p.lv95[1], v: i + 1 }));
       if (same.length) return same[0].i + 1;
       if (!meta.kanton.includes(g.kanton) || !g.lv95) return 0;
+      // Seefläche als eigene Gemeinde (z. B. „Zürichsee (ZH)"): jede Zelle an den nächsten Ort am Ufer
+      if (/see \([A-Z]{2}\)$/.test(g.name)) return own.map(({ p, i }) => ({ e: p.lv95[0], n: p.lv95[1], v: i + 1 }));
       let best = 0;
       let bestD = Infinity;
       for (const { p, i } of own) {

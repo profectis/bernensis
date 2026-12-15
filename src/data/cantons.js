@@ -12,9 +12,9 @@
 //                      Kantone: Orte mit `canton` anlegen, Karten erzeugen (tools/README.md)
 
 export const CANTONS = [
-  { id: 'zuerich', name: 'Zürich', bfs: [1], arms: 'zuerich', bund: '1351', lage: 'Reichsstadt am See, reich durch Seide und Handel.' },
+  { id: 'zuerich', name: 'Zürich', bfs: [1], arms: 'zuerich', bund: '1351', lage: 'Reichsstadt an Limmat und See, reich durch Seide und Handel.', playable: true },
   { id: 'bern', name: 'Bern', bfs: [2, 26], arms: 'bern', bund: '1353', lage: 'Junge Reichsstadt der Zähringer an der Aare, hungrig nach Land.', playable: true },
-  { id: 'luzern', name: 'Luzern', bfs: [3], arms: 'luzern', bund: '1332', lage: 'Stadt am Tor zum Gotthard, seit 1291 habsburgisch.' },
+  { id: 'luzern', name: 'Luzern', bfs: [3], arms: 'luzern', bund: '1332', lage: 'Stadt an der Reuss am Tor zum Gotthard, seit 1291 habsburgisch.', playable: true },
   { id: 'uri', name: 'Uri', bfs: [4], arms: 'uri', bund: '1291', lage: 'Freies Talvolk am Gotthardweg, im Bund von 1291.', playable: true },
   { id: 'schwyz', name: 'Schwyz', bfs: [5], arms: 'schwyz', bund: '1291', lage: 'Bauern und Hirten im Bund von 1291 – das Banner noch ganz rot.', playable: true },
   { id: 'unterwalden', name: 'Unterwalden', bfs: [6, 7], arms: 'unterwalden', bund: '1291', lage: 'Ob und nid dem Kernwald, im Bund von 1291.', playable: true },

@@ -168,6 +168,38 @@ export const RIVALS = [
     seats: ['niederurnen'],
     info: 'Von ihrer Burg über der Linthebene ziehen die Meier Zinsen und Bussen ein.',
   },
+  // --- Luzern (seit 0.11.0) ---
+  {
+    id: 'habsburg-luzern', canton: 'luzern', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['sursee', 'rothenburg', 'sempach'], arms: 'habsburg',
+    info: 'Seit sie 1291 Luzern vom Kloster Murbach gekauft haben, wollen die Habsburger das ganze Land an der Reuss.',
+  },
+  {
+    id: 'hasenburg', canton: 'luzern', name: 'die Freiherren von Hasenburg', short: 'Hasenburg', color: 'F',
+    seats: ['willisau', 'ettiswil'],
+    info: 'Von Willisau aus mehren die Freiherren aus dem Jura ihre Herrschaft im Luzerner Hinterland.',
+  },
+  {
+    id: 'beromuenster', canton: 'luzern', name: 'das Stift Beromünster', short: 'Beromünster', color: 'q',
+    seats: ['beromuenster'],
+    info: 'Die Chorherren auf dem Hügel ziehen Zehnten aus vielen Dörfern und kaufen gern noch mehr.',
+  },
+  // --- Zürich (seit 0.11.0) ---
+  {
+    id: 'habsburg-zuerich', canton: 'zuerich', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['kyburg', 'winterthur', 'grueningen'], arms: 'habsburg',
+    info: 'Mit dem Erbe der Kyburger halten die Habsburger fast das ganze Land rings um die Reichsstadt.',
+  },
+  {
+    id: 'regensberg', canton: 'zuerich', name: 'die Freiherren von Regensberg', short: 'Regensberg', color: 'F',
+    seats: ['regensberg', 'regensdorf'],
+    info: 'Das alte Geschlecht auf der Lägern hat viel verloren, doch es will sich noch einmal behaupten.',
+  },
+  {
+    id: 'johanniter', canton: 'zuerich', name: 'die Johanniter von Bubikon', short: 'Johanniter', color: 'P',
+    seats: ['bubikon', 'waedenswil'],
+    info: 'Die Ritter vom Spital haben eben Wädenswil gekauft und sammeln Höfe am oberen Zürichsee.',
+  },
 ];
 
 // Spielweise → Anzahl Rivalen (in der Reihenfolge oben) und Tempo

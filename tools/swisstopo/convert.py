@@ -79,6 +79,23 @@ MARSH_LINTH = ((2709000, 1218000, 2727500, 1232000), 421)  # Linthebene vor der 
 MARSH_REUSS = ((2688000, 1190500, 2692500, 1196000), 437)  # Reussdelta bei Flüelen und Seedorf
 # Natürliche Seen, die heute gestaut sind (ein Punkt im See): bleiben See
 NATURAL_LAKES = [(2655255, 1183545), (2714898, 1209465)]  # Lungernsee, Klöntalersee
+RIVERS_LUZERN = {
+    'Reuss': (45, True), 'Aare': (70, True), 'Emme': (30, True), 'Kleine Emme': (25, True), 'Waldemme': (14, True),
+    'Wigger': (14, True), 'Suhre': (12, True), 'Lorze': (12, True), 'Luthern': (10, True), 'Entle': (10, False),
+    'Wyna': (8, True), 'Fontanne': (8, False), 'Ron': (8, False),
+    'Grosse Fontanne': (8, False), 'Grosse Entle': (8, False), 'Rümlig': (6, False), 'Engelberger Aa': (14, True),
+    'Sarner Aa': (14, True), 'Sihl': (18, True), 'Bünz': (6, False), 'Jonen': (6, False), 'Pfaffnern': (6, False),
+}
+RIVERS_ZUERICH = {
+    'Rhein': (110, True), 'Limmat': (50, True), 'Reuss': (45, True), 'Thur': (45, True), 'Linth': (30, True),
+    'Töss': (20, True), 'Glatt': (18, True), 'Sihl': (18, True), 'Murg': (12, True), 'Lorze': (12, True),
+    'Jona': (10, True), 'Eulach': (8, True), 'Reppisch': (8, False), 'Furtbach': (6, False), 'Kempt': (6, False),
+    'Jonen': (6, False), 'Wägitaler Aa': (8, False), 'Wutach': (20, True),
+    'Lauche': (6, False), 'Lützelmurg': (6, False),
+}
+# Luzern: Riedufer des Sempachersees (1806 um 1,8 m abgesenkt) und der Wauwilersee (um 1859 trockengelegt)
+MARSH_SEMPACH = ((2649500, 1217500, 2660500, 1227500), 506)
+MARSH_WAUWIL = ((2639500, 1221500, 2646000, 1227500), 503)
 RIVERS_SCHWEIZ = {
     'Rhein': (150, True), 'Aare': (100, True), 'Le Rhône': (100, True), 'Reuss': (60, True),
     'Limmat': (50, True), 'Thur': (40, True), 'La Sarine': (40, True), 'Saane': (40, True),
@@ -129,6 +146,19 @@ AREAS = {
         'extent': (2706000, 1230000, 2741000, 1180000), 'cell': 100, 'dem': {'level': 2},
         'regions': 'gemeinden', 'kanton': [8], 'rivers': RIVERS_URSCHWEIZ,
         'canton': 'glarus', 'windows': {'fine': ['glarus', 'naefels', 'elm']},
+        'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
+    },
+    # Luzern und Zürich (seit 0.11.0)
+    'luzern': {
+        'extent': (2628000, 1240000, 2684000, 1178000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [3], 'rivers': RIVERS_LUZERN,
+        'canton': 'luzern', 'windows': {'fine': ['luzern', 'sempach', 'entlebuch']},
+        'marshes': [MARSH_SEMPACH, MARSH_WAUWIL], 'natural_lakes': NATURAL_LAKES,
+    },
+    'zuerich': {
+        'extent': (2667000, 1286000, 2719000, 1222000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [1], 'rivers': RIVERS_ZUERICH,
+        'canton': 'zuerich', 'windows': {'fine': ['zuerich', 'kyburg', 'fischenthal']},
         'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
     },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
