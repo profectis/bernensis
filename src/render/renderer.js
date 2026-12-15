@@ -923,7 +923,7 @@ export class Renderer {
       if (r.x === undefined) return;
       const canton = CANTONS_BY_ID[r.id];
       const arms = armsCanvas(canton?.arms);
-      const k = (r.tiles > 300 ? 5 : r.tiles > 90 ? 4 : 3) * z;
+      const k = Math.max(2, Math.round((r.tiles > 300 ? 5 : r.tiles > 90 ? 4 : 3) * z)); // ganzzahlig, auch bei halber Stufe
       const sx = ox + (r.x + 0.5) * TILE * z;
       const sy = oy + (r.y + 0.5) * TILE * z;
       if (arms) ctx.drawImage(arms, Math.round(sx - (arms.width * k) / 2), Math.round(sy - arms.height * k + 2 * k), arms.width * k, arms.height * k);

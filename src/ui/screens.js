@@ -71,6 +71,13 @@ export class Screens {
     const suggested = cantonStep ? items : items.filter((p) => p.suggested);
     let chosen = (suggested[0] ?? items[0])?.id;
     const go = (id) => (cantonStep ? onCanton(id) : onStart(id, mode));
+    const detail = $('start-detail');
+    detail.hidden = !cantonStep;
+    $('start-places').classList.toggle('cantons', cantonStep);
+    const focus = (id) => {
+      if (cantonStep) detail.textContent = items.find((p) => p.id === id)?.info ?? detail.textContent;
+      onFocus(id);
+    };
     const card = (p) => {
       const b = document.createElement('button');
       b.className = 'btn place-card';
@@ -89,12 +96,14 @@ export class Screens {
       }
       const info = document.createElement('div');
       info.className = 'info';
-      info.textContent = cantonStep ? p.info : `${p.info} ${TEXT.startPopulation(p.population)}`;
+      // Kantone knapp (Anzahl Orte), ihre Beschreibung steht darunter in #start-detail
+      info.textContent = cantonStep ? p.short ?? p.info : `${p.info} ${TEXT.startPopulation(p.population)}`;
+      if (cantonStep) b.title = p.info;
       b.append(img, name, info);
       b.addEventListener('click', () => pick(p.id));
       b.addEventListener('dblclick', () => go(p.id));
-      b.addEventListener('mouseenter', () => onFocus(p.id));
-      b.addEventListener('mouseleave', () => onFocus(chosen));
+      b.addEventListener('mouseenter', () => focus(p.id));
+      b.addEventListener('mouseleave', () => focus(chosen));
       return [p.id, b];
     };
     // Karten: die Vorschläge, dazu oben der gewählte Ort, wenn er keiner davon ist
@@ -169,9 +178,9 @@ export class Screens {
       if (!cantonStep) showCards();
       for (const [k, b] of cards) b.classList.toggle('active', k === id);
       for (const [k, b] of entries) b.classList.toggle('active', k === id);
-      onFocus(id);
+      focus(id);
     };
-    this.pickStartPlace = cantonStep ? null : (id) => items.some((p) => p.id === id) && pick(id);
+    this.pickStartPlace = (id) => items.some((p) => p.id === id) && pick(id);
     showCards();
     const setMode = (m) => {
       mode = m;

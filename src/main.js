@@ -132,6 +132,7 @@ function applyUiScale() {
   renderer.uiScale = s;
   minimap.uiScale = s;
   applyMinimap();
+  if (screens.startOpen) fitLand(); // Startfenster wurde grösser oder kleiner
 }
 
 /** Grösse der Minikarte aus den Einstellungen (normal, klein, aus). */
@@ -221,6 +222,12 @@ function openSettings() {
 }
 document.getElementById('menu-settings').textContent = TEXT.settings;
 document.getElementById('menu-settings').addEventListener('click', openSettings);
+// auch im Startfenster, damit die Grösse vor dem ersten Spiel passt
+document.getElementById('start-settings').textContent = TEXT.settings;
+document.getElementById('start-settings').addEventListener('click', (e) => {
+  e.preventDefault();
+  openSettings();
+});
 
 // ---------------------------------------------------------------------------
 // Ansichten
@@ -274,6 +281,7 @@ function activate(map, mode) {
   current = { map, mode, settlement, own };
   renderer.setMap(map, viewFor(map, mode, settlement));
   minimap.setMap(map, renderer);
+  camera.small = mode === 'land';
   camera.setWorld(map.width * TILE, map.height * TILE);
   hud.setView(map);
   buildbar.show(own);
@@ -319,11 +327,36 @@ async function showLand() {
   return true;
 }
 
+/**
+ * Schweizer Karte so gross wie möglich neben das Startfenster legen; passt sie dort nicht ganz hin,
+ * wenigstens ganz ins Bild. Gibt zurück, ob sie ganz neben dem Fenster liegt.
+ */
+function fitLand() {
+  if (current?.mode !== 'land') return false;
+  const dpr = renderer.dpr;
+  const panel = document.querySelector('#start:not([hidden]) .start-panel');
+  const left = panel ? Math.ceil(panel.getBoundingClientRect().right * dpr) : 0;
+  const margin = 12 * dpr;
+  const W = current.map.width * TILE;
+  const H = current.map.height * TILE;
+  const room = (w) => [...camera.levels()].reverse().find((z) => W * z <= w - 2 * margin && H * z <= camera.vh - 2 * margin);
+  let zoom = room(camera.vw - left);
+  const beside = zoom !== undefined;
+  if (!beside) zoom = room(camera.vw) ?? camera.levels()[0];
+  camera.setZoom(zoom);
+  // Mitte der Karte in die Mitte des freien Raums rechts vom Fenster (die Kamera hält sie im Bild)
+  const sx = beside ? (left + camera.vw) / 2 : camera.vw - margin - (W * zoom) / 2;
+  titleTarget = null;
+  camera.centerOn(W / 2 - (sx - camera.vw / 2) / zoom, H / 2);
+  return beside;
+}
+
 /** Kanton auf der Schweizer Karte hervorheben und ins Bild rücken (rechts vom Startfenster). */
 function focusCanton(id) {
   if (current?.mode !== 'land') return;
   const r = current.map.regionIndexOf(id);
   renderer.view.focusRegion = r;
+  if (fitLand()) return; // ganze Karte sichtbar: nicht verschieben
   const reg = current.map.regions[r - 1];
   if (reg?.x !== undefined) titleTarget = [(reg.x + 0.5) * TILE - (0.2 * camera.vw) / camera.zoom, (reg.y + 0.5) * TILE];
 }
@@ -525,13 +558,14 @@ async function showTitle() {
       ...common,
       step: 'canton',
       cantons: playable.map((c) => ({
-        id: c.id, name: c.name, arms: c.arms,
+        id: c.id, name: c.name, arms: c.arms, short: TEXT.cantonPlaces(placesOf(c.id).length),
         info: `${c.lage} ${TEXT.cantonStarts(placesOf(c.id).filter((p) => p.suggested).map((p) => p.name).join(', '), placesOf(c.id).length)}`,
       })),
       others: CANTONS.filter((c) => !playable.includes(c)).map((c) => ({ id: c.id, name: c.name, arms: c.arms, lage: c.lage })),
       onCanton: (id) => showPlaces(id),
       onFocus: focusCanton,
     });
+    fitLand();
   }
   await showCantons();
 }
@@ -1817,6 +1851,7 @@ function onResize() {
   const [w, h] = renderer.resize();
   camera.setViewport(w, h);
   if (current) minimap.setMap(current.map, renderer);
+  if (screens.startOpen) fitLand();
 }
 window.addEventListener('resize', onResize);
 
@@ -1957,9 +1992,9 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-// Ortswahl: Klick auf die Regionskarte neben dem Startfenster wählt den Ort bzw. sein Gebiet
+// Ortswahl: Klick auf die Regions- bzw. Schweizer Karte neben dem Startfenster wählt den Ort bzw. sein Gebiet (Kanton)
 document.getElementById('start').addEventListener('click', (e) => {
-  if (e.target.id !== 'start' || !screens.pickStartPlace || current?.mode !== 'overview') return;
+  if (e.target.id !== 'start' || !screens.pickStartPlace || !['overview', 'land'].includes(current?.mode)) return;
   const [wx, wy] = camera.screenToWorld(e.clientX * renderer.dpr, e.clientY * renderer.dpr);
   const tx = Math.floor(wx / TILE);
   const ty = Math.floor(wy / TILE);

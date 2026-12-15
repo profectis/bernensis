@@ -2,6 +2,8 @@
 // Geräte-Pixel pro Welt-Pixel. Dadurch bleibt die Pixelart immer scharf.
 
 export const ZOOM_LEVELS = [1, 2, 3, 4, 5, 6, 8];
+// Nur für die Schweizer Karte: halbe Stufe, damit sie auch bei 100 % Browsergrösse ganz ins Bild passt
+export const SMALL_ZOOM = 0.5;
 
 export class Camera {
   constructor() {
@@ -12,6 +14,11 @@ export class Camera {
     this.vh = 1;
     this.worldW = 0;
     this.worldH = 0;
+    this.small = false; // halbe Zoomstufe erlaubt (Schweizer Karte)
+  }
+
+  levels() {
+    return this.small ? [SMALL_ZOOM, ...ZOOM_LEVELS] : ZOOM_LEVELS;
   }
 
   setViewport(w, h) {
@@ -52,17 +59,18 @@ export class Camera {
   }
 
   setZoom(level) {
-    this.zoom = ZOOM_LEVELS.reduce((best, z) => (Math.abs(z - level) < Math.abs(best - level) ? z : best));
+    this.zoom = this.levels().reduce((best, z) => (Math.abs(z - level) < Math.abs(best - level) ? z : best));
     this.clamp();
   }
 
   /** Eine Zoomstufe rein (+1) oder raus (-1); der Punkt unter (sx, sy) bleibt stehen. */
   zoomStep(dir, sx = this.vw / 2, sy = this.vh / 2) {
-    const i = ZOOM_LEVELS.indexOf(this.zoom);
-    const ni = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, i + dir));
+    const levels = this.levels();
+    const i = levels.indexOf(this.zoom);
+    const ni = Math.max(0, Math.min(levels.length - 1, i + dir));
     if (ni === i) return;
     const [wx, wy] = this.screenToWorld(sx, sy);
-    this.zoom = ZOOM_LEVELS[ni];
+    this.zoom = levels[ni];
     this.x = wx - (sx - this.vw / 2) / this.zoom;
     this.y = wy - (sy - this.vh / 2) / this.zoom;
     this.clamp();
@@ -71,7 +79,11 @@ export class Camera {
   clamp() {
     const hw = this.vw / 2 / this.zoom;
     const hh = this.vh / 2 / this.zoom;
-    this.x = this.worldW <= hw * 2 ? this.worldW / 2 : Math.max(hw, Math.min(this.worldW - hw, this.x));
-    this.y = this.worldH <= hh * 2 ? this.worldH / 2 : Math.max(hh, Math.min(this.worldH - hh, this.y));
+    // Passt die Welt ganz ins Bild, darf sie sich verschieben, solange sie ganz sichtbar bleibt
+    const fit = (pos, half, world) => (world <= half * 2
+      ? Math.max(world - half, Math.min(half, pos))
+      : Math.max(half, Math.min(world - half, pos)));
+    this.x = fit(this.x, hw, this.worldW);
+    this.y = fit(this.y, hh, this.worldH);
   }
 }

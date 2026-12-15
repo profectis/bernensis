@@ -378,6 +378,7 @@ export const TEXT = {
   startSearch: 'Ort suchen …',
   startLord: (lord) => (lord ? `Herr um 1300: ${lord}.` : ''),
   cantonsLater: 'Weitere Kantone folgen:',
+  cantonPlaces: (n) => `${n} Orte`,
   cantonLater: (name, lage) => `${name}: ${lage} (folgt später)`,
   startMode: 'Spielweise',
   startGo: 'Beginnen',

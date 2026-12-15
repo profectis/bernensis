@@ -108,6 +108,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   besiegen und die Hauptorte halten. Bergwirtschaft: Sennhütte (Käse statt Fleisch) und Säumerei
   (Passzoll). Der Markt kauft Brennholz, Nahrung und Bauholz ein, wenn sie fehlen. Prüfwerkzeug
   `tools/check-places.html` spielt alle Startorte zwei Jahre durch.
+- 0.10.1: Die Schweizer Karte passt auch bei 100 % Browsergrösse ganz neben das Startfenster (halbe
+  Zoomstufe), die Kantone stehen dort zweispaltig ohne Scrollen und lassen sich auch per Klick auf die
+  Karte wählen; die Einstellungen (Grösse der Oberfläche) sind schon im Startfenster erreichbar.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
