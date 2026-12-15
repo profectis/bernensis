@@ -174,6 +174,39 @@ export const AREAS = [
       { text: 'Bachtel', kind: 'berg', lv95: [2710400, 1239800] },
     ],
   },
+  // Freiburg und Solothurn (seit 0.12.0)
+  {
+    id: 'freiburg',
+    canton: 'freiburg',
+    overview: { id: 'kanton-freiburg', name: 'Üechtland', mpt: 200, width: 270, height: 335, e0: 2544000, n0: 1208000 },
+    labels: [
+      { text: 'Murtensee', kind: 'wasser', lv95: [2572500, 1197000] },
+      { text: 'Neuenburgersee', kind: 'wasser', lv95: [2553500, 1196500] },
+      { text: 'Saane', kind: 'wasser', lv95: [2577000, 1189500] },
+      { text: 'Sense', kind: 'wasser', lv95: [2590500, 1184000] },
+      { text: 'Glâne', kind: 'wasser', lv95: [2566500, 1176500] },
+      { text: 'Grosses Moos', kind: 'wald', lv95: [2579000, 1206000] },
+      { text: 'Gibloux', kind: 'berg', lv95: [2569500, 1172500] },
+      { text: 'Berra', kind: 'berg', lv95: [2581000, 1170500] },
+      { text: 'Moléson', kind: 'berg', lv95: [2567500, 1155500] },
+      { text: 'Kaiseregg', kind: 'berg', lv95: [2590500, 1166000] },
+    ],
+  },
+  {
+    id: 'solothurn',
+    canton: 'solothurn',
+    overview: { id: 'kanton-solothurn', name: 'Solothurner Land', mpt: 200, width: 280, height: 255, e0: 2590000, n0: 1263000 },
+    labels: [
+      { text: 'Aare', kind: 'wasser', lv95: [2616000, 1229800] },
+      { text: 'Emme', kind: 'wasser', lv95: [2610800, 1221500] },
+      { text: 'Dünnern', kind: 'wasser', lv95: [2625500, 1240200] },
+      { text: 'Birs', kind: 'wasser', lv95: [2611500, 1256000] },
+      { text: 'Weissenstein', kind: 'berg', lv95: [2605500, 1233500] },
+      { text: 'Passwang', kind: 'berg', lv95: [2612500, 1243000] },
+      { text: 'Hauenstein', kind: 'berg', lv95: [2633000, 1249000] },
+      { text: 'Bucheggberg', kind: 'berg', lv95: [2603000, 1219000] },
+    ],
+  },
 ];
 
 // Schweizer Karte: Regionen sind die Kantone (src/data/cantons.js)

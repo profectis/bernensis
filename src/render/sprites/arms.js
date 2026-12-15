@@ -236,6 +236,11 @@ export const ARMS = {
     a.fill('O');
     a.stamp(['.NN.', ...LION('P')], 2, 1);
   }),
+  // Grafen von Greyerz (auch der Ort Greyerz): in Rot ein silberner Kranich
+  greyerz: shield((a) => {
+    a.fill('P');
+    a.stamp(['.DD....', 'DDD....', '..D....', '..D....', '..DDDD.', '..DDDDD', '...DDD.', '...D.D.', '...D.D.'], 1, 1);
+  }),
   // --- Thurgau ---
   // Frauenfeld: in Silber ein roter Löwe, von einer rot gekleideten Frau an goldener Kette gehalten
   frauenfeld: shield((a) => {

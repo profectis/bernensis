@@ -94,6 +94,19 @@ RIVERS_ZUERICH = {
     'Lauche': (6, False), 'Lützelmurg': (6, False),
 }
 # Luzern: Riedufer des Sempachersees (1806 um 1,8 m abgesenkt) und der Wauwilersee (um 1859 trockengelegt)
+RIVERS_FREIBURG = {
+    'La Sarine': (40, True), 'Saane': (40, True), 'Aare': (70, True), 'La Broye': (18, True), 'Sense': (22, True),
+    'La Glâne': (12, True), 'Jaunbach': (10, True), 'Schwarzwasser': (12, True), 'Simme': (20, True),
+    'La Trême': (8, False), 'La Gérine': (8, False), 'La Petite Glâne': (8, False),
+    "L'Arbogne": (6, False), 'Bibere': (6, False), 'La Sionge': (6, False), 'Taverna': (6, False),
+    'Galterenbach': (6, False), 'Zihl': (25, True),
+}
+RIVERS_SOLOTHURN = {
+    'Aare': (70, True), 'Emme': (30, True), 'Birs': (20, True), 'Wigger': (14, True), 'Suhre': (12, True),
+    'Dünnern': (10, True), 'La Sorne': (10, True), 'Lüssel': (8, False), 'Birsig': (8, False),
+    'La Lucelle': (8, False), 'Lützel': (8, False), 'La Scheulte': (6, False), 'Limpach': (6, False),
+    'Önz': (6, False), 'Zihl': (25, True),
+}
 MARSH_SEMPACH = ((2649500, 1217500, 2660500, 1227500), 506)
 MARSH_WAUWIL = ((2639500, 1221500, 2646000, 1227500), 503)
 RIVERS_SCHWEIZ = {
@@ -160,6 +173,19 @@ AREAS = {
         'regions': 'gemeinden', 'kanton': [1], 'rivers': RIVERS_ZUERICH,
         'canton': 'zuerich', 'windows': {'fine': ['zuerich', 'kyburg', 'fischenthal']},
         'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
+    },
+    # Freiburg und Solothurn (seit 0.12.0); vor der Juragewässerkorrektion wie Bern (historic)
+    'freiburg': {
+        'extent': (2544000, 1208000, 2598000, 1141000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [10], 'rivers': RIVERS_FREIBURG,
+        'canton': 'freiburg', 'windows': {'fine': ['freiburg', 'murten', 'jaun']},
+        'historic': True,
+    },
+    'solothurn': {
+        'extent': (2590000, 1263000, 2646000, 1212000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [11], 'rivers': RIVERS_SOLOTHURN,
+        'canton': 'solothurn', 'windows': {'fine': ['solothurn', 'olten', 'beinwil']},
+        'historic': True,
     },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {

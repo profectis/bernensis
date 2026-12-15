@@ -200,6 +200,38 @@ export const RIVALS = [
     seats: ['bubikon', 'waedenswil'],
     info: 'Die Ritter vom Spital haben eben Wädenswil gekauft und sammeln Höfe am oberen Zürichsee.',
   },
+  // --- Freiburg (seit 0.12.0) ---
+  {
+    id: 'savoyen-fr', canton: 'freiburg', name: 'die Grafen von Savoyen', short: 'Savoyen', color: 'P',
+    seats: ['romont', 'rue', 'surpierre'], arms: 'savoyen',
+    info: 'Von Romont aus hält Savoyen die Waadt und greift über Murten bis an die Saane.',
+  },
+  {
+    id: 'greyerz', canton: 'freiburg', name: 'die Grafen von Greyerz', short: 'Greyerz', color: 'F',
+    seats: ['greyerz', 'charmey'], arms: 'greyerz',
+    info: 'Die Grafen mit dem Kranich herrschen über das obere Saanetal und seine Weiden.',
+  },
+  {
+    id: 'lausanne', canton: 'freiburg', name: 'der Bischof von Lausanne', short: 'Bischof', color: 'q',
+    seats: ['bulle'],
+    info: 'Aus Bulle zieht der Bischof seine Abgaben und hält Markt mitten im Greyerzerland.',
+  },
+  // --- Solothurn (seit 0.12.0) ---
+  {
+    id: 'frohburg', canton: 'solothurn', name: 'die Grafen von Frohburg', short: 'Frohburg', color: 'r',
+    seats: ['olten', 'balsthal', 'trimbach'],
+    info: 'Das alte Grafenhaus am Hauenstein hält Olten und die Wege über den Jura.',
+  },
+  {
+    id: 'buchegg', canton: 'solothurn', name: 'die Grafen von Buchegg', short: 'Buchegg', color: 'F',
+    seats: ['buchegg', 'messen'],
+    info: 'Vom Bucheggberg aus richten die Grafen als Landgrafen über das Land an der Aare.',
+  },
+  {
+    id: 'thierstein', canton: 'solothurn', name: 'die Grafen von Thierstein', short: 'Thierstein', color: 'P',
+    seats: ['buesserach', 'dornach', 'seewen'],
+    info: 'Von ihrer Burg über der Lüssel herrschen die Grafen jenseits des Passwangs.',
+  },
 ];
 
 // Spielweise → Anzahl Rivalen (in der Reihenfolge oben) und Tempo
