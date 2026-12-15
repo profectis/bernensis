@@ -564,7 +564,8 @@ async function showTitle() {
       others: CANTONS.filter((c) => !playable.includes(c)).map((c) => ({ id: c.id, name: c.name, arms: c.arms, lage: c.lage })),
       onCanton: (id) => showPlaces(id),
       onFocus: focusCanton,
-      initial: playerCanton(), // Liste in der Rangfolge der alten Orte (Zürich zuerst), gewählt ist der eigene Kanton bzw. Bern
+      // Liste in der Rangfolge der alten Orte (Zürich zuerst), gewählt ist der Kanton des laufenden bzw. gespeicherten Spiels, sonst Bern
+      initial: running ? playerCanton() : PLACES_BY_ID[saved?.placeId] ? cantonOf(saved.placeId) : 'bern',
     });
     fitLand();
   }
@@ -1005,9 +1006,11 @@ function updateRealmPanel() {
   const view = { items: [] };
   // Ziel: Vorherrschaft (src/core/victory.js)
   const dom = dominance(state);
-  if (state.realm.won) view.goal = { lines: [{ text: TEXT.wonLine, ok: true }] };
+  const cantonPlaces = placesOf(cantonOf(state.playerPlaceId));
+  const ownedLine = { text: TEXT.ownedLine(cantonPlaces.filter((p) => state.ownedPlaceIds.has(p.id)).length, cantonPlaces.length) };
+  if (state.realm.won) view.goal = { lines: [{ text: TEXT.wonLine, ok: true }, ownedLine] };
   else {
-    const lines = [{ text: TEXT.dominanceLine(Math.round(dom.share * 100), Math.round(dom.goal * 100)), ok: dom.since !== null }];
+    const lines = [ownedLine, { text: TEXT.dominanceLine(Math.round(dom.share * 100), Math.round(dom.goal * 100)), ok: dom.since !== null }];
     if (dom.since !== null) {
       const months = Math.ceil(dom.daysLeft / DAYS_PER_MONTH);
       lines.push({ text: TEXT.dominanceHold(Math.floor(months / 12), months % 12), ok: true });
@@ -1025,7 +1028,7 @@ function updateRealmPanel() {
   }
   if (governed.length) {
     const cap = adminCapacity(state);
-    view.admin = [{ text: TEXT.adminLine(governed.length, cap), bad: governed.length > cap }];
+    view.admin = [{ text: TEXT.adminLine(governed.length, cap), bad: governed.length > cap, tip: TEXT.adminTip }];
     if (governed.length > cap) view.admin.push({ text: TEXT.adminOver(governed.length - cap), bad: true });
     const taxes = taxesOf(state);
     view.taxes = {

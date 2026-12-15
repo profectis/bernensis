@@ -34,7 +34,7 @@ export class RealmPanel {
 
   /**
    * view: null (ausblenden) oder { items: [{ placeId, title, ok, bad?, parts: [{ text, ok }] }],
-   *        label?, more?, warn?: { label, items }, admin?: [{ text, bad }],
+   *        label?, more?, warn?: { label, items }, admin?: [{ text, bad, tip? }],
    *        taxes?: { text, tip: () => lines }, foot? }
    */
   render(view) {
@@ -59,7 +59,11 @@ export class RealmPanel {
     if (view.label) nodes.push(div('r-label', view.label));
     for (const e of view.items) nodes.push(this.item(e));
     if (view.more) nodes.push(div('r-more', view.more));
-    for (const a of view.admin ?? []) nodes.push(div(a.bad ? 'r-part bad' : 'r-part', a.text));
+    for (const a of view.admin ?? []) {
+      const line = div(a.bad ? 'r-part bad' : 'r-part', a.text);
+      if (a.tip) this.hud.hoverTooltip(line, () => [{ text: a.tip, cls: 'hint' }]);
+      nodes.push(line);
+    }
     if (view.taxes) {
       const t = div('r-taxes', view.taxes.text);
       t.addEventListener('click', () => this.onTaxes());
