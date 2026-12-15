@@ -176,7 +176,7 @@ export const RIVALS = [
   },
   {
     id: 'hasenburg', canton: 'luzern', name: 'die Freiherren von Hasenburg', short: 'Hasenburg', color: 'F',
-    seats: ['willisau', 'ettiswil'],
+    seats: ['willisau'],
     info: 'Von Willisau aus mehren die Freiherren aus dem Jura ihre Herrschaft im Luzerner Hinterland.',
   },
   {

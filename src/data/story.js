@@ -1370,6 +1370,544 @@ export const INTROS = {
       'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
     ],
   },
+  // --- Luzern ---
+  luzern: {
+    title: 'Luzern, im Frühjahr 1300',
+    text: [
+      'Wo die Reuss den Vierwaldstättersee verlässt, liegt Luzern rund um das Kloster im Hof und die Brücke über den Fluss. Vor neun Jahren hat der verschuldete Abt von Murbach seine Rechte an der Stadt dem Haus Habsburg verkauft.',
+      'Seit der Weg über den Gotthard offen ist, ziehen Kaufleute zwischen Rhein und Mailand durch die Stadt. Die Bürger haben Rat und Siegel, doch die neuen Herren schauen genau hin.',
+      'Mache Luzern zur ersten Stadt am See, bis das ganze Land auf sie hört.',
+    ],
+  },
+  sempach: {
+    title: 'Sempach, im Frühjahr 1300',
+    text: [
+      'Am Südostufer des Sempachersees haben die Habsburger vor gut sechzig Jahren auf dem alten Meierhof ein Städtchen angelegt. Schultheiss und Rat führen die Bürger, seit kurzem siegeln sie selbst.',
+      'Oben auf dem Kirchbühl steht die Martinskirche, eine der reichsten Pfründen weit und breit. Seit die Gotthardstrasse über Sursee führt, ziehen mehr Händler vorbei, und Dienstleute der Herrschaft lassen sich nieder.',
+      'Baue das kleine Sempach zu einer Stadt aus, mit der man rechnen muss.',
+    ],
+  },
+  entlebuch: {
+    title: 'Entlebuch, im Frühjahr 1300',
+    text: [
+      'Wo die Entlen in die Kleine Emme fliesst, steht die alte Kirche des Tals, einst von den Ahnen der Wolhuser gestiftet. Den Meierhof hält das ferne Kloster St. Blasien, die Herrschaft aber haben die Wolhuser an die Herzöge von Österreich verkauft.',
+      'Das Klima zwischen Napf und Voralpen ist rau, auf den Äckern gedeiht kaum mehr als Gerste. Die Höfe liegen verstreut an steilen Hängen.',
+      'Bring das Tal durch die langen Winter und zeig, was in den Leuten am Berg steckt.',
+    ],
+  },
+  kriens: {
+    title: 'Kriens, im Frühjahr 1300',
+    text: [
+      'Zwischen Pilatus und See liegt Kriens auf dem Schwemmland der Bäche, die Geröll vom Berg bringen. Meier- und Kellerhof gehörten dem Kloster in Luzern, seit 1291 vergeben die Habsburger die Ämter als Lehen.',
+      'Viele Bauern setzen auf Vieh, und über dem Dorf hat Ritter Rudolf von Schauensee, ein Luzerner Bürger, seine Burg gebaut. Schwellen die Bäche vom Pilatus an, sind Felder und Wege in Gefahr.',
+      'Mach aus dem Dorf am Pilatus mehr als einen Vorhof der Stadt.',
+    ],
+  },
+  horw: {
+    title: 'Horw, im Frühjahr 1300',
+    text: [
+      'Auf der Halbinsel zwischen Pilatus und See liegen die Höfe von Horw, verwaltet vom Meierhof Langensand. Seit 1291 gehören Herrschaft und Kirchensatz den Habsburgern, die das Erbe des Klosters Murbach angetreten haben.',
+      'Die Talsohle ist nass und sumpfig, darum reisen die Leute meist mit dem Boot. Die Bauern pflanzen Korn und halten Vieh, die Fischenzen sind ein Lehen des Klosters im Hof.',
+      'Bring Horw voran, Boot um Boot und Acker um Acker.',
+    ],
+  },
+  malters: {
+    title: 'Malters, im Frühjahr 1300',
+    text: [
+      'Malters liegt beidseits der Kleinen Emme, am Fuss von Schwarzenberg und Pilatus. Den alten Dinghof des Klosters Murbach haben 1291 die Habsburger erworben, ihre Vögte verwalten ihn nun vom Amt Rothenburg aus.',
+      'An der Emme drehen sich Mühlen, denn hier wächst gutes Korn. Doch der Fluss und die Bäche vom Pilatus treten immer wieder über die Ufer.',
+      'Halte das Wasser im Zaum und lass Malters wachsen.',
+    ],
+  },
+  emmen: {
+    title: 'Emmen, im Frühjahr 1300',
+    text: [
+      'Wo die Kleine Emme in die Reuss mündet, liegt der Dinghof Emmen, einst Gut des Klosters Murbach. Seit 1291 gehört er mit der Kirche St. Mauritius den Habsburgern, die das Meieramt als Lehen vergeben.',
+      'Die Bauern wohnen auf verstreuten Höfen mit Äckern und Vieh, einzelne sind frei. Im Wald an der Reuss erinnern die Wälle einer alten Erdburg an ferne Zeiten.',
+      'Mach Emmen am Zusammenfluss zu einem Ort, an dem keiner vorbeikommt.',
+    ],
+  },
+  ebikon: {
+    title: 'Ebikon, im Frühjahr 1300',
+    text: [
+      'An der alten Strasse von Luzern nach Zürich liegt Ebikon, oberhalb des Rotsees. Die Vogtei gehört dem Deutschordenshaus Hitzkirch, das sie den Herren von Heidegg weiterverleiht.',
+      'Seit gut vierzig Jahren hat das Dorf eine eigene Kirche, doch sie bleibt der Mutterkirche St. Leodegar in Luzern verbunden. Die Bauern leben auf einzelnen Höfen.',
+      'Mach Ebikon gross, bevor die Stadt nebenan es verschluckt.',
+    ],
+  },
+  root: {
+    title: 'Root, im Frühjahr 1300',
+    text: [
+      'Im Rontal am rechten Ufer der Reuss liegt Root mit seiner Martinskirche. Die Herrschaft ist verschachtelt: Einen Teil hat die Pfalzgräfin von Burgund dem Kloster Hauterive vermacht, das Erbe der Kyburger aber ist an die Habsburger gefallen.',
+      'Die Bauern bestellen ihre Äcker in Zelgen, daneben gibt es kleine Steckhöfe. Wer hier etwas erreichen will, muss mit mehreren Herren rechnen.',
+      'Bring Ordnung ins Rontal und mach Root zu seinem Mittelpunkt.',
+    ],
+  },
+  meggen: {
+    title: 'Meggen, im Frühjahr 1300',
+    text: [
+      'Am Küssnachter Arm des Sees liegt Meggen, wo die Boote zwischen Luzern und Küssnacht vorbeiziehen. Hoch über dem Ufer steht Neu-Habsburg, die Burg, von der aus die Habsburger ihre Güter in der Innerschweiz verwalten.',
+      'Den alten Murbacher Dinghof besitzen sie seit 1291 als Eigen, daneben hat das Kloster Muri Güter. Das Seeklima ist mild, die Fischenzen hält das Stift St. Leodegar.',
+      'Im Schatten der Burg kann Meggen wachsen – sorge dafür.',
+    ],
+  },
+  weggis: {
+    title: 'Weggis, im Frühjahr 1300',
+    text: [
+      'Am steilen Südwestfuss der Rigi liegt Weggis am See, seine Höfe verstreut über die Terrassen. Grundherr ist das ferne Kloster Pfäfers, Vogtei und Blutgericht aber üben die Habsburger aus.',
+      'Die Leute sind freie Gotteshausleute des Klosters. An den sonnigen Hängen wachsen Reben, oben am Berg weidet das Vieh.',
+      'Mach aus den verstreuten Höfen ein Dorf, das man am ganzen See kennt.',
+    ],
+  },
+  vitznau: {
+    title: 'Vitznau, im Frühjahr 1300',
+    text: [
+      'Zwischen Rigi und See, wo kaum ein ebener Fleck bleibt, liegen die Höfe von Vitznau. Sie gehören zum Kelnhof des Klosters Pfäfers in Weggis, über den die Habsburger als Vögte wachen.',
+      'Die Leute leben von Fischfang, Holz und Vieh, für Äcker bleibt wenig Raum. Ein eigenes Gericht hat das Dorf nicht, alles läuft über Weggis.',
+      'Gib dem kleinen Dorf am Seeufer eine eigene Stimme.',
+    ],
+  },
+  rothenburg: {
+    title: 'Rothenburg, im Frühjahr 1300',
+    text: [
+      'Auf einem Felssporn über dem Tobel des Rotbachs steht die Burg Rothenburg. Die Freiherren, die sie erbaut haben, sind ausgestorben, und seit kurzem gehört die Herrschaft den Habsburgern.',
+      'Von hier aus verwalten ihre Vögte ein grosses Amt zwischen Reuss und Emme. Unter der Burg wächst eine kleine Siedlung mit Mühle, und die neuen Herren haben noch viel mit ihr vor.',
+      'Mache aus dem Burgflecken ein Städtchen, auf das das ganze Amt schaut.',
+    ],
+  },
+  sursee: {
+    title: 'Sursee, im Frühjahr 1300',
+    text: [
+      'Wo die Suhre den Sempachersee verlässt, haben die Grafen von Kyburg ein Städtchen gegründet, das nun den Habsburgern gehört. Im letzten Jahr hat König Albrecht den Bürgern ein Stadtrecht verliehen, ihr Siegel zeigt den heiligen Georg.',
+      'Sursee ist Rastort an der Gotthardstrasse, mit Wochenmarkt und Jahrmärkten. Doch die Häuser sind fast alle aus Holz, und ein Funke kann viel anrichten.',
+      'Mach das Städtchen an der Gotthardstrasse zum Marktplatz der ganzen Gegend.',
+    ],
+  },
+  beromuenster: {
+    title: 'Beromünster, im Frühjahr 1300',
+    text: [
+      'Auf einem Hügel im oberen Wynental steht das Chorherrenstift St. Michael, einst von den Grafen von Lenzburg reich beschenkt. In der Mulde darunter liegt der Flecken Münster, dessen Leute dem Stift zinsen.',
+      'Die Güter der Chorherren reichen bis an Sempacher- und Baldeggersee, und eine Stiftsschule bildet junge Kleriker aus. Schirmvögte sind die Habsburger, und ihr Wort hat Gewicht.',
+      'Führe den Flecken unter dem Stift zu Wohlstand und Ansehen.',
+    ],
+  },
+  hochdorf: {
+    title: 'Hochdorf, im Frühjahr 1300',
+    text: [
+      'Am Südende des Baldeggersees, im oberen Seetal, liegt das grosse Pfarrdorf Hochdorf. Die Kirche gehört seit alter Zeit dem Stift Beromünster, das hohe Gericht den Habsburgern als Landesherren.',
+      'Zur Pfarrei zählen auch Hohenrain und Ballwil. Die Bauern leben vor allem vom Ackerbau, und im Weiler Ligschwil hat seit kurzem das Kloster Einsiedeln einen Dinghof.',
+      'Mach Hochdorf zum Marktort des ganzen Seetals.',
+    ],
+  },
+  hitzkirch: {
+    title: 'Hitzkirch, im Frühjahr 1300',
+    text: [
+      'Am Nordende des Baldeggersees, am Fuss des Lindenbergs, liegt Hitzkirch. Vor gut sechzig Jahren kamen der Sitz der Herren von Hitzkirch und die Kirche an den Deutschen Orden, der hier eine Kommende führt.',
+      'Die Ordensbrüder feiern ihre Messen in der romanischen Kirche St. Pankratius. Der Konvent ist klein, und die Schwesterngemeinschaft daneben wird sich bald auflösen.',
+      'Mehre den Besitz der Kommende und mach Hitzkirch zum Mittelpunkt am See.',
+    ],
+  },
+  'eschenbach-lu': {
+    title: 'Eschenbach, im Frühjahr 1300',
+    text: [
+      'Auf einem Moränenrücken zwischen Reuss und Seetal liegen Kirche und Herrenhof von Eschenbach. Die Freiherren von Eschenbach gebieten hier, unten am Fluss haben sie ein Städtchen mit einem Turm aus grossen Steinen angelegt.',
+      'Um 1285 stifteten sie an der Reuss ein Kloster für Augustinerinnen. Am Übergang über den Fluss nimmt ein Zöllner Abgaben von den Reisenden.',
+      'Mach Eschenbach zu mehr als dem Stammsitz eines Hauses.',
+    ],
+  },
+  willisau: {
+    title: 'Willisau, im Frühjahr 1300',
+    text: [
+      'Am Fuss der Napfhügel, am Rand des Mittellandes, liegt das grosse Pfarrdorf Willisau an der Strasse von Luzern nach Bern. Den Boden besitzen die Freiherren von Hasenburg, die Kirche St. Peter und Paul ist Mutterkirche vieler Dörfer.',
+      'Noch ist Willisau ein Bauerndorf mit Äckern in Zelgen. Doch die Hasenburger suchen Rückhalt bei Habsburg und hoffen bald auf Markt und Mauern.',
+      'Bring Willisau vom Dorf zur Stadt – und darüber hinaus.',
+    ],
+  },
+  wolhusen: {
+    title: 'Wolhusen, im Frühjahr 1300',
+    text: [
+      'Am Knie der Kleinen Emme wachen zwei Burgen über das Tal: die innere auf dem Felsen bei der Brücke, die äussere auf dem Sporn über dem Dorf. Die innere Burg und den Markt haben die älteren Wolhuser an Habsburg verkauft, auf der äusseren sitzt noch der jüngere Zweig.',
+      'Über die Brücke führt der Weg ins Entlebuch. Wie lange die Freiherren eigenständig bleiben, weiss niemand.',
+      'Halte die Brücke an der Emme und mach Wolhusen wieder zur ersten Adresse im Tal.',
+    ],
+  },
+  ruswil: {
+    title: 'Ruswil, im Frühjahr 1300',
+    text: [
+      'Im Hügelland nördlich der Kleinen Emme liegt Ruswil, Mittelpunkt einer weiten Pfarrei bis hinunter nach Wolhusen. Die Rechte gehören dem jüngeren Zweig der Freiherren von Wolhusen, die in der Kirche ihre Gräber haben.',
+      'Die Pfarrpfründe gilt als die reichste weit und breit, und das Kirchengericht wacht sogar über Mass und Gewicht.',
+      'Mach aus dem reichen Pfarrdorf einen Ort mit eigener Kraft.',
+    ],
+  },
+  schuepfheim: {
+    title: 'Schüpfheim, im Frühjahr 1300',
+    text: [
+      'Im oberen Entlebuch liegt Schüpfheim mit seiner jungen Pfarrkirche, die sich von der grossen Pfarrei Entlebuch gelöst hat. Seit die Wolhuser ihre innere Burg verkauft haben, gebieten hier die Herzöge von Österreich.',
+      'Schon unter den Wolhusern tagte im Dorf das Gericht der Grafschaft. Das Land ist hoch und rau, die Winter sind lang.',
+      'Bring Schüpfheim durch die Winter und mach es zum Hauptort des Tals.',
+    ],
+  },
+  escholzmatt: {
+    title: 'Escholzmatt, im Frühjahr 1300',
+    text: [
+      'Hoch im Entlebuch, auf der Wasserscheide zwischen Grosser und Kleiner Emme, liegt Escholzmatt im weiten Tal. Diethelm von Wolhusen hat das Dorf an die Habsburger verkauft, die Burg aber hält noch Freiherr Johann von Wolhusen.',
+      'Die Pfarrkirche stifteten einst die Herren von Sumiswald, heute gehört sie den Herren von Thorberg. Westwärts geht es ins Emmental, ostwärts ins Entlebuch.',
+      'Trotze der Höhe und dem Winter und mach Escholzmatt zum Tor des Entlebuchs.',
+    ],
+  },
+  'st-urban': {
+    title: 'St. Urban, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer der Rot, nicht weit von Langenthal, steht die Zisterzienserabtei St. Urban. Vor gut hundert Jahren stifteten die Freiherren von Langenstein und Kapfenberg sie auf eigenem Land, die ersten Mönche kamen aus Lützel.',
+      'Mönche und Laienbrüder wässern die Matten an Rot und Langeten und bestellen ihre Höfe. Weit herum bekannt sind die verzierten Backsteine aus der Klosterziegelei.',
+      'Mehre den Besitz der Abtei, bis ihre Ziegel auf allen Dächern ringsum liegen.',
+    ],
+  },
+  reiden: {
+    title: 'Reiden, im Frühjahr 1300',
+    text: [
+      'Im Wiggertal liegt Reiden, wo einst die Ritter Walter und Ulrich von Reiden gesessen haben sollen. Vor zwanzig Jahren verkauften die Herren von Ifenthal ihren Besitz wohl an die Johanniter, die hier eine Kommende einrichten.',
+      'Der Twing ist geteilt: Eine Hälfte gehört dem Orden, die andere den Herren von Büttikon. Die junge Kommende untersteht dem Ordenshaus Thunstetten.',
+      'Bau die Kommende aus und gib Reiden Gewicht im Wiggertal.',
+    ],
+  },
+  ettiswil: {
+    title: 'Ettiswil, im Frühjahr 1300',
+    text: [
+      'Südlich des Wauwilermooses liegt Ettiswil mit Mühle, Herberge und dem Meierhof des Klosters Einsiedeln. Twing und Bann halten die Freiherren von Wediswil, wohl Erben der Wolhuser, die Habsburger wachen als Schirmvögte über das Klostergut.',
+      'Die Wediswiler sitzen in ihrer Burg zem Wiger, die ein Weiher umgibt. Händler kehren in der Herberge ein, und das Dorf hat das Zeug zum Marktort.',
+      'Mach Ettiswil zum Marktort, den man im ganzen Amt kennt.',
+    ],
+  },
+  triengen: {
+    title: 'Triengen, im Frühjahr 1300',
+    text: [
+      'Am östlichen Hang des Suhrentals liegt Triengen mit seiner Laurentiuskirche. Das Dorf gehört zur Herrschaft Büron, die die Freiherren von Aarburg seit Generationen als freies Eigen besitzen.',
+      'Die Höfe liegen am Hang über der Suhre. Ringsum wächst die Macht der Habsburger, und die Aarburger müssen gut mit ihnen auskommen.',
+      'Behaupte Triengen zwischen den grossen Herren und lass es wachsen.',
+    ],
+  },
+  buttisholz: {
+    title: 'Buttisholz, im Frühjahr 1300',
+    text: [
+      'Am Ostrand des Rottals, wo der Talboden feucht ist, liegt Buttisholz mit seiner Kirche St. Verena. Die Wolhuser haben ihre Herrschaftsrechte vor etwa zehn Jahren an die Habsburger verkauft.',
+      'Den Kirchensatz hält noch das Stift Beromünster, bald soll er an das Domstift Konstanz gehen. In Luternau und am Soppensee sitzen Dienstleute mit eigenen Höfen.',
+      'Mach aus dem Dorf am Rand des Rottals einen Ort, der zählt.',
+    ],
+  },
+  neuenkirch: {
+    title: 'Neuenkirch, im Frühjahr 1300',
+    text: [
+      'Am oberen Ende des Sempachersees liegt Neuenkirch mit der Kirche St. Ulrich. Das Land gehört grösstenteils zum habsburgischen Amt Sempach.',
+      'Vor achtzehn Jahren schenkten die Herren von Küssnacht die Kirche den Reuerinnen, die hier ein Frauenkloster führen. Die Pfarrei kämpft um eigene Rechte, muss aber Zehnten nach Sursee und Muri liefern.',
+      'Mach Neuenkirch zu einem Ort, auf den man am See hört.',
+    ],
+  },
+  // --- Zürich ---
+  zuerich: {
+    title: 'Zürich, im Frühjahr 1300',
+    text: [
+      'Wo die Limmat den Zürichsee verlässt, liegt Zürich, seit dem Ende der Zähringer 1218 eine freie Stadt des Reiches. Die Äbtissin des Fraumünsters ist Reichsfürstin und Stadtherrin, doch immer mehr Rechte gehen an Rat und Bürger.',
+      'Im Helmhaus wird Tuch gehandelt, Seidenweber üben ihr feines Handwerk, und Bettelorden haben Klöster gebaut. Seit der Niederlage vor Winterthur 1292 steht die Stadt zwischen mächtigen Nachbarn und muss klug handeln.',
+      'Führe Zürich vom Markt an der Limmat zur Herrin über Stadt und Land.',
+    ],
+  },
+  kyburg: {
+    title: 'Kyburg, im Frühjahr 1300',
+    text: [
+      'Auf einem Sporn hoch über der Töss steht die Kyburg, Stammburg der Grafen, die 1264 ausgestorben sind. Ihr Neffe Rudolf von Habsburg hat das Erbe an sich gezogen, und nun verwalten habsburgische Vögte von hier aus das weite Land.',
+      'Man erzählt, unter König Rudolf seien die Reichskleinodien auf der Burg verwahrt worden. Heute kommen die Könige kaum noch, und das kleine Burgstädtchen hinter seinen zwei Gräben lebt von seinen Äckern.',
+      'Mache Kyburg stark, damit die alte Grafenburg wieder ein Land beherrscht.',
+    ],
+  },
+  fischenthal: {
+    title: 'Fischenthal, im Frühjahr 1300',
+    text: [
+      'Im obersten Tösstal, wo die Hänge steil sind und die Höfe weit verstreut liegen, ist Fischenthal zu Hause. Schon 878 wurde hier Land an St. Gallen geschenkt; die freien Bauern des Tals stehen unter dem Schirm der Habsburger.',
+      'Bei der Galluskirche weidet das Vieh auf kargen Matten, nur weiter unten gedeiht etwas Korn. Pilger auf dem Weg nach Einsiedeln ziehen durch, doch der Winter kommt früh und bleibt lange.',
+      'Bring die Leute im Tal durch die Winter – und zeig, was in ihnen steckt.',
+    ],
+  },
+  winterthur: {
+    title: 'Winterthur, im Frühjahr 1300',
+    text: [
+      'Nicht weit vom alten römischen Vitudurum haben die Kyburger Niederwinterthur zur befestigten Stadt ausgebaut. Rudolf von Habsburg gab ihr 1264 das Stadtrecht; Schultheiss und Rat regieren unter habsburgischer Herrschaft.',
+      'Händler und Handwerker beleben den Markt, im Eschenberg holen die Bürger ihr Holz. 1292 schlugen die Truppen Herzog Albrechts die Zürcher vor der Stadt, doch die Kriege der Herren lassen Schulden zurück.',
+      'Mache Winterthur zur ersten Stadt im Land – und lass Zürich staunen.',
+    ],
+  },
+  toess: {
+    title: 'Töss, im Frühjahr 1300',
+    text: [
+      'Bei der Brücke über die Töss, nahe Winterthur, steht das Kloster der Dominikanerinnen. Graf Hartmann IV. von Kyburg schenkte den frommen Frauen 1233 Hofstatt und Mühle; seit 1245 gehören sie zum Predigerorden.',
+      'Das Kloster wächst und hat Güter in vielen Dörfern, in Dättlikon auch das Gericht. Die Prediger aus Zürich betreuen die Schwestern, Schirmherren sind nun die Habsburger.',
+      'Führe das Kloster an der Töss zu Ansehen und Wohlstand.',
+    ],
+  },
+  grueningen: {
+    title: 'Grüningen, im Frühjahr 1300',
+    text: [
+      'Im Zürcher Oberland liegt das befestigte Städtchen Grüningen mit seiner Burg. Die Regensberger haben es wohl gegründet, das Kloster St. Gallen kaufte es 1269 zurück, und seit gut zwanzig Jahren gehören Burg und Amt den Habsburgern.',
+      'Von hier aus verwalten die Vögte die Höfe des Amts, die einst St. Gallen gehörten. Die Bürger sind wenige und die Mauern eng, doch die Burg bietet Schutz.',
+      'Mache aus dem Amtsstädtchen den Mittelpunkt des Oberlands.',
+    ],
+  },
+  regensberg: {
+    title: 'Regensberg, im Frühjahr 1300',
+    text: [
+      'Auf einem Sporn der Lägern erhebt sich Regensberg mit seinem runden Turm. Um 1244 liess Lütold VI. von Regensberg Burg und Städtchen anlegen, und noch sitzen die Freiherren hier oben.',
+      'Doch ihre Macht schwindet, und die Habsburger warten nur darauf, die Herrschaft zu kaufen. Wasser gibt es auf dem Grat nur aus einem tiefen Ziehbrunnen, die Bürger führen schon ein eigenes Siegel.',
+      'Halte Regensberg fest, bevor die Habsburger zugreifen.',
+    ],
+  },
+  eglisau: {
+    title: 'Eglisau, im Frühjahr 1300',
+    text: [
+      'Wo zwei Wege den Rhein queren, haben die Freiherren von Tengen das Städtchen Eglisau mit einer Brücke über den Strom angelegt. Seit bald fünfzig Jahren ist es befestigt, und die Tengener halten hier Grund und Gericht.',
+      'Die Leute leben vom Fischfang, vor allem von den Lachsen, und von der Fähre. Die Brücke bringt Händler und Verkehr, doch das Städtchen am steilen Hang ist klein.',
+      'Mache Eglisau zum Tor am Rhein, an dem niemand vorbeikommt.',
+    ],
+  },
+  buelach: {
+    title: 'Bülach, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Dättenbergs im Zürcher Unterland liegt Bülach, schon 811 als Pulacha genannt. Die Freiherren von Tengen halten die Vogtei und vergeben die Pfarrstelle an der Laurentiuskirche.',
+      'Eine Mauer umschliesst den ovalen Ort, und die Bauern der Umgebung bringen ihr Korn hierher auf den Markt. Ringsum ist weites Ackerland, doch ein Stadtrecht hat Bülach noch nicht.',
+      'Mache Bülach zum Marktort, auf den das ganze Unterland hört.',
+    ],
+  },
+  kloten: {
+    title: 'Kloten, im Frühjahr 1300',
+    text: [
+      'Am Rand der Glattebene liegt Kloten, wo sich schon zur Römerzeit zwei grosse Strassen kreuzten. Seit dem Ende der Kyburger 1264 halten die Habsburger hier das hohe und das niedere Gericht.',
+      'Bei der Marienkirche stand einst ein römisches Kastell. Ringsum liegen Felder und das nasse Ried, in dem die Herren von Rümlang auf ihrer Burg Rohr sitzen.',
+      'Bring Kloten an der alten Kreuzung zu neuem Leben.',
+    ],
+  },
+  embrach: {
+    title: 'Embrach, im Frühjahr 1300',
+    text: [
+      'In einem Seitental der Töss liegt Embrach um das Chorherrenstift St. Peter. Der Propst ist zugleich Pfarrer eines weiten Kirchspiels, und zwölf Chorherren leben von Zinsen und Zehnten.',
+      'Die Schirmvogtei über das Stift ist vor kurzem durch Kauf an die Habsburger gekommen. Daneben sitzen die Bochsler als kleine Herren im Tal.',
+      'Mache Embrach zum geistlichen Mittelpunkt des Unterlands.',
+    ],
+  },
+  greifensee: {
+    title: 'Greifensee, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Sees, den manche noch Glattsee nennen, steht der Turm der Grafen von Rapperswil. Im Januar hat Gräfin Elisabeth Burg, Städtchen und See an Hermann von Landenberg verpfändet.',
+      'Der neue Herr nennt sich bald nach Greifensee und will den Ort befestigen. Die Fischer leben vom See, mit der Herrschaft gehört auch das Recht dazu, den Pfarrer in Uster zu wählen.',
+      'Mache Greifensee zur festen Stadt am See.',
+    ],
+  },
+  uster: {
+    title: 'Uster, im Frühjahr 1300',
+    text: [
+      'Am Aabach, nicht weit vom Greifensee, liegt Uster, schon 775 als Ustra genannt. Über dem Dorf steht die Burg, welche die Freiherren von Bonstetten von den Habsburgern zu Lehen tragen.',
+      'Die Pfarrkirche St. Andreas haben einst die Rapperswiler gestiftet, und am Aabach dreht sich ein Mühlrad. Doch viele Höfe ringsum hören auf andere Herren: auf Greifensee, Kyburg und das Kloster Rüti.',
+      'Mache Uster zum Mittelpunkt zwischen den Seen.',
+    ],
+  },
+  waedenswil: {
+    title: 'Wädenswil, im Frühjahr 1300',
+    text: [
+      'Über dem linken Ufer des Zürichsees steht die Burg Wädenswil. Der verarmte Freiherr Rudolf hat sie 1287 mit seiner Herrschaft an die Johanniter von Bubikon verkauft, die hier ein eigenes Ordenshaus gründen.',
+      'Seit 1291 gehört den Ordensrittern auch die Marienkirche, und bald übernehmen sie Burg, Gericht und Mühlen ganz. Die Höfe reichen vom Seeufer bis hinauf nach Hütten und Schönenberg.',
+      'Mache Wädenswil zur starken Herrschaft zwischen See und Bergen.',
+    ],
+  },
+  richterswil: {
+    title: 'Richterswil, im Frühjahr 1300',
+    text: [
+      'Am linken Ufer des Zürichsees, am Weg nach Einsiedeln, liegt Richterswil. Es gehört zur Herrschaft Wädenswil, die 1287 an die Johanniter gekommen ist.',
+      'Die Kirche St. Martin war einst die Eigenkirche der Freiherren von Wädenswil. Pilger auf dem Weg zur Gnadenstätte kommen hier durch, und Schiffleute und Wirte verdienen an ihnen.',
+      'Mache Richterswil zum Hafen der Pilger und Händler.',
+    ],
+  },
+  horgen: {
+    title: 'Horgen, im Frühjahr 1300',
+    text: [
+      'Am linken Ufer des Zürichsees, unter dem Zimmerberg, liegt Horgen. Die Fraumünsterabtei besitzt hier Land, Mühlen und die Kirche, die Vogtei aber halten die Freiherren von Eschenbach-Schnabelburg.',
+      'Seit Jahrzehnten steigen Säumer mit ihren Lasten von hier über den Hirzel nach Zug und weiter zum Gotthard. Der Umschlag am Ufer bringt Verdienst, doch der Weg ist steil.',
+      'Mache Horgen zum Hafen am Weg nach Süden.',
+    ],
+  },
+  thalwil: {
+    title: 'Thalwil, im Frühjahr 1300',
+    text: [
+      'Am linken Ufer des Zürichsees liegen die Dorfteile von Thalwil zwischen Ufer und Hang. Grund und Boden teilen sich das Kloster Muri, die Habsburger und die Freiherren von Eschenbach.',
+      'Die Martinskirche gilt als die erste am linken Seeufer; seit 1253 gehört sie dem Kloster Wettingen. Die Leute leben von Feldern, Reben und Handwerk.',
+      'Füge die verstreuten Dorfteile zu einem Ort zusammen, der am See Gewicht hat.',
+    ],
+  },
+  'kuesnacht-zh': {
+    title: 'Küsnacht, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer des Zürichsees, auf dem Schwemmland des Küsnachter Bachs, liegt Küsnacht. Die Vogtei gehört wohl den Mülner, einer reichen Ritterfamilie aus Zürich.',
+      'Neben der Kirche St. Georg steht ein steinerner Wohnturm, und seit einigen Jahren wird eine Zehntentrotte genannt – die Reben am Hang tragen. Die Stadt Zürich ist nur eine kurze Schifffahrt entfernt.',
+      'Mache Küsnacht zum reichsten Dorf am See.',
+    ],
+  },
+  meilen: {
+    title: 'Meilen, im Frühjahr 1300',
+    text: [
+      'Am Hang des Pfannenstiels, am rechten Ufer des Zürichsees, liegt Meilen mit seiner Martinskirche. Kirche und Zehnten gehören seit Kaiser Ottos Zeiten dem Kloster Einsiedeln.',
+      'Über dem Dorf steht die Burg Friedberg, die den Freiherren von Regensberg gehört. An den Hängen ziehen sich die Reben, und der Wein ist der Reichtum des Dorfes.',
+      'Mache Meilen zum ersten Weindorf am See.',
+    ],
+  },
+  maennedorf: {
+    title: 'Männedorf, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer des Zürichsees liegt Männedorf, schon 933 als Mannidorf genannt. Grundherr ist das ferne Kloster Pfäfers, das hohe Gericht aber gehört dem Haus Rapperswil.',
+      'Zwischen Reben und Ufer leben Bauern und Fischer, im Dorf steht die Kirche St. Stephan. Von Grüningen und Rapperswil schauen mächtige Nachbarn herüber.',
+      'Mache Männedorf zu mehr als einem Fischerdorf.',
+    ],
+  },
+  staefa: {
+    title: 'Stäfa, im Frühjahr 1300',
+    text: [
+      'Am rechten Ufer des oberen Zürichsees liegt Stäfa mit seinen Weilern Ötikon und Uerikon. Grundherr ist das Kloster Einsiedeln; die Hofleute sind Gotteshausleute, und der Meier wohnt im Kelnhof.',
+      'Die Verenakirche hat sich einst von der Kirche auf der Insel Ufenau gelöst. Ackerbau prägt das Land, vor allem auf dem Klosterhof Redlikon.',
+      'Mache Stäfa zum stolzen Dorf am oberen See.',
+    ],
+  },
+  'rueti-zh': {
+    title: 'Rüti, im Frühjahr 1300',
+    text: [
+      'Wo Jona und Schwarz zusammenfliessen, haben die Freiherren von Regensberg vor fast hundert Jahren das Kloster Rüti gestiftet. Die Prämonstratenser führen es seit einigen Jahrzehnten als Abtei und mehren ihren Besitz.',
+      'In ihrer Kirche lassen sich die Grafen von Toggenburg und manche Ritter des Oberlands begraben. Ringsum bestellen Bauern die Höfe der Chorherren.',
+      'Mache Rüti zum geistlichen Herz des Oberlands.',
+    ],
+  },
+  bubikon: {
+    title: 'Bubikon, im Frühjahr 1300',
+    text: [
+      'Im Zürcher Oberland, unweit von Rüti, steht das Ritterhaus der Johanniter. Diethelm von Toggenburg hat es vor gut hundert Jahren gestiftet und liegt in der Kapelle begraben.',
+      'Von hier aus haben die Ordensritter Häuser in Tobel und Wädenswil gegründet. Zur Kommende gehören viele Lehenhöfe und das niedere Gericht in Bubikon und Wangen.',
+      'Mache das Ritterhaus zum Mittelpunkt einer reichen Herrschaft.',
+    ],
+  },
+  'wald-zh': {
+    title: 'Wald, im Frühjahr 1300',
+    text: [
+      'In einem Tal südöstlich des Bachtels liegt das Dorf Wald mit seiner Pfarrkirche. Hohes und niederes Gericht gehören den Habsburgern.',
+      'Das ferne Frauenstift Schänis hat hier Grund und Zinsen. Die Höfe liegen verstreut an den Hängen des Oberlands, Wald gibt es reichlich, gutes Ackerland weniger.',
+      'Mach aus dem Dorf im Tal einen Ort, den man im ganzen Oberland kennt.',
+    ],
+  },
+  hinwil: {
+    title: 'Hinwil, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Bachtels liegt Hinwil, schon um 745 in einer Schenkung an St. Gallen genannt. Das Dorf gehört zur Herrschaft Grüningen und damit den Habsburgern.',
+      'Die Ritter von Bernegg mussten ihre Burg über dem Tobel aus Geldnot verkaufen und schleifen. Ihre Güter gehen an die Johanniter von Bubikon und an das Kloster Rüti.',
+      'Mache Hinwil stark, wo die Ritter gescheitert sind.',
+    ],
+  },
+  wetzikon: {
+    title: 'Wetzikon, im Frühjahr 1300',
+    text: [
+      'Südlich des Pfäffikersees, zwischen Riedland und Hügeln, liegt Wetzikon. Die Gerichtsherrschaft geht auf die Freiherren von Wetzikon zurück, das hohe Gericht teilen sich Grüningen, Greifensee und Kyburg.',
+      'Auf der Burg Kempten sitzen die gleichnamigen Freiherren, und die alte Ratpoldskirche hütet das Dorf. Die Bauern bauen Getreide und holen Streue aus dem Ried.',
+      'Mache Wetzikon zum Mittelpunkt zwischen See und Bachtel.',
+    ],
+  },
+  'pfaeffikon-zh': {
+    title: 'Pfäffikon, im Frühjahr 1300',
+    text: [
+      'Am nördlichen Ende des Pfäffikersees liegt Pfäffikon, schon 811 als Faffinchova genannt. Als Erben der Kyburger halten die Habsburger hier fast überall die volle Gerichtsherrschaft.',
+      'In ihrer Wasserburg am See sitzen die Herren von Landenberg als habsburgische Lehensleute. Bei Irgenhausen liegen die Reste eines römischen Kastells, und die Leute leben von Acker, Vieh und Fisch.',
+      'Mache Pfäffikon zum Markt zwischen Winterthur und Rapperswil.',
+    ],
+  },
+  kappel: {
+    title: 'Kappel, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Albis, auf dem Weg nach Zug, liegt das Zisterzienserkloster Kappel. Die Freiherren von Eschenbach haben es 1185 gestiftet, sie sind seine Schirmvögte und lassen sich hier begraben.',
+      'Die weissen Mönche kaufen Hof um Hof und geben Land als Lehen aus. Das niedere Gericht im Dorf gehört dem Kloster.',
+      'Führe Kappel mit Gebet und Arbeit zu Wohlstand.',
+    ],
+  },
+  'affoltern-zh': {
+    title: 'Affoltern, im Frühjahr 1300',
+    text: [
+      'Westlich der Albiskette, an der Jonen, liegt Affoltern, 1190 als Afiltre im Urbar des Klosters Engelberg genannt. Das Dorf gehört zum Freiamt, dessen hohes Gericht die Habsburger halten.',
+      'Kleine Edle nennen sich nach dem Ort, doch einen festen Sitz haben sie nicht. Die Kirche steht seit alter Zeit, und ringsum bestellen die Bauern ihre Äcker.',
+      'Mache Affoltern zum Mittelpunkt des Landes am Albis.',
+    ],
+  },
+  knonau: {
+    title: 'Knonau, im Frühjahr 1300',
+    text: [
+      'Im flachen Land Richtung Zug liegt Knonau, um 1045 als Chnonowa genannt. Grundherren sind die Klöster Schänis und Luzern, und eine Familie von Meiern verwaltet die Höfe für Schänis.',
+      'Das hohe Gericht gehört zum habsburgischen Amt Zug. Die Bauern leben von Feldern und Vieh, und die Kirche steht seit frühen Zeiten im Dorf.',
+      'Mache Knonau zu mehr als einem Meierhof.',
+    ],
+  },
+  birmensdorf: {
+    title: 'Birmensdorf, im Frühjahr 1300',
+    text: [
+      'Im Reppischtal, am Weg von Zürich nach Bremgarten, liegt Birmensdorf, 876 als Piripoumesdorf genannt. Den Fronhof und viel Land besitzt das Kloster St. Blasien im Schwarzwald.',
+      'Die Martinskirche ist der Mittelpunkt des Dorfes. An den Übergängen über Reppisch und Wüeribach ziehen Reisende nach Westen.',
+      'Mache aus dem Klosterdorf an der Reppisch einen Ort mit eigener Stimme.',
+    ],
+  },
+  dietikon: {
+    title: 'Dietikon, im Frühjahr 1300',
+    text: [
+      'An der Limmat, wo die Reppisch einmündet, liegt Dietikon unterhalb von Zürich. Seit 1259 besitzt das Kloster Wettingen hier Twing, Bann und Vogtei, gekauft von den Grafen von Habsburg-Laufenburg.',
+      'Die Kirche ist dem heiligen Ulrich geweiht, ihr Patronat halten noch die Habsburger. Die Bauern bestellen die Felder am Fluss, die Mönche fordern Zinsen und Zehnten.',
+      'Mache Dietikon zum Ort an der Limmat, auf den man hört.',
+    ],
+  },
+  regensdorf: {
+    title: 'Regensdorf, im Frühjahr 1300',
+    text: [
+      'Im Furttal, an der sumpfigen Niederung des Furtbachs, liegt Regensdorf. Über dem Dorf steht die Burg Alt-Regensberg, von der aus die Freiherren einst das Land zwischen Limmat und Furttal beherrschten.',
+      'Seit der Teilung von 1255 gehört Regensdorf der älteren Linie, doch sie ist schwach geworden. Die Nikolauskapelle ist noch eine Tochter der Kirche Höngg.',
+      'Halte Regensdorf zusammen, wenn das alte Geschlecht vergeht.',
+    ],
+  },
+  andelfingen: {
+    title: 'Andelfingen, im Frühjahr 1300',
+    text: [
+      'In der Niederung der Thur liegt Andelfingen, Mittelpunkt einer grossen Pfarrei mit fünf Kapellen. Als Erben der Kyburger sind die Habsburger hier die Herren.',
+      'Die Fähre über die Thur verleiht das Kloster Rheinau, und im Fluss haben Fischer ihre Rechte. Auf dem Plateau im Süden wächst Getreide, und die Mühlen mahlen das Korn.',
+      'Mache Andelfingen zum Tor des Weinlands an der Thur.',
+    ],
+  },
+  stammheim: {
+    title: 'Stammheim, im Frühjahr 1300',
+    text: [
+      'Am Südfuss des Stammerbergs, im Weinland nahe dem Nussbaumersee, liegt Stammheim. Die Abtei St. Gallen hat hier Fronhöfe und das niedere Gericht, und an den Hängen wachsen Reben.',
+      'Die Galluskapelle wird eben erweitert und mit leuchtenden Bildern ausgemalt. Doch der Abt ist fern, und es heisst, er wolle seine Rechte bald verkaufen.',
+      'Mache Stammheim zum stolzesten Dorf im Weinland.',
+    ],
+  },
+  rheinau: {
+    title: 'Rheinau, im Frühjahr 1300',
+    text: [
+      'In einer weiten Schleife des Rheins, unterhalb von Schaffhausen, liegt das Benediktinerkloster Rheinau auf seiner Insel. Daneben steht das ummauerte Städtchen mit Schultheiss und Bürgern, und eine Brücke führt über den Strom.',
+      'Das Städtchen gehört dem Kloster, Vögte sind die Grafen von Habsburg-Laufenburg. Fischer holen ihren Fang aus dem Rhein, und die Bergkirche St. Nikolaus ist eben dem Kloster zugefallen.',
+      'Führe Kloster und Städtchen gemeinsam zu neuer Blüte.',
+    ],
+  },
+  elgg: {
+    title: 'Elgg, im Frühjahr 1300',
+    text: [
+      'In der Talfläche der Eulach liegt Elgg, die Burg auf dem Steilhang darüber. Die Abtei St. Gallen hat die Herrschaft 1289 den Habsburgern zu Lehen gegeben.',
+      'Die Herren von Elgg dienten einst dem Abt, nun gebieten die Habsburger. Die Georgskirche steht auf alten römischen Mauern.',
+      'Mache Elgg zu dem Städtchen, das es noch nicht ist.',
+    ],
+  },
+  turbenthal: {
+    title: 'Turbenthal, im Frühjahr 1300',
+    text: [
+      'Im Tössbergland, zwischen der Töss und dem Thurgau, liegt Turbenthal mit seiner alten Galluskirche. Die Abtei St. Gallen hält das niedere Gericht, das hohe Gericht haben seit 1264 die Habsburger.',
+      'Die Höfe ziehen sich in die Seitentäler hinauf. Wald gibt es genug, gutes Ackerland weniger, und der Winter ist lang.',
+      'Bring das Dorf im Tösstal durch die Winter und zum Blühen.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -1548,6 +2086,75 @@ export const START_INFO = {
   schwanden: 'Mitten im Tal an Sernf und Linth: Wald und Alpen. Wenig Ackerland.',
   matt: 'Enges Sernftal: Holz, Alpen und Käse, kaum Ackerland, Lawinen im Winter.',
   linthal: 'Säumer über den Klausen, Alpen und Wald. Kaum Ackerland, sehr lange Winter.',
+  // Luzern
+  luzern: 'Handel über den Gotthard, Fischerei und Markt am See. Wenig eigenes Ackerland.',
+  sempach: 'Fischerei und Ackerland am See, Handel an der Gotthardstrasse.',
+  entlebuch: 'Wald und Weiden im Bergtal, aber raue Winter und kaum Ackerland.',
+  kriens: 'Weiden und Vieh am Pilatus, Holz am Berg. Wildbäche bedrohen die Felder.',
+  horw: 'Fischerei am See und etwas Ackerland. Sumpfiger Talboden, wenig Platz.',
+  malters: 'Gutes Ackerland und Mühlen an der Emme, aber oft Hochwasser.',
+  emmen: 'Ackerland und Vieh am Zusammenfluss von Emme und Reuss, nahe der Stadt.',
+  ebikon: 'Ackerland am Rotsee und Verkehr auf der Strasse nach Zürich.',
+  root: 'Gutes Ackerland im Rontal an der Reuss, aber viele Herren mischen mit.',
+  meggen: 'Fischerei am See und mildes Klima, die Burg Neu-Habsburg schützt.',
+  weggis: 'Fischerei, Reben und Alpweiden am See, aber kaum ebenes Ackerland.',
+  vitznau: 'Fischerei und Holz an der Rigi, aber kaum Ackerland und steile Hänge.',
+  rothenburg: 'Die Burg schützt, Ackerland ringsum. Sitz eines grossen Amtes.',
+  sursee: 'Handel an der Gotthardstrasse, Markt und Fischerei am See. Holzhäuser brennen leicht.',
+  beromuenster: 'Ackerland und Abgaben des reichen Stifts, aber wenig Handel und kein See.',
+  hochdorf: 'Viel Ackerland im Seetal und Fischerei am Baldeggersee.',
+  hitzkirch: 'Ackerland und Fischerei am Baldeggersee, der Orden bringt Ansehen.',
+  'eschenbach-lu': 'Zoll am Reussübergang und Ackerland auf dem Moränenrücken.',
+  willisau: 'Viel Ackerland und Holz am Napf, an der Strasse nach Bern. Noch keine Mauern.',
+  wolhusen: 'Burg und Brücke an der Emme, Holz und Weiden. Wenig Ackerland.',
+  ruswil: 'Viel Ackerland und eine reiche Pfarrei im Hügelland, kein See.',
+  schuepfheim: 'Weiden und Holz im Bergtal, aber harte Winter und kaum Ackerland.',
+  escholzmatt: 'Hochtal mit Weiden und Wald, aber lange, schneereiche Winter und wenig Korn.',
+  'st-urban': 'Fruchtbare Wässermatten, Ackerland und Ziegel aus der Klosterziegelei.',
+  reiden: 'Ackerland im Wiggertal, der Orden bringt Ansehen. Wenig Handel.',
+  ettiswil: 'Ackerland am Moos, Mühle und Herberge an der Strasse. Kaum Stein.',
+  triengen: 'Ackerland im Suhrental, eigenständige Herren. Weder See noch Berg.',
+  buttisholz: 'Ackerland am Rottal, feuchter Talboden. Wenig Handel, kein Stein.',
+  neuenkirch: 'Ackerland und Fischerei am Sempachersee, das Kloster bringt Ansehen.',
+  // Zürich
+  zuerich: 'Handel und Markt am See, Fischerei und Ackerland. Die Bürger haben hohe Ansprüche.',
+  kyburg: 'Die Burg schützt, Wald und Ackerland auf der Höhe. Wenig Handel, kein See.',
+  fischenthal: 'Viel Wald und Weide, wenig Ackerland, lange harte Winter.',
+  winterthur: 'Handel und Markt, Holz aus dem Eschenberg, gutes Ackerland. Kein See.',
+  toess: 'Wasserkraft und Ackerland an der Töss, das Kloster bringt Ansehen. Nahe Winterthur.',
+  grueningen: 'Die Burg schützt, gutes Ackerland im Hügelland. Wenig Handel.',
+  regensberg: 'Burg und Grat schützen, Wald an der Lägern. Wenig Ackerland und wenig Wasser.',
+  eglisau: 'Fischerei und Handel an der Rheinbrücke. Wenig Ackerland am steilen Hang.',
+  buelach: 'Viel Ackerland und ein Markt für die Dörfer ringsum. Kein See, wenig Fisch.',
+  kloten: 'Gutes Ackerland in der Glattebene, ein Kreuzweg für den Handel. Viel Ried.',
+  embrach: 'Ackerland und Wald im stillen Tal, das Stift bringt Ansehen. Wenig Handel.',
+  greifensee: 'Fischerei am See, die Burg schützt. Das Städtchen ist klein, das Ufer nass.',
+  uster: 'Ackerland und Wasserkraft am Aabach, die Burg schützt. Viele fremde Herren.',
+  waedenswil: 'Ackerland und Wald zwischen See und Höhen, die Burg schützt. Etwas Fischerei.',
+  richterswil: 'Handel mit Pilgern am See, Fischerei. Wenig Ackerland am Hang.',
+  horgen: 'Handel am Saumweg über den Hirzel, Fischerei am See, Ackerland am Hang.',
+  thalwil: 'Reben und Ackerland am Seehang, etwas Fischerei. Viele Herren im Dorf.',
+  'kuesnacht-zh': 'Reben und Ackerland am Seehang, Fischerei, nahe bei Zürich.',
+  meilen: 'Weinbau und Fischerei am See, Ackerland am Hang des Pfannenstiels.',
+  maennedorf: 'Fischerei und Reben am See, etwas Ackerland am Hang.',
+  staefa: 'Ackerland am Seehang, Fischerei am Ufer. Wenig Handel.',
+  'rueti-zh': 'Ackerland und Wasserkraft an der Jona, das Kloster bringt Ansehen. Wenig Handel.',
+  bubikon: 'Ackerland im Hügelland, der Orden bringt Ansehen. Wenig Handel.',
+  'wald-zh': 'Viel Wald und Weide, wenig Ackerland, raue Winter am Bachtel.',
+  hinwil: 'Wald und Weide am Bachtel, etwas Ackerland. Raue Winter.',
+  wetzikon: 'Ackerland und viel Ried am Pfäffikersee, etwas Fischerei. Wenig Handel.',
+  'pfaeffikon-zh': 'Fischerei am See, Ackerland ringsum. Gute Lage für den Handel.',
+  kappel: 'Ackerland und Wald am Albis, das Kloster bringt Ansehen. Wenig Handel.',
+  'affoltern-zh': 'Ackerland im Tal der Jonen, Wald am Albis. Wenig Handel.',
+  knonau: 'Ackerland im flachen Land, wenig Wald. Kein See, wenig Handel.',
+  birmensdorf: 'Ackerland im Reppischtal, ein Weg für den Handel. Kein See.',
+  dietikon: 'Ackerland und Fischerei an der Limmat, nahe bei Zürich.',
+  regensdorf: 'Ackerland im Furttal, aber viel Sumpf am Bach. Wenig Handel.',
+  andelfingen: 'Ackerland und Fischerei an der Thur, ein Übergang für den Handel.',
+  stammheim: 'Reben und Ackerland im Stammertal. Kein grosser Fluss, wenig Handel.',
+  rheinau: 'Fischerei am Rhein, das Kloster bringt Ansehen. Wenig Platz für Äcker.',
+  elgg: 'Ackerland an der Eulach, die Burg schützt. Wenig Handel, kein See.',
+  turbenthal: 'Viel Wald im Tössbergland, wenig Ackerland. Raue Winter.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -1635,6 +2242,20 @@ export const REALM_TEXTS = {
       title: 'Das ganze Glarnerland',
       text: [
         'Von Bilten an der Linthebene bis Linthal unter dem Klausen, hinauf bis Elm im Sernftal hören alle Orte auf {ort}. Was einst ein Ort unter vielen war, führt nun das ganze Tal der Linth.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    luzern: {
+      title: 'Der ganze Kanton Luzern',
+      text: [
+        'Von St. Urban an der Rot bis Escholzmatt im Entlebuch, von Hitzkirch am Baldeggersee bis Vitznau am Fuss der Rigi hören alle Orte auf {ort}. Zwischen Napf, Pilatus und Seetal weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    zuerich: {
+      title: 'Der ganze Kanton Zürich',
+      text: [
+        'Von Eglisau am Rhein bis Wädenswil am See, von Stammheim im Weinland bis Fischenthal im Tösstal hören alle Orte auf {ort}. Rund um den Zürichsee weht nun ein einziges Banner.',
         'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
       ],
     },
@@ -2244,6 +2865,102 @@ export const EVENTS = [
       { label: 'Eine Kerze und Gaben stiften', cost: { nahrung: 8, brennholz: 4 }, effects: { influence: 10 } },
       { label: 'Ein Fest für alle geben', cost: { nahrung: 15 }, effects: { influence: 14 } },
       { label: 'Still feiern', effects: { influence: 2 } },
+    ],
+  },
+  {
+    id: 'lu-gotthard-kaufleute',
+    title: 'Kaufleute auf dem Weg zum Gotthard',
+    places: ['luzern', 'sursee', 'sempach', 'rothenburg', 'emmen'],
+    text: 'Ein Zug von Kaufleuten aus Basel rastet in {ort}. Sie wollen über den See und den Gotthard nach Mailand und brauchen Futter für die Saumtiere, Brot und ein Dach für die Nacht.',
+    when: { months: [4, 5, 6, 7, 8] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Herberge und Futter bieten', cost: { nahrung: 10 }, effects: { influence: 2, money: 160 } },
+      { label: 'Einen Wegzoll verlangen', effects: { influence: -1, money: 100 } },
+      { label: 'Sie weiterziehen lassen' },
+    ],
+  },
+  {
+    id: 'lu-hochwasser-emme',
+    title: 'Die Emme tritt über die Ufer',
+    places: ['malters', 'emmen', 'kriens', 'wolhusen', 'entlebuch', 'schuepfheim'],
+    text: 'Nach tagelangem Regen schwellen die Emme und die Wildbäche vom Berg an. Geröll und Schlamm wälzen sich auf Äcker und Matten von {ort}, und die Leute fürchten um ihre Vorräte.',
+    when: { months: [4, 5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Mit Holz die Wuhre verstärken', cost: { holz: 15 }, effects: { influence: 2 } },
+      { label: 'Steine in den Damm setzen', cost: { stein: 12 }, effects: { influence: 1 } },
+      { label: 'Warten, bis das Wasser fällt', effects: { share: { nahrung: -0.06 } } },
+    ],
+  },
+  {
+    id: 'lu-ziegel-st-urban',
+    title: 'Ziegel aus St. Urban',
+    places: ['st-urban', 'reiden', 'willisau', 'ettiswil', 'triengen', 'sursee'],
+    text: 'Laienbrüder aus dem Kloster St. Urban fahren mit einem Wagen voll Backsteinen und Ziegeln vor, die mit Mustern verziert sind. Sie bieten die Ladung {ort} an – gegen Münzen oder gegen Korn.',
+    when: { months: [3, 4, 5, 6, 7, 8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Die Fuhre kaufen',
+        cost: { money: 360 },
+        effects: { resources: { stein: 25 }, influence: 1 },
+      },
+      { label: 'Gegen Korn tauschen', cost: { nahrung: 15 }, effects: { resources: { stein: 18 } } },
+      { label: 'Dankend ablehnen' },
+    ],
+  },
+  {
+    id: 'zh-pilger-einsiedeln',
+    title: 'Pilger nach Einsiedeln',
+    places: ['zuerich', 'richterswil', 'waedenswil', 'horgen', 'thalwil', 'kuesnacht-zh', 'meilen', 'staefa', 'maennedorf', 'fischenthal'],
+    text: 'Eine Schar Pilger zieht durch {ort}, unterwegs zur Gnadenstätte in Einsiedeln. Sie bitten um Brot und ein Dach für die Nacht – und sie haben Pfennige im Beutel.',
+    when: { months: [4, 5, 6, 7, 8] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Herberge und Brot geben', cost: { nahrung: 10 }, effects: { influence: 3, money: 160 } },
+      { label: 'Fuhren und Geleit anbieten', cost: { holz: 6 }, effects: { money: 200 } },
+      { label: 'Weiterziehen lassen' },
+    ],
+  },
+  {
+    id: 'zh-hagel-reben',
+    title: 'Hagel über den Reben',
+    places: ['kuesnacht-zh', 'meilen', 'staefa', 'maennedorf', 'thalwil', 'stammheim'],
+    text: 'Ein Sommergewitter zieht über das Land, und Hagel schlägt in die Reben und Äcker von {ort}. Die Weinbauern stehen ratlos vor den zerfetzten Stöcken.',
+    when: { months: [5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Den Weinbauern mit Korn aushelfen',
+        cost: { nahrung: 12 },
+        effects: { share: { nahrung: -0.03 }, influence: 4 },
+      },
+      {
+        label: 'Neue Rebstecken aus dem Wald schlagen',
+        cost: { holz: 10 },
+        effects: { share: { nahrung: -0.03 } },
+      },
+      { label: 'Jeder trägt seinen Schaden selbst', effects: { share: { nahrung: -0.06 }, influence: -2 } },
+    ],
+  },
+  {
+    id: 'zh-lachszug-rhein',
+    title: 'Lachse im Rhein',
+    places: ['eglisau', 'rheinau'],
+    text: 'Im Herbst steigen die Lachse den Strom hinauf, und die Fischer von {ort} ziehen volle Netze an Land. Ein solcher Fang war seit Jahren nicht mehr.',
+    when: { months: [9, 10] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Auf den Markt nach Zürich und Schaffhausen', effects: { money: 240 } },
+      { label: 'Räuchern für den Winter', cost: { brennholz: 6 }, effects: { resources: { nahrung: 30 } } },
+      { label: 'Dem Kloster den Zehnten reichen', effects: { resources: { nahrung: 15 }, influence: 3 } },
     ],
   },
 ];
