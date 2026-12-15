@@ -44,7 +44,7 @@ export class Screens {
    *     rivals(mode) → Kurznamen der Rivalen
    * resume: Text für „Weiterspielen" oder null; onResume()
    */
-  showStart({ step = 'place', cantons = [], others = [], canton = null, places = [], rivals = () => [], resume, onResume, onStart, onFocus, onCanton, onBack, note }) {
+  showStart({ step = 'place', cantons = [], others = [], canton = null, places = [], rivals = () => [], resume, onResume, onStart, onFocus, onCanton, onBack, note, initial }) {
     const cantonStep = step === 'canton';
     let mode = this.mode ?? 'normal';
     $('start-title').textContent = TEXT.title;
@@ -69,7 +69,7 @@ export class Screens {
 
     const items = cantonStep ? cantons : places;
     const suggested = cantonStep ? items : items.filter((p) => p.suggested);
-    let chosen = (suggested[0] ?? items[0])?.id;
+    let chosen = (items.find((p) => p.id === initial) ?? suggested[0] ?? items[0])?.id;
     const go = (id) => (cantonStep ? onCanton(id) : onStart(id, mode));
     const detail = $('start-detail');
     detail.hidden = !cantonStep;

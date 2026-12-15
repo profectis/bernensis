@@ -564,6 +564,7 @@ async function showTitle() {
       others: CANTONS.filter((c) => !playable.includes(c)).map((c) => ({ id: c.id, name: c.name, arms: c.arms, lage: c.lage })),
       onCanton: (id) => showPlaces(id),
       onFocus: focusCanton,
+      initial: playerCanton(), // Liste in der Rangfolge der alten Orte (Zürich zuerst), gewählt ist der eigene Kanton bzw. Bern
     });
     fitLand();
   }

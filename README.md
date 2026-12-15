@@ -111,6 +111,11 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.10.1: Die Schweizer Karte passt auch bei 100 % Browsergrösse ganz neben das Startfenster (halbe
   Zoomstufe), die Kantone stehen dort zweispaltig ohne Scrollen und lassen sich auch per Klick auf die
   Karte wählen; die Einstellungen (Grösse der Oberfläche) sind schon im Startfenster erreichbar.
+- Meilenstein 11 (0.11.0), die acht alten Orte: Luzern (29 Orte) und Zürich (38 Orte) sind spielbar, mit
+  Regionskarten aus swisstopo-Daten (Sempachersee vor der Absenkung von 1806 mit Riedufer, Wauwiler Moos,
+  Rhein ohne Stausee), Rivalen (Habsburg, Freiherren von Hasenburg, Stift Beromünster, Freiherren von
+  Regensberg, Johanniter von Bubikon), Wegen, Einleitungen für jeden Ort und neuen Ereignissen. Seeflächen,
+  die heute eine eigene Gemeinde bilden (Zürichsee, Bielersee), werden unter die Uferorte aufgeteilt.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

@@ -295,7 +295,7 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #start-places.cantons .place-card img.arms { width: 30px; }
 #start-places.cantons .place-card .name { font-size: 15px; }
 #start-places.cantons .place-card .info { font-size: 12px; }
-#start-detail { color: var(--straw); margin: 8px 0 0; min-height: 3.9em; }
+#start-detail { color: var(--straw); margin: 6px 0 0; min-height: 2.7em; }
 #start-back { margin: 4px 0 -4px; }
 #start-all { margin-top: 10px; }
 #start-all-label { display: block; font-size: 13px; color: var(--straw); margin-bottom: 4px; }
