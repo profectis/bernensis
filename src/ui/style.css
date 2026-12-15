@@ -386,6 +386,7 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #realm .r-more, #realm .r-foot { color: var(--straw); opacity: 0.85; margin-top: 4px; }
 #realm .r-foot { border-top: 1px solid var(--wood-light); padding-top: 4px; }
 #realm .r-title.bad { color: var(--red); }
+#realm .r-goal { margin: 2px 0 4px; padding-bottom: 4px; border-bottom: 1px solid var(--wood-light); cursor: default; }
 #realm .r-taxes { margin-top: 4px; cursor: pointer; color: var(--parchment, #f1e3c2); }
 #realm .r-taxes:hover { text-decoration: underline; }
 

@@ -44,7 +44,14 @@ export class RealmPanel {
     this.el.hidden = !view;
     if (!view) return;
     this.tips.taxes = view.taxes?.tip;
+    this.tips.goal = view.goal?.tip;
     const nodes = [div('r-head', TEXT.realmHead)];
+    if (view.goal) {
+      const box = div('r-goal');
+      for (const l of view.goal.lines) box.append(div(l.ok ? 'r-part good' : 'r-part', l.text));
+      this.hud.hoverTooltip(box, () => this.tips.goal?.() ?? []);
+      nodes.push(box);
+    }
     if (view.warn?.items.length) {
       nodes.push(div('r-label', view.warn.label));
       for (const e of view.warn.items) nodes.push(this.item(e));

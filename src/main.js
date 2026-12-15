@@ -36,7 +36,8 @@ import {
   restlessPlaces,
 } from './core/governance.js';
 import { fireCoverage, fireCovered, fireChance } from './buildings/fire.js';
-import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY, LOYALTY, TAXES, ADMIN } from './data/balance.js';
+import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY, LOYALTY, TAXES, ADMIN, VICTORY } from './data/balance.js';
+import { dominance } from './core/victory.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
 import { Music } from './audio/music.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
@@ -962,11 +963,23 @@ function updateRealmPanel() {
   const ok = opts.filter((o) => o.ok);
   renderer.chances = new Set(ok.map((o) => o.placeId));
   const governed = screens.startOpen ? [] : governedPlaces(state);
-  if (!opts.length && !governed.length) {
+  if (screens.startOpen || (!opts.length && !governed.length && !state.realm.won)) {
     realmPanel.render(null);
     return;
   }
   const view = { items: [] };
+  // Ziel: Vorherrschaft (src/core/victory.js)
+  const dom = dominance(state);
+  if (state.realm.won) view.goal = { lines: [{ text: TEXT.wonLine, ok: true }] };
+  else {
+    const lines = [{ text: TEXT.dominanceLine(Math.round(dom.share * 100), Math.round(dom.goal * 100)), ok: dom.since !== null }];
+    if (dom.since !== null) {
+      const months = Math.ceil(dom.daysLeft / DAYS_PER_MONTH);
+      lines.push({ text: TEXT.dominanceHold(Math.floor(months / 12), months % 12), ok: true });
+    }
+    if ((state.realm.rivalsBeaten ?? []).length || dom.rivalsLeft <= 1) lines.push({ text: TEXT.dominanceRivals(dom.rivalsLeft, dom.keysHeld, dom.keys.length) });
+    view.goal = { lines, tip: () => TEXT.dominanceTip(Math.round(VICTORY.share * 100), VICTORY.years).map((text) => ({ text })) };
+  }
   // Unruhige Orte zuerst (src/core/governance.js)
   const restless = restlessPlaces(state).slice(0, 3);
   if (restless.length) {
@@ -1858,8 +1871,14 @@ function onEvent(ev) {
     updateHud();
     return;
   }
+  if (ev.id === 'dominanceStart' || ev.id === 'dominanceLost') {
+    hud.toast(ev.id === 'dominanceStart' ? TEXT.dominanceStart(ev.years) : TEXT.dominanceLost, ev.id === 'dominanceStart' ? 'good' : 'bad');
+    refreshRealm();
+    return;
+  }
   if (ev.id === 'victory') {
-    const t = REALM_TEXTS.victoryByCanton?.[playerCanton()] ?? REALM_TEXTS.victory;
+    const t = ev.reason === 'anteil' ? REALM_TEXTS.victoryDominance : ev.reason === 'rivalen' ? REALM_TEXTS.victoryRivals
+      : REALM_TEXTS.victoryByCanton?.[playerCanton()] ?? REALM_TEXTS.victory;
     takeoverBusy.then(() => story({ title: t.title, text: t.text.map((x) => fillText(x, state)), art: PLACES_BY_ID[state.playerPlaceId].icon, choices: [{ label: TEXT.storyNext }] }));
     return;
   }

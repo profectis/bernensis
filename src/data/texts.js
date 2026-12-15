@@ -319,6 +319,17 @@ export const TEXT = {
 
   // Herrschafts-Liste links und Kanzlei (src/core/chancery.js, src/ui/realm.js)
   realmHead: 'Herrschaft',
+  // Sieg „Vorherrschaft" (src/core/victory.js)
+  dominanceLine: (pct, goal) => `Vorherrschaft: ${pct} % des Landes (Ziel ${goal} %)`,
+  dominanceHold: (y, m) => `Halte sie noch ${[y ? `${y} ${y === 1 ? 'Jahr' : 'Jahre'}` : '', m ? `${m} ${m === 1 ? 'Monat' : 'Monate'}` : ''].filter(Boolean).join(' ') || 'wenige Tage'}.`,
+  dominanceRivals: (left, held, keys) => (left ? `Oder: alle Rivalen besiegen (noch ${left}) und die ${keys} Hauptorte halten (${held}).` : `Alle Rivalen besiegt – halte die ${keys} Hauptorte (${held}).`),
+  dominanceTip: (goal, years) => [
+    `Gewonnen hast du, wenn du ${goal} % des Landes ${years} Jahre lang hältst – Städte zählen fünffach, Burgen dreifach, Dörfer einfach.`,
+    'Oder wenn alle Rivalen besiegt sind und dir die Hauptorte gehören – oder ganz einfach jeder Ort.',
+  ],
+  dominanceStart: (years) => `Vorherrschaft erreicht! Halte sie ${years} Jahre, dann gehört das Land dir.`,
+  dominanceLost: 'Die Vorherrschaft ist verloren – die Frist beginnt von vorn.',
+  wonLine: 'Das Land hört auf dich – spiele weiter, so lange du willst.',
   realmOption: {
     burgrecht: (place) => `Burgrecht mit ${place}`,
     buy: (place, right) => `${right} in ${place} kaufen`,

@@ -1108,6 +1108,21 @@ export const REALM_TEXTS = {
       ],
     },
   },
+  // Sieg durch Vorherrschaft (Anteil gehalten) bzw. besiegte Rivalen
+  victoryDominance: {
+    title: 'Vorherrschaft im Land',
+    text: [
+      'Zwei Jahre lang hat {ort} den grössten Teil des Landes gehalten. Die übrigen Herren schicken Boten mit Geschenken, die Bauern zahlen ihre Abgaben an deine Vögte, und auf jedem Markttag spricht man vom neuen Herrn im Land.',
+      'Das Spiel geht weiter – erwirb die übrigen Orte oder baue dein Land aus, so lange du willst.',
+    ],
+  },
+  victoryRivals: {
+    title: 'Keine Rivalen mehr',
+    text: [
+      'Kein grosser Herr streitet {ort} das Land mehr ab, und die Hauptorte hören auf dich. Die übrigen Dörfer werden früher oder später von selbst kommen.',
+      'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+    ],
+  },
   victory: {
     title: 'Der ganze Kanton',
     text: [

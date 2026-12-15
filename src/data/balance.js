@@ -154,6 +154,9 @@ export const TRADE = {
   importMarkup: 1.6,
 };
 
+// Sieg „Vorherrschaft" (src/core/victory.js): Anteil des Kantons (nach Ortsgrösse) so viele Jahre halten
+export const VICTORY = { share: 0.6, years: 2 };
+
 // Burgrecht: nötiger Einfluss = influenceBase + perSize × Grösse des Ortes + perKm × Entfernung
 // (in km zum nächsten eigenen Ort); dazu ein Geschenk in Pfund.
 // perOwned: je eigenem Ort mehr Einfluss nötig (die Herren trauen einem grossen Nachbarn weniger)

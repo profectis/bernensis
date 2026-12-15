@@ -24,7 +24,7 @@ const ORDER = { buy: 0, buyback: 1, buyout: 2, burgrecht: 3 };
  *    influence?, km, left?, okInfluence, okMoney, ok }]
  */
 export function realmOptions(state, influenceTotal) {
-  if (!state?.realm || state.realm.won) return [];
+  if (!state?.realm) return [];
   const opts = [];
   for (const p of placesOf(cantonOf(state.playerPlaceId))) {
     const status = statusOf(state, p.id);
@@ -76,7 +76,7 @@ export function doOption(state, o, influenceTotal) {
 export function chanceryWeek(state, influenceTotal) {
   const n = Math.min(CHANCERY.maxActions, chanceryCount(state));
   const spend = CHANCERY.modes[chanceryMode(state)]?.spend ?? 0;
-  if (!n || !spend || !state.realm || state.realm.won) return [];
+  if (!n || !spend || !state.realm) return [];
   const events = [];
   for (let k = 0; k < n; k++) {
     const budget = state.money * spend;
