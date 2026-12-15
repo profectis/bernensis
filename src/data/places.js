@@ -175,7 +175,7 @@ export const PLACES = [
       layout: 'burg', houses: 14,
       landmarks: [{ type: 'schloss', name: 'Schloss Arbon' }],
     },
-    start: { population: 45, holz: 80, brennholz: 60, stein: 25, nahrung: 75, buildings: { hof: 1, fischer: 1 } }, // Wald erst am Kartenrand
+    start: { population: 45, holz: 80, brennholz: 60, stein: 25, nahrung: 75, buildings: { hof: 1, fischer: 1, holzfaeller: 1 } }, // kein eigener Wald: dann Markt mit Holzhandel (START_EXTRA)
   },
   {
     id: 'tobel', name: 'Tobel', gemeinde: 'Tobel-Tägerschen', canton: 'thurgau', kind: 'dorf', icon: 'reutigen',

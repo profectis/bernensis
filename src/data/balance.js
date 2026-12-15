@@ -6,7 +6,11 @@ export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'flei
 export const START_STOCK = { fleisch: 60 };
 // Betriebe, die ein Ort beim Start zusätzlich erhält, wenn sein Ortskern ein bestimmtes Gebäude hat
 // (z. B. Jagdhütte, wo ein Markt steht – sonst steigen die Häuser mangels Fleisch gleich ab)
-export const START_EXTRA = [{ ifBuilt: 'markt', add: { jagd: 1 } }];
+// ifLacking: findet dieser Startbetrieb keinen Platz (kein Wald auf der Ortskarte), kommt dafür `add`
+export const START_EXTRA = [
+  { ifBuilt: 'markt', add: { jagd: 1 } },
+  { ifLacking: 'holzfaeller', add: { markt: 1 } },
+];
 // Ressourcen, die erst mit ihren Gebäuden im HUD erscheinen (src/core/unlocks.js)
 export const LATE_RESOURCES = { brot: 'baeckerei', fleisch: 'jagd', wolle: 'schaeferei', tuch: 'schaeferei' };
 
@@ -143,6 +147,11 @@ export const TRADE = {
   keepShare: 0.5,
   tollPerPerson: 1,
   allyToll: 12,
+  // Einkauf (seit 0.10.0): Reicht der Vorrat nicht mehr für `weeks` Wochen (mindestens `min`), kauft
+  // jeder Markt bis zu perMarket davon zu – zum Preis mal markup, solange die Kasse reicht. So überleben
+  // Orte ohne Wald (Holz kam per Floss) und Bergtäler ohne Äcker (Korn aus dem Mittelland).
+  imports: { brennholz: { weeks: 4, min: 15 }, nahrung: { weeks: 4, min: 20 }, holz: { weeks: 2, min: 10 } },
+  importMarkup: 1.6,
 };
 
 // Burgrecht: nötiger Einfluss = influenceBase + perSize × Grösse des Ortes + perKm × Entfernung

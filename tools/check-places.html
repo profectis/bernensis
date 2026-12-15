@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<title>Startorte prüfen</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 1.5rem; }
+  table { border-collapse: collapse; }
+  td, th { padding: 2px 8px; border-bottom: 1px solid #ddd; text-align: left; white-space: nowrap; }
+  .bad { color: #b00020; font-weight: bold; }
+  .warn { color: #a65f00; }
+  .ok { color: #2e7d32; }
+</style>
+</head>
+<body>
+<h1>Startorte prüfen</h1>
+<p>Spielt jeden Ort zwei Jahre ohne Eingriff (Spielweise Normal) und prüft, ob die Startbetriebe Platz
+  finden und der Ort sich hält. Nur ein Kanton: <code>?kanton=uri</code>, ein Ort: <code>?ort=altdorf</code>.</p>
+<p id="status">Prüfe …</p>
+<table id="out"><thead><tr>
+  <th>Ort</th><th>Kanton</th><th>Startbetriebe</th><th>Einw. Start</th><th>nach 1 J.</th><th>nach 2 J.</th>
+  <th>Hunger</th><th>Kälte</th><th>Ergebnis</th>
+</tr></thead><tbody></tbody></table>
+<pre id="result" hidden></pre>
+<script type="module" src="check-places.js"></script>
+</body>
+</html>

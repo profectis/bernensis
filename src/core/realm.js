@@ -161,18 +161,36 @@ export function weekTrade(state, stats, apply = true) {
       if (apply) state.resources[r] -= k;
     }
   }
+  // Einkauf, was knapp wird (TRADE.imports)
+  const bought = {};
+  let spent = 0;
+  if (markets) {
+    let room = markets * TRADE.perMarket;
+    let cash = state.money + markt;
+    for (const [r, rule] of Object.entries(TRADE.imports)) {
+      const need = Math.max(rule.min, (stats.consumption[r] - stats.production[r]) * rule.weeks);
+      const price = TRADE.prices[r] * TRADE.importMarkup;
+      const k = Math.floor(Math.min(need - state.resources[r], room, stats.capacity - state.resources[r], cash / price));
+      if (k <= 0 || sold[r]) continue;
+      bought[r] = k;
+      spent += Math.ceil(k * price);
+      cash -= k * price;
+      room -= k;
+      if (apply) state.resources[r] += k;
+    }
+  }
   const income = {
     markt,
     zoll: markets ? state.population * TRADE.tollPerPerson * tollFactor(state) * taxIncome(state) : 0,
     buendnis: markets ? state.realm.allies.length * TRADE.allyToll : 0,
     rechte: rightsYield(state).money,
   };
-  const total = Object.values(income).reduce((a, b) => a + b, 0);
+  const total = Object.values(income).reduce((a, b) => a + b, 0) - spent;
   if (apply) {
     state.money += total;
-    state.realm.lastTrade = { sold, income, total };
+    state.realm.lastTrade = { sold, bought, spent, income, total };
   }
-  return { sold, income, total };
+  return { sold, bought, spent, income, total };
 }
 
 /** Sind alle Rechte eines Ortes gekauft (nicht nur verpfändet)? */

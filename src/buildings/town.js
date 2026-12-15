@@ -28,16 +28,23 @@ export function createTown(map, place, withStart = true) {
   // Betriebe des Anfangsbestands an guten Stellen nahe beim Ortskern anlegen
   const anchor = map.places.find((p) => p.id === place.id);
   const startBuildings = { ...(withStart ? place.start?.buildings ?? {} : {}) };
-  for (const rule of withStart ? START_EXTRA : []) {
-    if (!town.buildings.some((b) => b.type === rule.ifBuilt)) continue;
+  const rules = withStart ? START_EXTRA : [];
+  for (const rule of rules) {
+    if (!rule.ifBuilt || !town.buildings.some((b) => b.type === rule.ifBuilt)) continue;
     for (const [t, n] of Object.entries(rule.add)) startBuildings[t] = Math.max(startBuildings[t] ?? 0, n);
   }
-  for (const [type, count] of Object.entries(startBuildings)) {
+  const place1 = (type, count) => {
     for (let n = 0; n < count; n++) {
       const idx = indexTown(map, town);
       const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40) ?? bestSpot(map, idx, type, anchor.x, anchor.y, 90);
       if (spot) addBuilding(map, town, type, spot[0], spot[1]);
     }
+  };
+  for (const [type, count] of Object.entries(startBuildings)) place1(type, count);
+  // Ersatz für Startbetriebe ohne Platz (z. B. Markt mit Holzhandel, wo kein Wald ist)
+  for (const rule of rules) {
+    if (!rule.ifLacking || !startBuildings[rule.ifLacking] || town.buildings.some((b) => b.type === rule.ifLacking)) continue;
+    for (const [t, n] of Object.entries(rule.add)) place1(t, Math.max(0, n - town.buildings.filter((b) => b.type === t).length));
   }
   refreshTown(map, town);
   return town;

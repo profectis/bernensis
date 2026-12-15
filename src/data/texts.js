@@ -259,6 +259,7 @@ export const TEXT = {
   incomePart: (label, m) => `${label}: ${m}`,
   noMarket: 'Ohne Markt kein Handel – baue einen Markt.',
   soldLastWeek: (parts) => `Verkauft: ${parts}`,
+  boughtLastWeek: (parts, m) => `Eingekauft: ${parts} für ${m}`,
   tradeInfo: (n, p) => `Verkauft bis ${n} Einheiten Überschuss pro Woche (was über ${p} % des Lagers liegt) und erhebt Marktzoll`,
   moneyUse: 'Mit Münzen erwirbst du Burgrechte und Herrschaftsrechte anderer Orte (Klick auf einen Ort in der Regionskarte).',
 

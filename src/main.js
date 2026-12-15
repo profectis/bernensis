@@ -1197,6 +1197,8 @@ function resourceTooltip(id) {
       for (const [k, v] of Object.entries(t.income)) if (v >= 1) lines.push({ text: TEXT.incomePart(TEXT.incomeParts[k], TEXT.money(v)) });
       const sold = Object.entries(t.sold).map(([r, n]) => TEXT.amount(fmt(n), TEXT.resources[r])).join(', ');
       if (sold) lines.push({ text: TEXT.soldLastWeek(sold) });
+      const bought = Object.entries(t.bought ?? {}).map(([r, n]) => TEXT.amount(fmt(n), TEXT.resources[r])).join(', ');
+      if (bought) lines.push({ text: TEXT.boughtLastWeek(bought, TEXT.money(t.spent)), cls: 'bad' });
     }
     if (!allBuildings(state).some((b) => b.type === 'markt')) lines.push({ text: TEXT.noMarket, cls: 'bad' });
     // Ausgaben: Vögte der übernommenen Orte (src/core/governance.js)
