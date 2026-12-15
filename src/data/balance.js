@@ -4,6 +4,8 @@
 export const RESOURCES = ['holz', 'brennholz', 'stein', 'nahrung', 'brot', 'fleisch', 'kaese', 'wolle', 'tuch'];
 // Anfangsbestand, wo der Ort (start in places.js) nichts angibt
 export const START_STOCK = { fleisch: 60 };
+// Startbetriebe nur dort, wo sie mindestens so viel leisten (sonst greift ifLacking, z. B. Markt mit Holzhandel)
+export const START_MIN_EFF = 0.3;
 // Betriebe, die ein Ort beim Start zusätzlich erhält, wenn sein Ortskern ein bestimmtes Gebäude hat
 // (z. B. Jagdhütte, wo ein Markt steht – sonst steigen die Häuser mangels Fleisch gleich ab)
 // ifLacking: findet dieser Startbetrieb keinen Platz (kein Wald auf der Ortskarte), kommt dafür `add`

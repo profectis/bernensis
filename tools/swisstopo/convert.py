@@ -67,6 +67,18 @@ RIVERS_THURGAU = {
     'Rhein': (110, True), 'Thur': (45, True), 'Sitter': (25, True), 'Murg': (12, True),
     'Lauche': (6, False), 'Lützelmurg': (6, False), 'Aach': (8, False),
 }
+RIVERS_URSCHWEIZ = {
+    'Reuss': (45, True), 'Linth': (30, True), 'Sihl': (18, True), 'Muota': (16, True), 'Engelberger Aa': (14, True),
+    'Sarner Aa': (14, True), 'Lorze': (12, True), 'Sernf': (12, True), 'Alp': (10, True), 'Schächen': (10, False),
+    'Furkareuss': (9, False), 'Gotthardreuss': (7, False), 'Meienreuss': (7, False), 'Chärstelenbach': (8, False),
+    'Steiner Aa': (8, False), 'Wägitaler Aa': (8, False), 'Minster': (7, False), 'Biber': (6, False),
+    'Grosse Melchaa': (8, False), 'Isentalerbach': (6, False), 'Klön': (7, False),
+}
+# Sumpfebenen vor den Flusskorrektionen: (Rahmen minE, minN, maxE, maxN; bis zu dieser Höhe in m)
+MARSH_LINTH = ((2709000, 1218000, 2727500, 1232000), 421)  # Linthebene vor der Linthkorrektion (1807–1823)
+MARSH_REUSS = ((2688000, 1190500, 2692500, 1196000), 437)  # Reussdelta bei Flüelen und Seedorf
+# Natürliche Seen, die heute gestaut sind (ein Punkt im See): bleiben See
+NATURAL_LAKES = [(2655255, 1183545), (2714898, 1209465)]  # Lungernsee, Klöntalersee
 RIVERS_SCHWEIZ = {
     'Rhein': (150, True), 'Aare': (100, True), 'Le Rhône': (100, True), 'Reuss': (60, True),
     'Limmat': (50, True), 'Thur': (40, True), 'La Sarine': (40, True), 'Saane': (40, True),
@@ -87,6 +99,37 @@ AREAS = {
         'extent': (2690000, 1286000, 2758000, 1246000), 'cell': 100, 'dem': {'level': 2},
         'regions': 'gemeinden', 'kanton': [20], 'rivers': RIVERS_THURGAU,
         'canton': 'thurgau', 'windows': {'fine': ['frauenfeld', 'arbon', 'tobel']},
+    },
+    # Urschweiz (seit 0.10.0): je Kanton eine Regionskarte à 200 m, um die Startorte 10-m-Höhen
+    'uri': {
+        'extent': (2670000, 1209000, 2719000, 1150000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [4], 'rivers': RIVERS_URSCHWEIZ,
+        'canton': 'uri', 'windows': {'fine': ['altdorf', 'silenen', 'andermatt']},
+        'marshes': [MARSH_REUSS], 'natural_lakes': NATURAL_LAKES,
+    },
+    'schwyz': {
+        'extent': (2669000, 1234000, 2722000, 1190000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [5], 'rivers': RIVERS_URSCHWEIZ,
+        'canton': 'schwyz', 'windows': {'fine': ['schwyz', 'arth', 'muotathal']},
+        'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
+    },
+    'unterwalden': {
+        'extent': (2643000, 1211000, 2690000, 1175000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [6, 7], 'rivers': RIVERS_URSCHWEIZ,
+        'canton': 'unterwalden', 'windows': {'fine': ['sarnen', 'stans', 'engelberg']},
+        'natural_lakes': NATURAL_LAKES,
+    },
+    'zug': {
+        'extent': (2669000, 1237000, 2699000, 1212000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [9], 'rivers': RIVERS_URSCHWEIZ,
+        'canton': 'zug', 'windows': {'fine': ['zug', 'huenenberg', 'aegeri']},
+        'natural_lakes': NATURAL_LAKES,
+    },
+    'glarus': {
+        'extent': (2706000, 1230000, 2741000, 1180000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [8], 'rivers': RIVERS_URSCHWEIZ,
+        'canton': 'glarus', 'windows': {'fine': ['glarus', 'naefels', 'elm']},
+        'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
     },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {
@@ -127,6 +170,15 @@ HISTORIC = [
     {'name': 'Aare', 'box': (2584000, 1218600, 2592990, 1222000), 'rename': 'Zihl'},
     {'name': 'Alte Zihl', 'rename': 'Zihl'},
     {'name': 'La Thielle', 'rename': 'Zihl'},
+    # Linthkorrektion: der Escherkanal (1811, Mollis–Walensee) entfällt …
+    {'name': 'Linth', 'box': (2723000, 1214300, 2727600, 1221000), 'keep_south_of': 1217500},
+    # … der Linthkanal (1816) war die verwilderte alte Linth durch die Ebene zum Zürichsee
+    {'name': 'Linthkanal', 'rename': 'Linth'},
+]
+# Alte Läufe, die es heute nicht mehr gibt: die Linth floss von Näfels direkt nach Ziegelbrücke
+HISTORIC_ADD = [
+    {'name': 'Linth', 'line': [(2723932, 1217443), (2723700, 1218100), (2723300, 1218700), (2723150, 1219500),
+                               (2723050, 1220300), (2723150, 1221000), (2723210, 1221490)]},
 ]
 # Moderne Kanäle, die es um 1300 nicht gab
 DROP_NAMES = {'Schifffahrtkanal', 'Kanal', 'Unterwasserkanal', 'Lyssbachstollen', 'Grand Canal'}
@@ -410,7 +462,14 @@ def historic_name(name, line):
     for rule in HISTORIC:
         if rule['name'] != name:
             continue
-        if 'box' in rule:
+        if 'keep_south_of' in rule:
+            b = rule['box']
+            if all(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for p in line):
+                kept = [p for p in line if p[1] < rule['keep_south_of']]
+                if len(kept) < 2:
+                    return None
+                line[:] = kept
+        elif 'box' in rule:
             b = rule['box']
             if not all(b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3] for p in line):
                 continue
@@ -444,7 +503,8 @@ def load_sources(area):
     reservoirs = []
     for a, g in features(tlm, 'tlmregio_hydrography_lake', ['objval'], bbox):
         for poly in flatten(g, 'polygon'):
-            if a['objval'] == 'Stausee':
+            natural = any(point_in_rings(poly, *pt) for pt in area.get('natural_lakes', []))
+            if a['objval'] == 'Stausee' and not natural:
                 reservoirs.append(poly)  # um 1300 gab es keine Stauseen
             else:
                 src['lakes'].append((poly, bbox_of(poly)))
@@ -454,14 +514,19 @@ def load_sources(area):
             line = [p[:2] for p in line]
             if a['objval'] == 'Seeachse':
                 # Seeachse nur in (heutigen) Stauseen: dort floss der Fluss
-                mid = line[len(line) // 2]
-                if not any(point_in_rings(r, mid[0], mid[1]) for r in reservoirs):
+                # (Anfang, Mitte oder Ende im Stausee: auch das kurze Stück an der Staumauer)
+                pts = (line[0], line[len(line) // 2], line[-1])
+                if not any(point_in_rings(r, pt[0], pt[1]) for r in reservoirs for pt in pts):
                     continue
             nm = historic_name(a['namn'], line)
             if nm is None or nm not in RIVERS:
                 continue
             for part in clip_line(line):
                 src['rivers'].append({'name': nm, 'line': part})
+    for add in HISTORIC_ADD:
+        if add['name'] in RIVERS:
+            for part in clip_line([tuple(p) for p in add['line']]):
+                src['rivers'].append({'name': add['name'], 'line': part})
     table, cols = (('tlm_hoheitsgebiet', ['name', 'kantonsnummer']) if area['regions'] == 'gemeinden'
                    else ('tlm_kantonsgebiet', ['name', 'kantonsnummer']))
     for a, g in features(bnd, table, cols, bbox):
@@ -533,9 +598,10 @@ def rasterize(area, src, elev, places, out_dir, report=False):
                         seen[nb] = 1
                         cover[nb] = LAKE
                         queue.append(nb)
-        # Sumpf im Seeland (Grosses Moos), nicht an den Orten selbst
-        mb = MARSH_BOX
-        free = [p['lv95'] for p in places.values()]
+    # Sumpf in den Ebenen vor den Flusskorrektionen (Grosses Moos, Linthebene …), nicht an den Orten selbst
+    marshes = [(MARSH_BOX, MARSH_MAX_M)] if area.get('historic') else []
+    free = [p['lv95'] for p in places.values()]
+    for mb, max_m in marshes + area.get('marshes', []):
         for j in range(H):
             n = N0 - (j + 0.5) * CELL
             if not mb[1] <= n <= mb[3]:
@@ -543,7 +609,7 @@ def rasterize(area, src, elev, places, out_dir, report=False):
             for i in range(W):
                 c = j * W + i
                 e = E0 + (i + 0.5) * CELL
-                if mb[0] <= e <= mb[2] and cover[c] in (0, 2) and elev[c] < MARSH_MAX_M * 10:
+                if mb[0] <= e <= mb[2] and cover[c] in (0, 2) and elev[c] < max_m * 10:
                     if all(math.hypot(e - p[0], n - p[1]) > MARSH_FREE_M for p in free):
                         cover[c] = MARSH
     with open(os.path.join(out_dir, 'cover.u8'), 'wb') as f:

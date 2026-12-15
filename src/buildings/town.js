@@ -5,7 +5,7 @@
 //          paths: [Tile-Index, …] }  – Wege des Ortes; Landstrassen kommen aus der Karte (map.road)
 
 import { BUILDINGS } from '../data/buildings.js';
-import { START_EXTRA } from '../data/balance.js';
+import { START_EXTRA, START_MIN_EFF } from '../data/balance.js';
 import { hash2 } from '../map/noise.js';
 import { layoutSettlement } from './settlement.js';
 import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
@@ -36,7 +36,7 @@ export function createTown(map, place, withStart = true) {
   const place1 = (type, count) => {
     for (let n = 0; n < count; n++) {
       const idx = indexTown(map, town);
-      const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40) ?? bestSpot(map, idx, type, anchor.x, anchor.y, 90);
+      const spot = bestSpot(map, idx, type, anchor.x, anchor.y, 40, START_MIN_EFF) ?? bestSpot(map, idx, type, anchor.x, anchor.y, 90, START_MIN_EFF);
       if (spot) addBuilding(map, town, type, spot[0], spot[1]);
     }
   };
@@ -78,13 +78,13 @@ export function rebuildTown(map, place, old) {
   return { town, lost };
 }
 
-function bestSpot(map, idx, type, cx, cy, r) {
+function bestSpot(map, idx, type, cx, cy, r, minEff = 0) {
   let best = null;
   let bestScore = -Infinity;
   for (let y = cy - r; y <= cy + r; y++) {
     for (let x = cx - r; x <= cx + r; x++) {
       const p = checkPlacement(map, idx, type, x, y);
-      if (!p.ok) continue;
+      if (!p.ok || (p.eff ?? 1) < minEff) continue;
       const score = p.eff * 10 - Math.hypot(x - cx, y - cy) * 0.25 + hash2(x, y, 17) * 0.1;
       if (score > bestScore) {
         bestScore = score;

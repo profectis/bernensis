@@ -252,6 +252,12 @@ export const ARMS = {
     a.fill('P');
     a.cross('D', 3);
   }),
+  // Kloster Einsiedeln: in Gold zwei schwarze Raben (die Raben des heiligen Meinrad)
+  einsiedeln: shield((a) => {
+    a.fill('O');
+    a.stamp(['.0..', '000.', '.000', '..0.'], 1, 1);
+    a.stamp(['.0..', '000.', '.000', '..0.'], 4, 5);
+  }),
   // Bistum Konstanz: in Silber ein rotes Kreuz
   konstanz: shield((a) => a.cross('P', 3)),
   // Fürstabtei St. Gallen: in Gold ein aufrechter schwarzer Bär

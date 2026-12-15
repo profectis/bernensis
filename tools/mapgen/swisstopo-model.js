@@ -4,7 +4,8 @@
 // Liest die Raster, die tools/swisstopo/convert.py aus den Rohdaten erzeugt (tools/raw/model/,
 // nicht im Repo). Die fertigen Karten unter src/data/maps/ enthalten nur noch das Ergebnis.
 //
-// Gemeinden → Orte: Eine Gemeinde gehört zum Ort gleichen Namens (bzw. `gemeinde` in places.js).
+// Gemeinden → Orte: Eine Gemeinde gehört zum Ort gleichen Namens (bzw. `gemeinde` in places.js);
+// nennen mehrere Orte dieselbe Gemeinde, wird sie zwischen ihnen nach Nähe geteilt.
 // Gemeinden ohne eigenen Ort fallen an den nächsten Ort ihres Kantons (z. B. Ostermundigen und
 // Ittigen an Bolligen, zu dem sie bis 1983 gehörten) – so ist der Kanton lückenlos verteilt.
 // Auf der Schweizer Karte sind die Regionen die Kantone (src/data/cantons.js).
@@ -138,9 +139,11 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
   } else {
     // Gemeinde → Ort (Index + 1 in PLACES)
     const own = PLACES.map((p, i) => ({ p, i })).filter(({ p }) => cantonOf(p) === canton);
+    // Teilen sich mehrere Orte eine Gemeinde (Glarus Nord/Süd seit 2011), fällt jede Zelle an den nächsten
     const placeOf = meta.gemeinden.map((g) => {
-      const same = own.find(({ p }) => (p.gemeinde ?? p.name) === g.name);
-      if (same) return same.i + 1;
+      const same = own.filter(({ p }) => (p.gemeinde ?? p.name) === g.name);
+      if (same.length > 1) return same.map(({ p, i }) => ({ e: p.lv95[0], n: p.lv95[1], v: i + 1 }));
+      if (same.length) return same[0].i + 1;
       if (!meta.kanton.includes(g.kanton) || !g.lv95) return 0;
       let best = 0;
       let bestD = Infinity;
@@ -155,10 +158,16 @@ export function createSwisstopoModel(meta, grids, { canton = 'bern', labels = []
     });
     const missing = own.filter(({ p }) => !meta.gemeinden.some((g) => g.name === (p.gemeinde ?? p.name)));
     if (missing.length) throw new Error(`Keine Gemeinde für: ${missing.map(({ p }) => p.name).join(', ')}`);
-    regionOf = (v) => (v ? placeOf[v - 1] : 0);
+    regionOf = (v, e, n) => {
+      const r = v ? placeOf[v - 1] : 0;
+      if (typeof r === 'number') return r;
+      let best = r[0];
+      for (const c of r) if (Math.hypot(c.e - e, c.n - n) < Math.hypot(best.e - e, best.n - n)) best = c;
+      return best.v;
+    };
   }
 
-  const regionAt = (e, n) => regionOf(region[idx(e, n)]);
+  const regionAt = (e, n) => regionOf(region[idx(e, n)], e, n);
 
   /** Mittellinien der Flüsse; auf groben Karten nur die grossen (overview). */
   const riverLines = (mpt) => meta.rivers.filter((r) => r.overview || mpt <= C * 2.5).flatMap((r) => r.lines);

@@ -88,6 +88,86 @@ export const RIVALS = [
     arms: 'abtei-stgallen',
     info: 'Der Fürstabt hat Höfe bis an den See und streckt die Hand nach dem Oberthurgau aus.',
   },
+  // --- Uri ---
+  {
+    id: 'fraumuenster', canton: 'uri', name: 'die Äbtissin des Fraumünsters', short: 'Fraumünster', color: 'P',
+    seats: ['buerglen-ur', 'schattdorf'],
+    info: 'Die Zürcher Abtei besitzt seit Jahrhunderten Meierhöfe in Uri und will ihre Leute und Zinsen nicht hergeben.',
+  },
+  {
+    id: 'habsburg-uri', canton: 'uri', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['hospental'], arms: 'habsburg',
+    info: 'Über ihre Vögte im Urserental halten die Habsburger die Hand am Gotthardweg.',
+  },
+  {
+    id: 'wettingen', canton: 'uri', name: 'das Kloster Wettingen', short: 'Wettingen', color: 'F',
+    seats: ['erstfeld'],
+    info: 'Die Zisterzienser aus dem Aargau haben im Reusstal Höfe und Leute gekauft.',
+  },
+  // --- Schwyz ---
+  {
+    id: 'habsburg-schwyz', canton: 'schwyz', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['kuessnacht', 'arth', 'gersau'], arms: 'habsburg',
+    info: 'Von Küssnacht und Arth aus wollen die Habsburger die freien Schwyzer wieder unter ihre Vögte bringen.',
+  },
+  {
+    id: 'einsiedeln', canton: 'schwyz', name: 'der Fürstabt von Einsiedeln', short: 'Einsiedeln', color: 'q',
+    seats: ['einsiedeln', 'pfaeffikon'], arms: 'einsiedeln',
+    info: 'Seit Generationen streitet das Kloster mit den Schwyzern um Wälder und Alpen an der March.',
+  },
+  {
+    id: 'rapperswil', canton: 'schwyz', name: 'die Grafen von Habsburg-Laufenburg', short: 'Rapperswil', color: 'F',
+    seats: ['lachen', 'altendorf'],
+    info: 'Als Erben der Rapperswiler halten sie die March am oberen Zürichsee.',
+  },
+  // --- Unterwalden ---
+  {
+    id: 'habsburg-unterwalden', canton: 'unterwalden', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['alpnach'], arms: 'habsburg',
+    info: 'Mit den Höfen des Klosters Murbach haben die Habsburger 1291 auch Rechte in Obwalden gekauft.',
+  },
+  {
+    id: 'engelberg', canton: 'unterwalden', name: 'der Abt von Engelberg', short: 'Engelberg', color: 'P',
+    seats: ['engelberg', 'wolfenschiessen'],
+    info: 'Das Kloster im Hochtal hat Höfe, Alpen und Leute bis hinunter an den See.',
+  },
+  {
+    id: 'rudenz', canton: 'unterwalden', name: 'die Herren von Rudenz', short: 'Rudenz', color: 'F',
+    seats: ['giswil'],
+    info: 'Das Adelsgeschlecht auf seinem Turm in Giswil hält es lieber mit den Herren als mit den Talleuten.',
+  },
+  // --- Zug ---
+  {
+    id: 'habsburg-zug', canton: 'zug', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['zug', 'baar'], arms: 'habsburg',
+    info: 'Die Stadt am See ist habsburgisch, und von ihr aus verwalten die Herzöge das Amt Zug.',
+  },
+  {
+    id: 'huenenberg', canton: 'zug', name: 'die Herren von Hünenberg', short: 'Hünenberg', color: 'P',
+    seats: ['huenenberg', 'risch'],
+    info: 'Das mächtigste Adelsgeschlecht am Zugersee: Ritter, Burgherren und Dienstleute der Habsburger.',
+  },
+  {
+    id: 'einsiedeln-zug', canton: 'zug', name: 'der Fürstabt von Einsiedeln', short: 'Einsiedeln', color: 'q',
+    seats: ['aegeri'], arms: 'einsiedeln',
+    info: 'Im Ägerital gehört dem Kloster ein grosser Hof, und es will mehr.',
+  },
+  // --- Glarus ---
+  {
+    id: 'saeckingen', canton: 'glarus', name: 'die Fürstäbtissin von Säckingen', short: 'Säckingen', color: 'P',
+    seats: ['glarus', 'schwanden'],
+    info: 'Seit dem heiligen Fridolin gehört das Land dem Stift am Rhein – so sagt es jedenfalls die Äbtissin.',
+  },
+  {
+    id: 'habsburg-glarus', canton: 'glarus', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['naefels', 'bilten'], arms: 'habsburg',
+    info: 'Als Kastvögte und Meier des Stifts machen die Habsburger aus Glarus Schritt für Schritt ihr eigenes Land.',
+  },
+  {
+    id: 'windegg', canton: 'glarus', name: 'die Meier von Windegg', short: 'Windegg', color: 'F',
+    seats: ['niederurnen'],
+    info: 'Von ihrer Burg über der Linthebene ziehen die Meier Zinsen und Bussen ein.',
+  },
 ];
 
 // Spielweise → Anzahl Rivalen (in der Reihenfolge oben) und Tempo

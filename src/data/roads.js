@@ -61,4 +61,30 @@ export const ROADS = [
   { id: 'seeufer', name: 'Weg am Bodensee', via: ['kreuzlingen', 'altnau', 'guettingen', 'uttwil', 'romanshorn', 'arbon'] },
   { id: 'diessenhofen', name: 'Weg nach Diessenhofen', via: ['frauenfeld', 'herdern', 'basadingen', 'diessenhofen'] },
   { id: 'thur', name: 'Weg an der Thur', via: ['frauenfeld', 'ittingen', 'uesslingen'] },
+  // --- Urschweiz (seit 0.10.0); zwischen Uri und Schwyz ging man über den See (die Axenstrasse kam erst 1865)
+  // Uri: Gotthardweg von der Sust in Flüelen durchs Reusstal und über die Schöllenen ins Urserental
+  { id: 'gotthard', name: 'Gotthardweg', via: ['fluelen', 'altdorf', 'schattdorf', 'erstfeld', 'silenen', 'wassen', 'andermatt', 'hospental'] },
+  { id: 'klausen', name: 'Weg ins Schächental', via: ['altdorf', 'buerglen-ur', 'unterschaechen'] },
+  { id: 'reuss-links', name: 'Weg am linken Reussufer', via: ['fluelen', 'seedorf', 'attinghausen', 'erstfeld'] },
+  // Schwyz: vom Flecken an den See, nach Arth und Küssnacht, über Sattel nach Einsiedeln und in die March
+  { id: 'schwyz-brunnen', name: 'Weg nach Brunnen', via: ['schwyz', 'brunnen'] },
+  { id: 'schwyz-arth', name: 'Landstrasse Schwyz–Küssnacht', via: ['schwyz', 'steinen', 'arth', 'kuessnacht'] },
+  { id: 'muotatal', name: 'Weg ins Muotatal', via: ['schwyz', 'muotathal'] },
+  { id: 'pilgerweg', name: 'Pilgerweg nach Einsiedeln', via: ['steinen', 'sattel', 'einsiedeln', 'pfaeffikon'] },
+  { id: 'march', name: 'Weg durch die March', via: ['pfaeffikon', 'altendorf', 'lachen'] },
+  { id: 'gersau', name: 'Weg nach Gersau', via: ['brunnen', 'gersau'] },
+  // Unterwalden: vom Brünig durchs Sarneraatal nach Alpnach, von Stansstad nach Stans und ins Engelbergertal
+  { id: 'bruenig', name: 'Brünigweg', via: ['lungern', 'giswil', 'sachseln', 'sarnen', 'alpnach'] },
+  { id: 'kerns', name: 'Weg nach Kerns', via: ['sarnen', 'kerns', 'stans'] },
+  { id: 'engelbergertal', name: 'Weg ins Engelbergertal', via: ['stansstad', 'stans', 'wolfenschiessen', 'engelberg'] },
+  { id: 'nidwalden-see', name: 'Weg am Seeufer', via: ['stans', 'buochs', 'beckenried'] },
+  // Zug: Stadt, Baar und das Ennetsee, hinauf ins Ägerital
+  { id: 'zug-baar', name: 'Weg Zug–Baar–Menzingen', via: ['zug', 'baar', 'menzingen'] },
+  { id: 'ennetsee', name: 'Weg ins Ennetsee', via: ['zug', 'steinhausen', 'cham', 'huenenberg'] },
+  { id: 'risch', name: 'Weg nach Risch', via: ['cham', 'risch'] },
+  { id: 'aegerital', name: 'Weg ins Ägerital', via: ['zug', 'aegeri'] },
+  { id: 'walchwil', name: 'Weg nach Walchwil', via: ['zug', 'walchwil'] },
+  // Glarus: Landstrasse durchs Linthtal, ins Sernftal
+  { id: 'linthtal', name: 'Landstrasse durchs Glarnerland', via: ['bilten', 'niederurnen', 'naefels', 'netstal', 'glarus', 'schwanden', 'linthal'] },
+  { id: 'sernftal', name: 'Weg ins Sernftal', via: ['schwanden', 'matt', 'elm'] },
 ];
