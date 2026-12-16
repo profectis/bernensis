@@ -13,7 +13,7 @@ import { Effects, seedOf } from './effects.js';
 import { People } from './people.js';
 import { hex } from './palette.js';
 import { makeCanvas } from './pixels.js';
-import { drawText } from './font.js';
+import { drawText, textWidth, FONT_HEIGHT } from './font.js';
 import { armsCanvas } from './sprites/arms.js';
 import { hash2, valueNoise } from '../map/noise.js';
 import { PLACES_BY_ID } from '../data/places.js';
@@ -878,17 +878,19 @@ export class Renderer {
     const { width: cw, height: ch } = this.canvas;
     const onScreen = (sx, sy) => sx > -300 && sy > -50 && sx < cw + 300 && sy < ch + 50;
 
+    const labelBoxes = [];
     if (this.view.mode === 'overview' || z <= 2) {
       for (const l of m.labels) {
         const sx = ox + (l.x + 0.5) * TILE * z;
         const sy = oy + (l.y + 0.5) * TILE * z;
         if (!onScreen(sx, sy)) continue;
         const st = LABEL_STYLE[l.kind] ?? LABEL_STYLE.berg;
-        drawText(ctx, l.text, sx, sy - 5 * s, { scale: s, align: 'center', ...st });
+        const w = drawText(ctx, l.text, sx, sy - 5 * s, { scale: s, align: 'center', ...st });
+        labelBoxes.push({ x0: Math.round(sx - w / 2), y0: Math.round(sy - 5 * s), w, h: (FONT_HEIGHT + 2) * s });
       }
     }
 
-    if (this.view.mode === 'land') this.drawCantons(ctx, camera);
+    if (this.view.mode === 'land') this.drawCantons(ctx, camera, labelBoxes);
 
     for (const p of this.visiblePlaces()) {
       const r = this.placeRect(p);
@@ -913,12 +915,13 @@ export class Renderer {
   }
 
   /** Schweizer Karte: grosse Kantonswappen mit Namen (Grösse nach Fläche des Kantons). */
-  drawCantons(ctx, camera) {
+  drawCantons(ctx, camera, labelBoxes = []) {
     const m = this.map;
     const z = camera.zoom;
     const { ox, oy } = camera.origin();
     const s = this.labelScale;
     const focus = this.view.focusRegion ?? 0;
+    const items = [];
     m.regions.forEach((r, i) => {
       if (r.x === undefined) return;
       const canton = CANTONS_BY_ID[r.id];
@@ -926,9 +929,33 @@ export class Renderer {
       const k = Math.max(2, Math.round((r.tiles > 300 ? 5 : r.tiles > 90 ? 4 : 3) * z)); // ganzzahlig, auch bei halber Stufe
       const sx = ox + (r.x + 0.5) * TILE * z;
       const sy = oy + (r.y + 0.5) * TILE * z;
-      if (arms) ctx.drawImage(arms, Math.round(sx - (arms.width * k) / 2), Math.round(sy - arms.height * k + 2 * k), arms.width * k, arms.height * k);
+      const box = arms
+        ? { x0: Math.round(sx - (arms.width * k) / 2), y0: Math.round(sy - arms.height * k + 2 * k), w: arms.width * k, h: arms.height * k }
+        : { x0: Math.round(sx), y0: Math.round(sy), w: 0, h: 0 };
       const color = i + 1 === focus ? 'O' : canton?.playable ? 'p' : 'u';
-      drawText(ctx, r.name, sx, sy + 4 * k, { scale: s, align: 'center', color, outline: '0' });
+      items.push({ r, arms, k, sx, sy, box, color });
     });
+    // Erst alle Wappen, dann die Namen darüber – sonst verdeckt ein Wappen den Namen des Nachbarn
+    for (const it of items) if (it.arms) ctx.drawImage(it.arms, it.box.x0, it.box.y0, it.box.w, it.box.h);
+    const taken = [...labelBoxes, ...items.filter((it) => it.arms).map((it) => it.box)];
+    const hits = (b) => taken.some((t) => b.x0 < t.x0 + t.w + 1 && t.x0 < b.x0 + b.w + 1 && b.y0 < t.y0 + t.h + 1 && t.y0 < b.y0 + b.h + 1);
+    // Grosse Kantone zuerst; ein Name, der anstösst, weicht auf eine freie Seite seines Wappens aus
+    for (const it of [...items].sort((p, q) => (q.r.tiles ?? 0) - (p.r.tiles ?? 0))) {
+      const { k, sx, sy, box } = it;
+      const w = (textWidth(it.r.name) + 2) * s;
+      const h = (FONT_HEIGHT + 2) * s;
+      const mid = box.y0 + box.h / 2 - h / 2;
+      const spots = [
+        [sx - w / 2, sy + 4 * k],
+        [sx - w / 2, box.y0 - h - k],
+        [box.x0 + box.w + k, mid],
+        [box.x0 - k - w, mid],
+        [sx - w / 2, sy + 4 * k + h],
+        [sx - w / 2, box.y0 - 2 * h - k],
+      ].map(([x, y]) => ({ x0: Math.round(x), y0: Math.round(y), w, h }));
+      const spot = spots.find((b) => !hits(b)) ?? spots[0];
+      taken.push(spot);
+      drawText(ctx, it.r.name, spot.x0, spot.y0, { scale: s, color: it.color, outline: '0' });
+    }
   }
 }
