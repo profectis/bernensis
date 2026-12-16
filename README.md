@@ -123,6 +123,11 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   mit Karten vor der Juragewässerkorrektion (ohne Greyerzer- und Schiffenensee), Rivalen (Savoyen, Grafen von
   Greyerz, Bischof von Lausanne, Grafen von Frohburg, Buchegg und Thierstein), Wegen, Einleitungen und
   Ereignissen. Die Ortstexte aller Kantone sind jetzt gegen die gelesenen HLS-Artikel geprüft.
+- Meilenstein 13 (0.13.0), Basel, Schaffhausen, Appenzell: Damit sind alle 13 alten Orte spielbar. Basel (35 Orte),
+  Schaffhausen (22 Orte) und Appenzell (11 Orte) mit Karten, Rivalen (Fürstbischof von Basel, Grafen von Homberg und
+  Thierstein; Bischof von Konstanz, Habsburg-Laufenburg, Hohenklingen; Abt von St. Gallen, Herren von Rosenberg),
+  Wegen, Einleitungen und Ereignissen nach dem HLS. Glarus: Rivale Stift Schänis statt der 1288 ausgestorbenen Meier
+  von Windegg. Die Kantonsliste im Startfenster ist kompakter.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
