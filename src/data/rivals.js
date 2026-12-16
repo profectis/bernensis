@@ -278,8 +278,8 @@ export const RIVALS = [
   // --- St. Gallen (seit 0.13.1) ---
   {
     id: 'abt-sg', canton: 'stgallen', name: 'der Abt von St. Gallen', short: 'St. Gallen', color: 'F',
-    seats: ['wil-sg', 'rorschach'], arms: 'abtei-stgallen',
-    info: 'Der Fürstabt herrscht über das Land um sein Kloster und will es bis an den Rhein ausdehnen.',
+    seats: ['rorschach', 'altstaetten'], arms: 'abtei-stgallen',
+    info: 'Abt Wilhelm von Montfort ist Reichsfürst und Herr vieler Höfe; mit Habsburg liegt er um Wil im Krieg.',
   },
   {
     id: 'toggenburg', canton: 'stgallen', name: 'die Grafen von Toggenburg', short: 'Toggenburg', color: 'r',
@@ -289,11 +289,11 @@ export const RIVALS = [
   {
     id: 'werdenberg', canton: 'stgallen', name: 'die Grafen von Werdenberg', short: 'Werdenberg', color: 'P',
     seats: ['sargans', 'buchs-sg'],
-    info: 'Die Grafen am Alpenrhein halten Werdenberg und Sargans und den Weg nach Chur.',
+    info: 'Zwei Linien der Grafen halten am Alpenrhein Werdenberg und Sargans und den Weg nach Chur.',
   },
   {
     id: 'habsburg-sg', canton: 'stgallen', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'q',
-    seats: ['weesen', 'schmerikon'], arms: 'habsburg',
+    seats: ['weesen', 'walenstadt'], arms: 'habsburg',
     info: 'Zwischen Zürichsee und Walensee sichern die Habsburger den Weg nach Glarus und Chur.',
   },
 ];

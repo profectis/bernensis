@@ -2969,6 +2969,359 @@ export const INTROS = {
       'Bring die Höfe unter dem Säntis durch die Winter – und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
     ],
   },
+  // --- St. Gallen ---
+  'st-gallen': {
+    title: 'St. Gallen, im Frühjahr 1300',
+    text: [
+      'Rund um das Kloster des heiligen Gallus ist eine Stadt gewachsen, mit Markt, Spital und Mauer. Herr ist Abt Wilhelm von Montfort; vor neun Jahren hat er den Bürgern eine Handfeste gegeben, und ihr Rat führt ein eigenes Siegel.',
+      'Kaufleute tragen Leinwand vom Bodensee in ferne Länder. Doch der Abt liegt mit den Habsburgern im Streit, und Bürger und Kloster wollen nicht immer dasselbe.',
+      'Mache St. Gallen zum Herz des Landes zwischen Bodensee und Säntis – bis alle Orte ringsum auf die Stadt hören.',
+    ],
+  },
+  rapperswil: {
+    title: 'Rapperswil, im Frühjahr 1300',
+    text: [
+      'Auf einer Landzunge am Zürichsee steht die Burg der Grafen von Rapperswil über ihrem Städtchen. Herrin ist Gräfin Elisabeth, die Letzte ihres Hauses; vor vier Jahren hat sie Graf Rudolf von Habsburg-Laufenburg geheiratet.',
+      'Das Städtchen entstand, als der Weg über den Gotthard aufkam, und Bürger und Rat reden längst mit. Doch die Gräfin musste schon vieles verkaufen und hält ihre Herrschaft nur mit Mühe.',
+      'Halte Rapperswil zusammen und mache es stark, bevor es andere tun.',
+    ],
+  },
+  grabs: {
+    title: 'Grabs, im Frühjahr 1300',
+    text: [
+      'Wo die Alviergruppe ins Rheintal abfällt, liegt das Dorf Grabs. Seit einem halben Jahrhundert gehört es den Grafen von Werdenberg-Heiligenberg, deren Burg über dem nahen Städtchen Werdenberg wacht.',
+      'Die Kirche ist uralt, schon die Geschichten vom heiligen Gallus kennen sie, und auch die Leute aus Werdenberg gehen hier zur Messe. Man lebt von Vieh und Acker und muss das Land dem Berg und der Rheinebene abringen.',
+      'Bring Grabs durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'wil-sg': {
+    title: 'Wil, im Frühjahr 1300',
+    text: [
+      'Über der Thurebene stand bis vor acht Jahren das Städtchen des Abts von St. Gallen. Im Krieg mit Habsburg ging es 1292 unter, und auf Befehl Herzog Albrechts mussten die Leute ins nahe Schwarzenbach ziehen.',
+      'Wer hier neu beginnt, baut auf Trümmern und unter fremden Herren. Doch der Abt gibt seine Stadt nicht auf, und man spricht schon von Frieden.',
+      'Baue Wil aus den Trümmern neu auf und mache es grösser, als es je war.',
+    ],
+  },
+  rorschach: {
+    title: 'Rorschach, im Frühjahr 1300',
+    text: [
+      'Am Ufer des Bodensees liegt Rorschach, wo Schiffer und Fischer ihre Boote an Land ziehen. Seit über dreihundertfünfzig Jahren darf der Abt von St. Gallen hier Markt halten, Münzen schlagen und Zoll erheben.',
+      'Seine Dienstleute, die Herren von Rorschach, sind mächtig. Schifffahrt und Fischfang machen den Ort wichtig, doch eine Stadt ist er nie geworden.',
+      'Mache Rorschach zum Hafen des ganzen Landes am See.',
+    ],
+  },
+  altstaetten: {
+    title: 'Altstätten, im Frühjahr 1300',
+    text: [
+      'Am Westrand der Rheinebene hat Abt Berchtold von St. Gallen das alte Dorf mit einer Mauer umgeben; seit zwei Jahren heisst Altstätten in den Urkunden ein Städtchen. Den Besitz des Klosters verwalten die Herren von Altstätten.',
+      'Hier beginnt der Saumweg über den Stoss ins Appenzellerland. Zur Kirche St. Nikolaus kommt der Priester noch von Marbach, und über das Blutgericht wacht der Reichsvogt.',
+      'Mache Altstätten zum Tor zwischen Rheintal und Appenzell – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  rheineck: {
+    title: 'Rheineck, im Frühjahr 1300',
+    text: [
+      'Wo die Hügel nah an den alten Rhein treten, sperrt Rheineck den Weg zum Bodensee. Zwei Burgen wachen über das kleine Städtchen; es ist Reichsgut, und als Vögte sitzen die Herren von Rheineck, Dienstleute von Abt und Bischof.',
+      'Händler zahlen hier Zoll, und seit neun Jahren setzt eine Fähre nach Gaissau über. Doch das Reich ist weit, und bald könnte die Vogtei an einen Grafen verpfändet werden.',
+      'Mache Rheineck zum Schlüssel des Rheintals – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  berneck: {
+    title: 'Berneck, im Frühjahr 1300',
+    text: [
+      'In einer geschützten Mulde am Rand des unteren Rheintals liegt Berneck zwischen Hügeln. Grundherr ist der Abt von St. Gallen: Ihm gehören das Dorfgericht, die meisten Güter und die Kirche.',
+      'Über dem Dorf steht die Rosenburg. Die Kirche ist alt, doch das Dorf ist klein, und die Vögte im Rheintal wechseln oft.',
+      'Mache aus dem stillen Berneck einen Ort, von dem man im ganzen Rheintal spricht.',
+    ],
+  },
+  thal: {
+    title: 'Thal, im Frühjahr 1300',
+    text: [
+      'Zwischen Buchberg, Bodensee und den Hügeln des Vorderlandes liegt der alte Hof Thal. Er gehört zur Reichsvogtei Rheineck, und seine grosse Pfarrei reicht bis Rheineck und hinauf ins Vorderland.',
+      'Die Marienkirche ist uralt, und am Buchberg wachsen seit Jahrhunderten Reben. Doch Thal hat keine Burg, und entschieden wird in Rheineck.',
+      'Mache Thal zum Herz der Pfarrei – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  'marbach-sg': {
+    title: 'Marbach, im Frühjahr 1300',
+    text: [
+      'Zwischen Rebstein und Altstätten liegt der Hof Marbach am Rand der Rheinebene. Er gehört seit Jahrhunderten dem Kloster St. Gallen, das vor bald dreissig Jahren das Meieramt von den Herren von Hardegg zurückgekauft hat.',
+      'Die Kirche ist seit dem 8. Jahrhundert bezeugt und Mittelpunkt einer grossen Pfarrei, zu der auch Altstätten gehört. Doch das neue Städtchen nebenan wird wichtiger.',
+      'Mache Marbach stark, bevor es andere tun.',
+    ],
+  },
+  oberriet: {
+    title: 'Oberriet, im Frühjahr 1300',
+    text: [
+      'Am Westrand der Rheinebene, beim Montlingerberg, liegen die Höfe eines alten Reichshofs. Einst schenkte ihn der König dem Abt von St. Gallen, doch König Rudolf nahm ihn zurück und verpfändete ihn den Herren von Ramschwag.',
+      'Am Fels hängt die Höhlenburg Wichenstein, und auf Blatten steht eine junge Burg. Die Höfe halten sich an den Rand der Ebene, wo der Rhein sie nicht erreicht.',
+      'Bring Oberriet durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  sax: {
+    title: 'Sax, im Frühjahr 1300',
+    text: [
+      'Am Fuss der Kreuzberge liegt Sax, Mittelpunkt der Herrschaft der Freiherren von Sax. Ihre Burgen Sax, Forstegg und Frischenberg wachen über das Rheintal; eine andere Linie der Familie herrscht jenseits der Alpen im Misox.',
+      'Über die Saxerlücke führt ein Weg ins Appenzellerland. Die Herrschaft ist klein, doch der Weg und die Burgen geben ihr Gewicht.',
+      'Mache Sax stark, bevor es andere tun.',
+    ],
+  },
+  gams: {
+    title: 'Gams, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Alpsteins, wo der Zugang ins Toggenburg beginnt, liegt Gams. Es gehört den Freiherren von Sax, und die Leute sprechen noch romanisch.',
+      'Die Kirche ist uralt, ihre Pfarrei reicht bis ins oberste Toggenburg. Ein Saumpfad führt über die Saxerlücke nach Appenzell und St. Gallen.',
+      'Bring Gams durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'buchs-sg': {
+    title: 'Buchs, im Frühjahr 1300',
+    text: [
+      'In der Rheinebene unter dem Buchserberg liegt Buchs, alter Stammbesitz der Grafen von Werdenberg. Von ihrer Burg über dem nahen Städtchen Werdenberg aus herrschen sie über das Land.',
+      'Seit Jahrhunderten setzt hier eine Fähre über den Rhein nach Schaan. Doch der Fluss tritt oft über die Ufer, und auch der Bach aus dem Tobel bringt Hochwasser.',
+      'Mache Buchs zum Tor über den Rhein – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  sevelen: {
+    title: 'Sevelen, im Frühjahr 1300',
+    text: [
+      'Am Hang der Alvierkette, wo sie in die Rheinebene ausläuft, liegt Sevelen. Über der Kirche hat der Bischof von Chur vor fast fünfzig Jahren die Burg Herrenberg bauen lassen; ihm gehört auch der Hof.',
+      'Die Kirche vergibt das Kloster St. Luzi in Chur. Die Grafen von Werdenberg sind nah und mächtig, und bald könnte der Bischof Burg und Hof an sie verpfänden.',
+      'Mache Sevelen stark, bevor es andere tun.',
+    ],
+  },
+  wartau: {
+    title: 'Wartau, im Frühjahr 1300',
+    text: [
+      'Zwischen Sargans und Sevelen erhebt sich ein Burgberg aus der Rheinebene, und darauf steht seit gut siebzig Jahren eine Burg. Mit dem Meierhof Gretschins, der Kirche und der Fähre am Schollberg bildet sie eine kleine Herrschaft.',
+      'Wer die Burg gebaut hat, weiss man nicht sicher, wohl die Freiherren von Wildenberg. Die Grafen von Werdenberg in Sargans und in Werdenberg sind mächtige Nachbarn.',
+      'Mache Wartau stark, bevor es andere tun.',
+    ],
+  },
+  sargans: {
+    title: 'Sargans, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Gonzen, wo Rheintal und Seeztal sich treffen, liegt Sargans. Über dem jungen Städtchen mit eigenem Schultheissen steht das Schloss der Grafen von Werdenberg-Sargans.',
+      'Die Kirche St. Cassian ist uralt. Wer von Chur zum Walensee will, kommt hier vorbei, doch die Märkte von Feldkirch und Chur sind grösser.',
+      'Mache Sargans zum Herz des Landes zwischen Rhein und Walensee – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  mels: {
+    title: 'Mels, im Frühjahr 1300',
+    text: [
+      'Wo das Weisstannental ins Seeztal mündet, liegt Mels unter der Grafschaft Sargans. Auf der Burg Nidberg sitzen die Meier von Windegg und verwalten den Hof des Klosters Pfäfers.',
+      'Die Kirche St. Peter und Paul ist eine der ältesten im Land. Viele Klöster haben hier Güter, und jedes will mitreden.',
+      'Bring Mels durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  flums: {
+    title: 'Flums, im Frühjahr 1300',
+    text: [
+      'Im Seeztal unter den Flumserbergen liegt Flums, seit Jahrhunderten Besitz des Bischofs von Chur. Sein Vogt hat die Burg Gräpplang beim Dorf.',
+      'Die Kirche St. Justus ist uralt, und in der Jakobskapelle bei der Burg leuchtet ein farbiges Glasfenster. Eben werden ihre Wände neu bemalt.',
+      'Mache Flums stark, bevor es andere tun.',
+    ],
+  },
+  walenstadt: {
+    title: 'Walenstadt, im Frühjahr 1300',
+    text: [
+      'Am Ostende des Walensees, unter den Wänden der Churfirsten, liegt das Städtchen Walenstadt mit Markt und Schultheiss. Seit siebzehn Jahren gehört es den Habsburgern; nur zur Zeit der Märkte richten die Grafen von Werdenberg-Sargans.',
+      'Hier wechseln die Waren vom Schiff auf den Weg nach Chur. Bald wird die neue Kirche geweiht, doch das Land zwischen See und Fels ist schmal.',
+      'Mache Walenstadt zum Hafen zwischen Zürich und Chur – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  ragaz: {
+    title: 'Ragaz, im Frühjahr 1300',
+    text: [
+      'Wo die Tamina aus ihrer Schlucht in die Rheinebene tritt, liegt der Hof Ragaz. Er gehört der Abtei Pfäfers; ihre Vögte, die Herren von Wildenberg, sitzen auf der Burg Freudenberg.',
+      'Hier kreuzen sich die Wege über die Bündner Pässe. Weit hinten in der Schlucht quillt warmes Wasser aus dem Fels, doch noch steht dort kein Badehaus.',
+      'Bring Ragaz durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  pfaefers: {
+    title: 'Pfäfers, im Frühjahr 1300',
+    text: [
+      'Hoch auf einer Terrasse über dem Rheintal steht seit über fünfhundert Jahren das Kloster Pfäfers. Der Abt ist Reichsfürst und Herr über das Taminatal, und die Burg Wartenstein auf dem Felskopf schützt das Kloster.',
+      'Seit einem halben Jahrhundert kennt man das warme Wasser, das tief in der Taminaschlucht aus dem Fels quillt. Doch die Wege hinauf sind steil, und Ackerland ist rar.',
+      'Mache Pfäfers zum Herz des Taminatals – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  lichtensteig: {
+    title: 'Liechtensteig, im Frühjahr 1300',
+    text: [
+      'Auf einem Felssporn über der Thur, am Fuss der Wasserfluh, haben die Grafen von Toggenburg ein Städtchen angelegt. Wil und ihre alte Stammburg haben sie an den Abt verloren; nun bauen sie hier, nahe ihrer Burg Neu-Toggenburg, ihre Macht neu auf.',
+      'Noch gehört das Städtchen zur Pfarrei Wattwil, und der Markt ist klein. Doch es ist der einzige feste Ort im ganzen Tal.',
+      'Mache Lichtensteig zum Herz des Toggenburgs – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  wattwil: {
+    title: 'Wattwil, im Frühjahr 1300',
+    text: [
+      'Wo sich die Wege durch das Toggenburg kreuzen, liegt an der Thur der alte Meierhof Wattwil. Er ist Mittelpunkt der Gotteshausleute des Klosters St. Gallen, und über dem Dorf hat ein Dienstmann des Abts die Burg Iberg gebaut.',
+      'Die Andreaskirche ist Mutterkirche vieler Orte, auch die Leute aus Lichtensteig gehen hier zur Messe. Im Wald darüber leben Einsiedler, und nebenan bauen die Toggenburger ihr Städtchen.',
+      'Mache Wattwil stark, bevor es andere tun.',
+    ],
+  },
+  'kirchberg-sg': {
+    title: 'Kirchberg, im Frühjahr 1300',
+    text: [
+      'Auf einem Hochplateau im äussersten Norden des Toggenburgs liegt Kirchberg mit seiner Kirche. Ringsum leben Leute des Klosters St. Gallen, Leute der Grafen von Toggenburg und auch Freie, und Abt und Grafen ringen um jeden Hof.',
+      'Viele kleine Dienstleute haben im Land ihre Burgen, und auf der Alt-Toggenburg sassen einst die Grafen selbst. Wer hier Herr sein will, muss mit beiden Seiten rechnen.',
+      'Bring Kirchberg durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  buetschwil: {
+    title: 'Bütschwil, im Frühjahr 1300',
+    text: [
+      'Links der Thur, im unteren Toggenburg, liegt der alte Hof Bütschwil. Er gehörte dem Kloster St. Gallen, doch vor zwanzig Jahren hat der Abt ihn den Grafen von Werdenberg verpfändet.',
+      'Im Dorf steht eine Kapelle, zur Pfarrkirche geht man nach Ganterschwil. Die neuen Herren sitzen weit weg im Rheintal.',
+      'Bring Bütschwil durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  mosnang: {
+    title: 'Mosnang, im Frühjahr 1300',
+    text: [
+      'Im Hügelland westlich der Thur, unter der Hulftegg, liegt Mosnang. Die hohe Gerichtsbarkeit halten die Grafen von Toggenburg.',
+      'Die Kirche St. Georg hat einen Turm aus der Zeit um 1200, und seit einem Vierteljahrhundert ist sie Pfarrkirche. Das Dorf ist bäuerlich und klein.',
+      'Bring Mosnang durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  nesslau: {
+    title: 'Nesslau, im Frühjahr 1300',
+    text: [
+      'Im oberen Toggenburg, wo die Thur zwischen Speer und Stockberg fliesst, liegen die Höfe Nesslau und Zum Wasser. Vor knapp vierzig Jahren hat Ritter Heinrich von Kempten Land und Gericht dem Kloster St. Johann verkauft.',
+      'Die Kirche ist klein, das Tal eng, und das Kloster weiter oben ist nun Herr. Wer hier lebt, muss mit Wald und Berg auskommen.',
+      'Bring Nesslau durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'alt-st-johann': {
+    title: 'St. Johann im Thurtal, im Frühjahr 1300',
+    text: [
+      'Im Talkessel der obersten Thur, zwischen Churfirsten und Alpstein, steht das Benediktinerkloster St. Johann. Seit 1231 ist es ein Reichskloster, und der Abt ist Herr über Gericht und Höfe im oberen Toggenburg.',
+      'Seit dem Ende der Staufer hat das Kloster viel Besitz verloren, und die Grafen von Toggenburg sind nicht mehr seine Vögte. An den Hängen ringsum liegen weite Alpen.',
+      'Mache das Kloster stark, bevor es andere tun.',
+    ],
+  },
+  'gossau-sg': {
+    title: 'Gossau, im Frühjahr 1300',
+    text: [
+      'In der Ebene zwischen Glatt und Sitter, wo sich die Wege nach Zürich und nach Appenzell kreuzen, liegt Gossau. Vom Kelnhof aus verwaltet das Kloster St. Gallen seit Jahrhunderten eine weite Mark; das Gericht gehört dem Abt, die Vogtei dem Reich.',
+      'Die Kirche gehört dem Kloster seit Jahrhunderten. An der Glatt sitzen die Giel von Glattburg auf der Burg Helfenberg.',
+      'Mache Gossau stark, bevor es andere tun.',
+    ],
+  },
+  flawil: {
+    title: 'Flawil, im Frühjahr 1300',
+    text: [
+      'Am Rand des Untertoggenburgs, wo die Glatt die Grenze zum Land des Abts zieht, liegt Flawil mit seiner Kapelle. Das Kloster St. Gallen hat hier seit alter Zeit Güter, doch auch die Grafen von Toggenburg reden mit.',
+      'Zur Pfarrkirche gehen die Leute nach Oberglatt, wo ein Leutpriester wirkt. Das Dorf ist klein, und wer es zusammenhält, kann es weit bringen.',
+      'Bring Flawil durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  oberbueren: {
+    title: 'Oberbüren, im Frühjahr 1300',
+    text: [
+      'An Thur und Glatt liegt Oberbüren mit seiner alten Kirche. Die Pfarrei gehört den Schenken von Glattburg und von Landegg, die dem Abt von St. Gallen als Schenken dienen.',
+      'Schon vor vierhundert Jahren stand hier eine Kirche. Auf dem Fels der Glattburg haben Menschen schon in ferner Vorzeit gewohnt.',
+      'Mache Oberbüren stark, bevor es andere tun.',
+    ],
+  },
+  niederbueren: {
+    title: 'Niederbüren, im Frühjahr 1300',
+    text: [
+      'Am rechten Rand der Thurebene liegt Niederbüren, die Weiler dahinter in den Hügeln. Seit über dreissig Jahren hat das Dorf eine eigene Pfarrkirche.',
+      'Ein grosser Herr ist nicht zu sehen, kleine Ritter wie die von Lindenberg und von Rätenberg teilen sich Güter und Rechte. Wer das Dorf zusammenhält, kann es weit bringen.',
+      'Bring Niederbüren durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  waldkirch: {
+    title: 'Waldkirch, im Frühjahr 1300',
+    text: [
+      'An der Strasse nach Bischofszell liegt Waldkirch mit seiner Kirche St. Blasius. Das Land gehört seit alter Zeit dem Kloster St. Gallen, doch seit gut zwanzig Jahren haben die Herren von Ramschwag hier das Sagen.',
+      'Der Abt hat seine Rechte nicht vergessen. Zwischen Kloster und Rittern muss klug sein, wer hier etwas werden will.',
+      'Mache Waldkirch stark, bevor es andere tun.',
+    ],
+  },
+  wittenbach: {
+    title: 'Witebach, im Frühjahr 1300',
+    text: [
+      'Nördlich der Stadt St. Gallen liegen die Höfe von Witebach im Hügelland. Sie gehören zu einem Meieramt des Klosters St. Gallen.',
+      'Zur Messe gehen die meisten nach St. Laurenzen in der Stadt, im Kappelhof steht eine kleine Kirche. Noch sind es einzelne Höfe, bald sollen Weiler daraus werden.',
+      'Bring Wittenbach durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  goldach: {
+    title: 'Goldach, im Frühjahr 1300',
+    text: [
+      'Am alten Römerweg von Arbon nach Bregenz steigt Goldach vom Bodensee zum Rorschacherberg hinauf. Unten hat das Kloster St. Gallen Güter, und die Herren von Rorschach sind Vögte; oben herrschen für den Bischof von Konstanz die Herren von Sulzberg.',
+      'Die Kirche St. Mauritius ist Mittelpunkt einer weiten Pfarrei. Auf der Burg Sulzberg sitzen die Verwalter des Bischofs.',
+      'Mache Goldach stark, bevor es andere tun.',
+    ],
+  },
+  steinach: {
+    title: 'Steinach, im Frühjahr 1300',
+    text: [
+      'Wo die Steinach in den Bodensee fliesst, hat das Kloster St. Gallen seit Jahrhunderten einen Hafen für Pilger und Waren. Auf der Steinerburg sitzen die Herren von Steinach mit Gütern und Rechten im oberen Dorf.',
+      'Die Kirche gehört auch den Leuten von Tübach. Die Schiffe bringen Leben, doch die Herrschaft ist geteilt.',
+      'Mache Steinach zum Hafen des Klosters – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  uznach: {
+    title: 'Uznach, im Frühjahr 1300',
+    text: [
+      'Auf einem Hügel am Nordrand der Linthebene haben die Grafen von Toggenburg ein Städtchen gebaut, unweit der alten Galluskirche. Seit zwei Jahren hat es einen Schultheissen, und ein Markt bringt Leben.',
+      'Hier teilt sich der Weg zum Walensee und über den Ricken ins Toggenburg. Die Grafen bauen ihre Macht aus, doch die Habsburger im Gaster sind nah.',
+      'Mache Uznach zum Herz des Landes an der Linth – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  schaenis: {
+    title: 'Schänis, im Frühjahr 1300',
+    text: [
+      'Am Rand der Linthebene, unter den Alpen am Speer, steht das adlige Damenstift Schänis. Graf Hunfrid hat es vor fast fünfhundert Jahren zu Ehren von Reliquien des Heiligen Kreuzes gegründet; die Äbtissin ist Grundherrin im ganzen Gaster.',
+      'Die Stiftsdamen stammen aus Rittergeschlechtern in Schwaben und im Elsass. Über Blut und Krieg aber gebieten die Habsburger, und ihr Ammann sitzt auf der Burg Niederwindegg.',
+      'Mache Schänis stark, bevor es andere tun.',
+    ],
+  },
+  weesen: {
+    title: 'Wesen, im Frühjahr 1300',
+    text: [
+      'Wo die Maag den Walensee verlässt, liegt das ummauerte Städtchen Wesen, Hafen und Brückenort zugleich. Es gehört den Habsburgern: König Rudolf erbte die beiden Höfe Ober- und Niederweesen und hat das Städtchen wohl gefördert.',
+      'Zwischen den Höfen steht ein Frauenkloster, das die Grafen von Rapperswil beschenkt haben. Seit alter Zeit legen hier Schiffe an, und der See nährt die Fischer.',
+      'Mache Wesen zum Hafen am Walensee – bis alle Orte ringsum auf dich hören.',
+    ],
+  },
+  kaltbrunn: {
+    title: 'Kaltbrunn, im Frühjahr 1300',
+    text: [
+      'Auf Schuttkegeln am Rand der Linthebene liegt Kaltbrunn. Seit mehr als dreieinhalb Jahrhunderten gehört der Dinghof dem Kloster Einsiedeln, und seine Meier verwalten ihn.',
+      'Die Georgskirche ist alt, und über dem Dorf steht die Burg Bibiton. Als einziges Dorf im Gaster gehört Kaltbrunn nicht dem Stift Schänis.',
+      'Bring Kaltbrunn durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'benken-sg': {
+    title: 'Benken, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Benkner Büchels zieht sich das Dorf Benken durch die Linthebene. Der Hof gehört dem Damenstift Schänis, Landesherren sind die Habsburger mit ihrem Sitz auf der Wandelburg.',
+      'Vor Jahrhunderten stand hier ein Kloster, an dem der heilige Meinrad lehrte. Die Seen ringsum verlanden, und wo Wasser war, wird es Land.',
+      'Bring Benken durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  schmerikon: {
+    title: 'Schmerikon, im Frühjahr 1300',
+    text: [
+      'Am oberen Ende des Zürichsees liegt das Dorf Schmerikon. Grundherrin ist das Stift Schänis, doch das Dorf gehört zur Grafschaft Uznach der Grafen von Toggenburg.',
+      'Seit fast fünfzig Jahren halten die Dorfleute als Genossenschaft zusammen. Über den See geht es nach Rapperswil und Zürich.',
+      'Mache Schmerikon stark, bevor es andere tun.',
+    ],
+  },
+  amden: {
+    title: 'Amden, im Frühjahr 1300',
+    text: [
+      'Hoch über dem Nordufer des Walensees liegt Amden auf einer sonnigen Terrasse. Die Leute sind Gotteshausleute des Stifts Schänis, und über das Gaster herrschen die Habsburger.',
+      'Im Dorf steht eine Galluskirche, doch zur Pfarrei gehört man nach Schänis. Die Alpen sind der Reichtum des Ortes, und um sie wird gestritten.',
+      'Bring Amden durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -3353,6 +3706,51 @@ export const START_INFO = {
   schwellbrunn: 'Holz und Weide auf der Höhe, kaum Ackerland, harte Winter.',
   gonten: 'Weide und Moor, kaum Ackerland, lange Winter. Appenzell ist nah.',
   schwende: 'Alpen und Vieh unter dem Säntis, Holz und Stein, kaum Ackerland, harte Winter.',
+  // St. Gallen
+  'st-gallen': 'Handel und Markt blühen, das Kloster bringt Ansehen. Ackerland ist knapp.',
+  rapperswil: 'Handel am Weg zum Gotthard, die Burg schützt. Wenig Ackerland auf der Landzunge.',
+  grabs: 'Vieh und Acker, Holz am Berg. Der Rhein bedroht die Ebene, die Grafenburg ist nah.',
+  'wil-sg': 'Ein zerstörtes Städtchen: viel aufzubauen, gutes Land an der Thur, aber unsichere Herren.',
+  rorschach: 'Fischerei und Markt am Bodensee bringen Handel. Weniger Ackerland.',
+  altstaetten: 'Ackerland in der Rheinebene, Handel über den Stoss, die Mauer schützt.',
+  rheineck: 'Zoll und Handel am Rhein, die Burg schützt. Wenig Ackerland im Engpass.',
+  berneck: 'Gutes Land in geschützter Lage, die Burg über dem Ort schützt. Ein kleines Dorf.',
+  thal: 'Reben am Buchberg und Land am See. Keine Burg schützt den Ort.',
+  'marbach-sg': 'Ackerland am Rand der Rheinebene, die alte Kirche bringt Ansehen. Keine Burg.',
+  oberriet: 'Burgen am Fels schützen, Land am Rand der Ebene. Der Rhein ist nah.',
+  sax: 'Burgen schützen, Wald und Stein am Berg. Wenig Ackerland unter den Kreuzbergen.',
+  gams: 'Vieh und Wald am Berg, ein Saumweg bringt Handel. Wenig Ackerland.',
+  'buchs-sg': 'Ackerland in der Ebene und eine Fähre über den Rhein, doch oft Hochwasser.',
+  sevelen: 'Land am Hang und in der Ebene, die Burg schützt. Die Grafen sind nah.',
+  wartau: 'Die Burg schützt, eine Fähre bringt Handel. Wenig Ackerland zwischen Fels und Rhein.',
+  sargans: 'Die Burg schützt, der Weg nach Chur bringt Handel. Stein und Wald am Gonzen.',
+  mels: 'Viel Land und Wald im Tal, die Burg schützt. Viele Herren reden mit.',
+  flums: 'Wald und Alpen am Berg, die Burg schützt. Die Ebene der Seez ist schmal.',
+  walenstadt: 'Handel und Fischfang am See. Wenig Ackerland zwischen See und Fels.',
+  ragaz: 'Handel am Weg zu den Pässen, die Burg schützt. Ackerland in der Ebene.',
+  pfaefers: 'Das Kloster bringt Ansehen, Wald und Alpen ringsum. Wenig Ackerland, harte Winter.',
+  lichtensteig: 'Ein festes Städtchen über der Thur, Wald ringsum. Wenig Ackerland.',
+  wattwil: 'Ackerland an der Thur und Wald an den Hängen. Wege kreuzen sich hier.',
+  'kirchberg-sg': 'Ackerland auf dem Hochplateau, Wald ringsum. Zwei Herren streiten um das Land.',
+  buetschwil: 'Ackerland an der Thur und Wald an den Hängen. Die Herren sind fern.',
+  mosnang: 'Ein Bauerndorf im Hügelland: Wald und Weiden, wenig Handel.',
+  nesslau: 'Wald und Weiden im engen Tal, wenig Ackerland und lange Winter.',
+  'alt-st-johann': 'Alpen und Wald im hohen Tal, das Kloster bringt Ansehen. Kaum Ackerland.',
+  'gossau-sg': 'Gutes Ackerland in der Ebene, Wege kreuzen sich. Die Burg an der Glatt schützt.',
+  flawil: 'Ackerland an der Glatt, wenig Handel. Ein kleines Dorf zwischen zwei Herren.',
+  oberbueren: 'Ackerland an Thur und Glatt, die Burgen schützen. Wenig Handel.',
+  niederbueren: 'Ackerland an der Thur, Wald in den Hügeln. Keine Burg schützt.',
+  waldkirch: 'Ackerland und Wald im Hügelland. Zwischen Abt und Rittern.',
+  wittenbach: 'Verstreute Höfe mit Ackerland und Wald, die Stadt ist nah.',
+  goldach: 'Land vom See bis zum Berg, die Burg schützt. Zwei Herren teilen das Dorf.',
+  steinach: 'Ein Hafen am See bringt Handel, die Burg schützt. Wenig Ackerland.',
+  uznach: 'Handel an der Weggabelung, Ackerland am Rand der Linthebene.',
+  schaenis: 'Das Stift bringt Ansehen, dazu Alpen und Ackerland am Rand der Linthebene.',
+  weesen: 'Fischerei und Schiffe am See, die Mauer schützt. Wenig Ackerland.',
+  kaltbrunn: 'Ackerland am Rand der Ebene, Wald am Hang. Ein fernes Kloster ist Herr.',
+  'benken-sg': 'Ackerland und nasse Wiesen in der Linthebene. Die Burg der Habsburger schützt.',
+  schmerikon: 'Fischerei und Schiffe am See, Ackerland am Ufer. Keine Burg schützt.',
+  amden: 'Alpen und Vieh auf der Sonnenterrasse, kaum Ackerland. Steile Wege zum See.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -3489,6 +3887,13 @@ export const REALM_TEXTS = {
       title: 'Das ganze Appenzellerland',
       text: [
         'Von Herisau und Schwellbrunn im Hinterland bis Trogen am Gäbris, von Teufen bis Schwende unter dem Säntis hören alle Orte auf {ort}. Über den Hügeln vor dem Alpstein weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    stgallen: {
+      title: 'Das ganze St. Galler Land',
+      text: [
+        'Von Rorschach am Bodensee bis Pfäfers über der Tamina, von Rapperswil am Zürichsee bis St. Johann im Thurtal hören alle Orte auf {ort}. Vom Säntis bis zum Walensee weht nun ein einziges Banner.',
         'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
       ],
     },
@@ -4439,6 +4844,48 @@ export const EVENTS = [
       { label: 'Das Vieh ins Tal holen', effects: { share: { nahrung: -0.02 } } },
       { label: 'Heu und Brennholz hinauftragen', cost: { brennholz: 10 }, effects: { influence: 1 } },
       { label: 'Abwarten und hoffen', effects: { share: { nahrung: -0.06 }, influence: -1 } },
+    ],
+  },
+  {
+    id: 'sg-leinwand',
+    title: 'Leinwand für die Fremde',
+    places: ['st-gallen', 'rorschach', 'goldach', 'steinach', 'wittenbach', 'gossau-sg', 'waldkirch'],
+    text: 'Kaufleute aus St. Gallen ziehen mit Ballen von Bodenseeleinwand in ferne Städte. In {ort} suchen sie Proviant und Fuhrleute für den langen Weg.',
+    when: { months: [3, 4, 5, 6, 7, 8] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Proviant verkaufen', cost: { nahrung: 10 }, effects: { money: 360 } },
+      { label: 'Fuhrleute stellen', cost: { nahrung: 4 }, effects: { influence: 2, money: 180 } },
+      { label: 'Die Händler ziehen lassen', effects: { influence: 0 } },
+    ],
+  },
+  {
+    id: 'sg-rhein',
+    title: 'Der Rhein steigt',
+    places: ['buchs-sg', 'grabs', 'sevelen'],
+    text: 'Nach Schnee und Regen tritt der Rhein über die Ufer. Das Wasser steht in den Äckern der Ebene unter {ort}, und das Korn droht zu faulen.',
+    when: { months: [5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Alle Hände an die Ufer', cost: { holz: 15, nahrung: 5 }, effects: { influence: 2 } },
+      { label: 'Vieh und Vorräte auf den Berg retten', effects: { share: { nahrung: -0.05 } } },
+      { label: 'Warten, bis das Wasser sinkt', effects: { share: { nahrung: -0.1 }, influence: -1 } },
+    ],
+  },
+  {
+    id: 'sg-walensee',
+    title: 'Schiffe am Walensee',
+    places: ['weesen', 'walenstadt', 'amden'],
+    text: 'Schiffer bringen Waren über den Walensee nach {ort}. Sie suchen Lagerplatz und Leute, die die Ballen auf den Weg weitertragen.',
+    when: { months: [3, 4, 5, 6, 7, 8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Waren umladen gegen Lohn', cost: { nahrung: 4 }, effects: { influence: 1, money: 240 } },
+      { label: 'Zoll verlangen', effects: { influence: -2, money: 360 } },
+      { label: 'Fisch gegen Salz tauschen', cost: { nahrung: 6 }, effects: { influence: 1, money: 120 } },
     ],
   },
 ];
