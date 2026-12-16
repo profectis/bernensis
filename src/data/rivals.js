@@ -234,51 +234,46 @@ export const RIVALS = [
   },
   // --- Basel (seit 0.13.0) ---
   {
-    id: 'bischof-basel', canton: 'basel', name: 'der Fürstbischof von Basel', short: 'Fürstbischof', color: 'q',
+    id: 'bischof-basel', canton: 'basel', name: 'der Fürstbischof von Basel', short: 'Bischof', color: 'q',
     seats: ['laufen', 'arlesheim'], arms: 'fuerstbistum-basel',
-    info: 'Der Bischof ist Herr der Stadt und greift vom Birstal aus nach dem Land.',
+    info: 'Stadtherr von Basel; kauft im Birseck, im Sisgau und an der Birs Herrschaften und gibt sie als Lehen aus.',
   },
   {
     id: 'homberg', canton: 'basel', name: 'die Grafen von Homberg', short: 'Homberg', color: 'r',
     seats: ['laeufelfingen', 'muttenz'],
-    info: 'Von der Homburg über dem Hauensteinweg halten die Grafen Liestal und das Ergolztal.',
+    info: 'Frohburger Zweig auf Neu-Homberg über Läufelfingen; Liestal, Muttenz und der Wartenberg gehören ihnen.',
   },
   {
     id: 'thierstein-bs', canton: 'basel', name: 'die Grafen von Thierstein', short: 'Thierstein', color: 'P',
     seats: ['pfeffingen'],
-    info: 'Von Pfeffingen aus mehren die Grafen ihre Lehen am Blauen und im Sisgau.',
+    info: 'Lehensleute des Bischofs auf Burg Pfeffingen, Pfalzgrafen des Domstifts; Rechte bis ins obere Ergolztal.',
   },
   // --- Schaffhausen (seit 0.13.0) ---
   {
     id: 'konstanz-sh', canton: 'schaffhausen', name: 'der Bischof von Konstanz', short: 'Konstanz', color: 'P',
     seats: ['neunkirch', 'hallau'], arms: 'konstanz',
-    info: 'Im Klettgau gehören dem Bischof Neunkirch und Hallau, und er will mehr.',
+    info: 'Er kaufte Neunkirch und baute dort ein Städtchen; nun will er auch über Hallau Schirmherr sein.',
   },
   {
     id: 'laufenburg-sh', canton: 'schaffhausen', name: 'die Grafen von Habsburg-Laufenburg', short: 'Laufenburg', color: 'r',
-    seats: ['wilchingen', 'schleitheim'], arms: 'habsburg',
-    info: 'Als Landgrafen im Klettgau richten die Grafen über Dörfer am Randen.',
+    seats: ['wilchingen', 'gaechlingen'], arms: 'habsburg',
+    info: 'Als Landgrafen im Klettgau halten sie das Hochgericht über die Dörfer der Ebene.',
   },
   {
     id: 'hohenklingen', canton: 'schaffhausen', name: 'die Freiherren von Hohenklingen', short: 'Klingen', color: 'F',
-    seats: ['ramsen', 'hemishofen'],
-    info: 'Von ihrer Burg über Stein am Rhein schützen und schröpfen die Freiherren das Kloster.',
+    seats: ['stein-am-rhein', 'hemishofen'],
+    info: 'Von ihrer Burg über Stein sind sie Vögte des Klosters St. Georgen und Herren am Untersee.',
   },
   // --- Appenzell (seit 0.13.0) ---
   {
     id: 'stgallen-ap', canton: 'appenzell', name: 'der Abt von St. Gallen', short: 'St. Gallen', color: 'F',
     seats: ['hundwil', 'trogen'], arms: 'abtei-stgallen',
-    info: 'Das Land gehört dem Kloster; seine Ammänner ziehen Zinsen und Fälle ein.',
+    info: 'Abt Wilhelm von Montfort ist Herr der Gotteshausleute; seine Ammänner sitzen in den Ämtern des Landes.',
   },
   {
     id: 'rosenberg', canton: 'appenzell', name: 'die Herren von Rosenberg', short: 'Rosenberg', color: 'r',
-    seats: ['schwellbrunn'],
-    info: 'Die Dienstleute des Abts sitzen auf ihrer Burg über Herisau und bauen ihre eigene Herrschaft.',
-  },
-  {
-    id: 'habsburg-ap', canton: 'appenzell', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'P',
-    seats: ['oberegg'], arms: 'habsburg',
-    info: 'Die Habsburger suchen Vogteien rund um das Kloster.',
+    seats: ['herisau', 'schwellbrunn'],
+    info: 'Die Rorschacher Dienstleute des Abts halten das Meieramt Herisau und bauen sich eine eigene Hausmacht auf.',
   },
 ];
 

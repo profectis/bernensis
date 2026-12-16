@@ -2422,6 +2422,553 @@ export const INTROS = {
       'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
     ],
   },
+  // --- Basel ---
+  basel: {
+    title: 'Basel, im Frühjahr 1300',
+    text: [
+      'Am Rhein, wo der Birsig mündet, steht das Münster des Bischofs oben auf dem Hügel, den man hier „auf Burg“ nennt. Der Fürstbischof ist Stadtherr und setzt den Rat ein; neben seinem Vogt und dem Schultheissen führt ein Bürgermeister die Gemeinde.',
+      'Über die Rheinbrücke, die Bischof Heinrich von Thun bauen liess, geht es nach Kleinbasel am anderen Ufer. Rund 6000 Menschen leben hier, Basler Schiffe fahren rheinabwärts. Doch die Ritter sind in zwei Lager gespalten, und Habsburg wirbt um die Stadt.',
+      'Mache Basel zum Haupt des Landes am Rheinknie – bis Sisgau und Birstal auf die Stadt hören.',
+    ],
+  },
+  liestal: {
+    title: 'Liestal, im Frühjahr 1300',
+    text: [
+      'Auf einem Sporn zwischen Ergolz und Orisbach liegt das ummauerte Städtchen, nahe der Stelle, wo die Frenke in die Ergolz fliesst. Die Frohburger haben es vor sechzig Jahren zur Stadt gemacht; heute gehört es Graf Hermann von Homberg, und ein Schultheiss spricht Recht.',
+      'Bei der Kirche St. Martin halten die Bürger Markt, und innerhalb der Mauern dreht sich eine Mühle. Gleich vor der Stadt teilen sich die Wege über die beiden Hauensteinpässe. Doch Graf Hermann hat keinen Sohn, und der Bischof von Basel wartet schon.',
+      'Mache Liestal zum festen Ort an der Ergolz, auf den bald das ganze Tal hört.',
+    ],
+  },
+  langenbruck: {
+    title: 'Langenbruck, im Frühjahr 1300',
+    text: [
+      'Oben am Oberen Hauenstein liegt das Dorf an der Passstrasse, die zum grossen Weg an den Gotthard gehört. Seit langem sind die Grafen von Frohburg hier Herren; vor gut 150 Jahren haben sie gleich nebenan das Kloster Schöntal gestiftet.',
+      'Im Kloster beten heute Benediktinerinnen, ihre Kirche wurde 1187 geweiht. Die Johanneskapelle im Dorf ist noch weit älter, und alles Leben hier oben hängt an der Strasse über den Pass.',
+      'Bring das Dorf am Pass durch die Winter und mache es zu mehr als einer Raststation.',
+    ],
+  },
+  waldenburg: {
+    title: 'Waldenburg, im Frühjahr 1300',
+    text: [
+      'Im felsigen Engpass des vorderen Frenkentals sperrt das Städtchen die Strasse zum Oberen Hauenstein. Darüber steht auf der Gerstelfluh die Burg der Frohburger, die Waldenburg seit 1265 als Lehen des Bischofs von Basel halten.',
+      'Weil die Mauern das ganze Tal abriegeln, entgeht kein Fuhrmann dem Zoll. Wirte, Schmiede, Sattler und Seiler leben vom Verkehr über den Pass. Für Äcker bleibt zwischen den Felsen kaum Platz.',
+      'Mache Waldenburg zum Schlüssel des Passes, an dem keiner vorbeikommt.',
+    ],
+  },
+  sissach: {
+    title: 'Sissach, im Frühjahr 1300',
+    text: [
+      'Im Talgrund an der Ergolz liegt Sissach, wo die Wege zur Schafmatt und zum Unteren Hauenstein abgehen. Hier ist der Hauptort des Sisgaus mit Gericht und Landtag; Rechte im Dorf haben Homberger, Frohburger, Thiersteiner, Habsburger und das Kloster Schöntal.',
+      'Die Kirche St. Jakob ist eine der ältesten Landkirchen weit und breit. Über dem Dorf wacht seit einem halben Jahrhundert die Burg Bischofstein der Eptinger. Doch wo so viele Herren mitreden, ist jeder Schritt schwer.',
+      'Mache Sissach zum Herz des Sisgaus, auf das alle Täler ringsum hören.',
+    ],
+  },
+  gelterkinden: {
+    title: 'Gelterkinden, im Frühjahr 1300',
+    text: [
+      'Wo der Eibach in die Ergolz fliesst, liegt Gelterkinden inmitten vieler Einzelhöfe. Ein Herrenhof mit Rechten und dem Kirchensatz gehört den Grafen von Frohburg und von Thierstein; auch das Basler Kloster St. Alban hat hier viel Land.',
+      'Die Kirche St. Peter ist alt und Mutterkirche für mehrere Nachbardörfer. Getreide gedeiht hier gut, doch die Herren teilen sich das Dorf, und jeder will seinen Teil.',
+      'Bring das Dorf durch die Winter und mache es zum ersten Ort im oberen Ergolztal.',
+    ],
+  },
+  rothenfluh: {
+    title: 'Rothenfluh, im Frühjahr 1300',
+    text: [
+      'Ringförmig drängen sich die Höfe dort, wo der Dübach in die Ergolz mündet. Das Dorf gehört dem Basler Domkapitel; als dessen Lehensleute teilen sich die Grafen von Thierstein und die Münch von Münchenstein die Herrschaft.',
+      'Hier verläuft die Grenze zwischen Sisgau und Frickgau, und je nach Tatort richtet der eine oder der andere Landgraf. Zur Pfarrei gehören zwei Kirchen, eine davon St. Georg westlich des Dorfes.',
+      'Bring das Grenzdorf durch die Winter und mache es stark, bevor andere es tun.',
+    ],
+  },
+  oltingen: {
+    title: 'Oltingen, im Frühjahr 1300',
+    text: [
+      'Am Fuss der Schafmatt, über die ein alter Weg ins Mittelland führt, liegt Oltingen. Die Grenze zwischen Sisgau und Frickgau teilt das Dorf: Die westliche Hälfte gehört zur Herrschaft der Thiersteiner, die östliche zur Herrschaft Kienberg.',
+      'Etwas abseits des Dorfes steht die Kirche St. Nikolaus, vor vier Jahren erstmals in einer Urkunde genannt. Über die Schafmatt ziehen Händler, doch das Dorf ist zwischen zwei Herren geteilt.',
+      'Mache Oltingen unter der Schafmatt zu einem Dorf, an dem keiner vorbeigeht.',
+    ],
+  },
+  buus: {
+    title: 'Buus, im Frühjahr 1300',
+    text: [
+      'In einer Mulde am Nordfuss des Farnsbergs liegt das Haufendorf mit seinen vielen Einzelhöfen. Das Hochgericht halten die Grafen von Frohburg, und zur Michaelskirche gehört ein eigener Hof.',
+      'An den Hängen wachsen Reben; schon vor einem Vierteljahrhundert ist hier Weinbau bezeugt. Acker und Rebberg geben genug, wenn das Wetter mitspielt.',
+      'Bring das Weindorf durch die Winter und mache es wohlhabend.',
+    ],
+  },
+  maisprach: {
+    title: 'Maisprach, im Frühjahr 1300',
+    text: [
+      'Am Südhang des Sonnenbergs liegt Maisprach mit seinen zwei Freihöfen. Kirchen und Adelige haben hier Güter und Lehen; das grösste Gewicht aber haben die Grafen von Thierstein.',
+      'Die Marienkirche ist in diesem Jahrhundert über den Resten älterer Kirchen neu entstanden. Alte Steinhäuser zeugen von reichen Herren, doch die Rechte im Dorf wechseln oft die Hand.',
+      'Mache Maisprach am Sonnenberg zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wintersingen: {
+    title: 'Wintersingen, im Frühjahr 1300',
+    text: [
+      'Entlang des Wintersingerbachs zieht sich das Dorf durch eine Talmulde nördlich des Kienbergs. Die Grafen von Thierstein gewinnen hier mehr und mehr Rechte.',
+      'Den Kirchensatz hält das Basler Stift St. Leonhard; die Kirche im Oberdorf geht auf einen Bau von vor über fünfhundert Jahren zurück. Nahebei steht in Iglingen eine Kapelle.',
+      'Bring das stille Tal durch die Winter und mache Wintersingen zu einem Dorf, das man kennt.',
+    ],
+  },
+  ormalingen: {
+    title: 'Ormalingen, im Frühjahr 1300',
+    text: [
+      'Im oberen Ergolztal liegt das Dorf an der alten Strasse zur Schafmatt, einem wichtigen Jurapass. Die Herren wechseln hier oft: Nach den Grafen von Frohburg haben die Homberger und die Thiersteiner Rechte.',
+      'Eine eigene Kirche hat das Dorf noch nicht, die Leute gehören zur Pfarrei Gelterkinden. Wer zur Schafmatt will, zieht durch das Dorf.',
+      'Mache das Dorf an der Passstrasse zu mehr als einer Station am Weg.',
+    ],
+  },
+  laeufelfingen: {
+    title: 'Läufelfingen, im Frühjahr 1300',
+    text: [
+      'In der obersten Talweite des Homburgerbachs liegt das Dorf an der Strasse über den Unteren Hauenstein. Darüber steht die Burg Neu-Homberg der Grafen von Homberg, denen Läufelfingen seit einem halben Jahrhundert gehört.',
+      'Die Kirche St. Peter und Paul steht abseits am Hang, einst von den Frohburgern erbaut. Fuhrleute bringen Arbeit ins Dorf, doch die Homberger sind dem Bischof von Basel schon lehenspflichtig.',
+      'Mache Läufelfingen am Pass stark, bevor es andere tun.',
+    ],
+  },
+  diegten: {
+    title: 'Diegten, im Frühjahr 1300',
+    text: [
+      'Lang zieht sich das Strassendorf durch das Diegtertal. Im unteren Teil herrschen die Herren von Diegten, der obere gehört mit den Burgen auf dem Ränggen zur Herrschaft der Eptinger.',
+      'Auf einem Hügelsporn steht die Kirche St. Peter, daneben ein Wohnturm. Die Felder werden in drei Zelgen bestellt, und zwei Herren wollen ihren Anteil.',
+      'Bring das Dorf durch die Winter und mache es zum ersten Ort im Diegtertal.',
+    ],
+  },
+  eptingen: {
+    title: 'Eptingen, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Belchens, wo das Diegtertal endet, liegt Eptingen in einem Kessel des Kettenjuras. Hier sitzen die Herren von Eptingen auf ihren Burgen auf Schanz und bei Witwald.',
+      'Eigentlich sind es zwei Dörfer: unten Ruch-Eptingen, weiter oben Wild-Eptingen. Die alte Grottenburg unter der Riedfluh ist vor hundert Jahren ausgebrannt, und ringsum steigen die Juraberge steil an.',
+      'Mache Eptingen zum Stammsitz, auf den das ganze Tal hört.',
+    ],
+  },
+  hoelstein: {
+    title: 'Hölstein, im Frühjahr 1300',
+    text: [
+      'Seit über dreihundert Jahren besitzt das Kloster Payerne in Hölstein einen Hof, der Reisenden als Herberge dient. Heute haben ihn die Herren von Eptingen als Lehen inne.',
+      'Auch das Basler Kloster St. Alban hat Güter im Dorf. Wer unterwegs ist, findet am Klosterhof ein Dach für die Nacht.',
+      'Bring das Dorf durch die Winter und mache aus dem Klosterhof einen Ort mit Namen.',
+    ],
+  },
+  bubendorf: {
+    title: 'Bubendorf, im Frühjahr 1300',
+    text: [
+      'Am Eingang ins Reigoldswilertal zieht sich das lange Strassendorf hin. Sein Kern ist ein Dinghof der Basler Dompropstei, den ein Meier verwaltet; Dienstleute der Frohburger tragen ihn zu Lehen.',
+      'Zum Dinghof gehört Land bis nach Ziefen und Lupsingen. Bei der alten Marienkirche treffen sich die Bauern, und die Felder reichen weit ins Tal.',
+      'Mache Bubendorf zum Tor des Reigoldswilertals.',
+    ],
+  },
+  ziefen: {
+    title: 'Ziefen, im Frühjahr 1300',
+    text: [
+      'Entlang dem Bach im Tal der Hinteren Frenke reihen sich die Höfe von Ziefen. Das Dorf ist ein Lehen der Grafen von Frohburg und der Herren von Eptingen.',
+      'Auf dem Kirchhügel steht die Kirche St. Blasius, deren Kern über vierhundert Jahre alt ist. Zwei Herren teilen sich die Rechte, und jeder will seinen Teil.',
+      'Bring das Dorf durch die Winter und mache es zum Stolz des Frenkentals.',
+    ],
+  },
+  reigoldswil: {
+    title: 'Reigoldswil, im Frühjahr 1300',
+    text: [
+      'In einer Mulde im hinteren Frenkental liegen die drei Dorfteile von Reigoldswil. Es gehört zur Herrschaft Waldenburg der Grafen von Frohburg, und ihre Dienstleute sitzen östlich des Dorfes auf der Burg Reifenstein.',
+      'Zur Messe gehen die Leute nach St. Romai bei Lauwil, einer der ältesten Kirchen der Gegend. Am Weg hinauf zur Wasserfalle steht das Gotteshaus St. Hilarius.',
+      'Mache Reigoldswil zum Herz des hinteren Frenkentals.',
+    ],
+  },
+  frenkendorf: {
+    title: 'Frenkendorf, im Frühjahr 1300',
+    text: [
+      'Auf einer Terrasse über dem Ergolztal liegt Frenkendorf. Über dem Dorf sitzen die Herren von Schauenburg auf ihrer Burg, Lehensleute der Grafen von Frohburg.',
+      'Neu-Schauenburg ist in diesem Jahrhundert neu gebaut worden, und seit einigen Jahren wohnen auch auf Alt-Schauenburg wieder Leute. Zur Messe geht man nach Munzach, denn im Dorf steht nur eine Kapelle.',
+      'Bring das Dorf unter den Burgen durch die Winter und mache es stark.',
+    ],
+  },
+  pratteln: {
+    title: 'Pratteln, im Frühjahr 1300',
+    text: [
+      'Am Fuss des Adlerbergs, nicht weit von den Resten der Römerstadt Augusta Raurica, liegt das Bauerndorf Pratteln. Die Habsburger haben das Niedergericht und damit die Herren von Eptingen belehnt; das Hochgericht übt der Landgraf im Sisgau.',
+      'Ein Zweig der Eptinger hat vor wenigen Jahrzehnten die Burg Madeln gebaut und unten im Dorf ein Weiherhaus. Für Taufe und hohe Feste ziehen die Leute bis zum Münster nach Basel.',
+      'Mache Pratteln zum ersten Dorf vor den Toren Basels.',
+    ],
+  },
+  muttenz: {
+    title: 'Muttenz, im Frühjahr 1300',
+    text: [
+      'Zwischen Rütihard und Wartenberg liegt Muttenz, östlich vor der Stadt Basel. Dorf, Kirchensatz und die Burgen auf dem Wartenberg gehören dem Domstift Strassburg, das sie den Grafen von Homberg zu Lehen gibt.',
+      'Die Kirche St. Arbogast ist alt, und auf dem Wartenberg stehen gleich mehrere Burgen. Die Leute leben von Acker und Reben. Doch bald werden die Homberger ihr Lehen verkaufen.',
+      'Mache Muttenz unter dem Wartenberg zum Ort, auf den alle hören.',
+    ],
+  },
+  augst: {
+    title: 'Augst, im Frühjahr 1300',
+    text: [
+      'Nahe der Mündung der Ergolz in den Rhein liegt Augst an der Brücke über die Ergolz, wo man Zoll zahlt. Hier stand einst die Römerstadt Augusta Raurica mit Theater, Thermen und Forum.',
+      'Zum Ort gehört auch die Siedlung im alten Römerkastell am Rhein. Wo einst Tausende wohnten, leben heute Bauern und Zöllner.',
+      'Mache Augst an der Brücke wieder zu einem Ort, den man kennt.',
+    ],
+  },
+  muenchenstein: {
+    title: 'Münchenstein, im Frühjahr 1300',
+    text: [
+      'Auf einem Felsen über der Birs hat Ritter Hugo Münch vor rund dreissig Jahren seine Burg gebaut. Seither heisst das alte Geckingen Münchenstein, und die Münch halten das Dorf als Lehen der Grafen von Pfirt.',
+      'Aus der Birs zweigt der St.-Alban-Teich ab, ein Kanal für die Werkstätten in Basel. Den Kirchensatz hält das Basler Domkapitel.',
+      'Mache Münchenstein auf seinem Felsen stark, bevor es andere tun.',
+    ],
+  },
+  arlesheim: {
+    title: 'Arlesheim, im Frühjahr 1300',
+    text: [
+      'Am Westfuss des Gempenplateaus liegt Arlesheim im unteren Birstal. Vor sechzig Jahren hat das elsässische Odilienkloster seinen Dinghof an den Bischof von Basel verkauft, und seit die Frohburger verzichten mussten, ist der Bischof hier Herr.',
+      'Zur Messe gehen die Leute noch bis nach Pfeffingen. Am Dinghof, der einst dem Odilienkloster gehörte, wird Gericht gehalten.',
+      'Mache Arlesheim zum Mittelpunkt des Birsecks.',
+    ],
+  },
+  'reinach-bl': {
+    title: 'Reinach, im Frühjahr 1300',
+    text: [
+      'Reinach ist ein Dorf am Bach, wo wichtige Wege im Birseck sich kreuzen. Hohes und niederes Gericht hält der Bischof von Basel, der die Herrschaft Birseck vor sechzig Jahren gekauft hat.',
+      'Schon vor sechshundert Jahren brannten hier Töpfer ihre Ware in grossen Öfen. Eine eigene Kirche fehlt noch; zur Messe geht man nach Pfeffingen.',
+      'Bring das Dorf durch die Winter und mache es zum ersten im Birseck.',
+    ],
+  },
+  'aesch-bl': {
+    title: 'Aesch, im Frühjahr 1300',
+    text: [
+      'Am linken Ufer der Birs liegt Aesch, am Weg über den Plattenpass ins Laufental. Das Dorf gehört zur Herrschaft Pfeffingen und ist ein Erblehen der Grafen von Thierstein.',
+      'Fruchtbare Böden, mildes Klima und sonnige Hänge machen Aesch zum Weindorf. Auf dem Tschöpperli steht seit kurzem die Burg Frohberg der Schaler.',
+      'Mache Aesch an der Birs zu einem Dorf, das man weitherum kennt.',
+    ],
+  },
+  pfeffingen: {
+    title: 'Pfeffingen, im Frühjahr 1300',
+    text: [
+      'Auf einer Terrasse am Ausläufer der Blauenkette liegt Pfeffingen am Weg über den Plattenpass. Burg und Herrschaft haben die Grafen von Thierstein vom Bischof von Basel zu Lehen.',
+      'Die Pfarrkirche ist die Mutterkirche des ganzen Birsecks; Aesch, Reinach und weitere Dörfer gehören zu ihr. Ringsum stehen noch mehr Burgen, gebaut von den Schalern und den Münch.',
+      'Mache Pfeffingen zum Herrn über das Birseck.',
+    ],
+  },
+  therwil: {
+    title: 'Therwil, im Frühjahr 1300',
+    text: [
+      'Im mittleren Leimental reihen sich die Häuser von Therwil am Bach entlang. Twing und Bann gehören dem Kloster Reichenau, das Hochgericht dem Bischof von Basel; beide haben die Grafen von Thierstein belehnt.',
+      'In einer Wasserburg in den Weihermatten wohnen wohl die Herren von Therwil. Die Kirche St. Stephan ist Pfarrkirche auch für Ettingen, und die Bauern bestellen Äcker und Reben.',
+      'Bring das Dorf im Leimental durch die Winter und mache es gross.',
+    ],
+  },
+  allschwil: {
+    title: 'Allschwil, im Frühjahr 1300',
+    text: [
+      'Am Rand des Sundgauer Hügellands, gleich vor Basel, liegt Allschwil an der Strasse vom Elsass nach Solothurn. Das Dorf gehört zur Herrschaft Birseck des Bischofs von Basel.',
+      'Hier wird Zoll erhoben und Ware umgeladen, denn wer Basel umgehen will, kommt durch Allschwil. Den Kirchensatz von St. Peter und Paul hält das Basler Domkapitel.',
+      'Mache Allschwil zum Tor zwischen Basel und dem Elsass.',
+    ],
+  },
+  binningen: {
+    title: 'Binningen, im Frühjahr 1300',
+    text: [
+      'Am Unterlauf des Birsigs, kurz vor Basel, liegt Binningen. Am Dorf steht ein Weiherhaus, voriges Jahr erstmals in einer Urkunde genannt, das über das Dorf aber keine Rechte hat.',
+      'Die Kirche St. Margarethen ist alt; ihr Patronat hält der Basler Dompropst. Die Bauern ziehen Korn und Reben, und der Boden ist reich an Lehm.',
+      'Mache Binningen zum Dorf, auf das Basel nicht verzichten kann.',
+    ],
+  },
+  riehen: {
+    title: 'Riehen, im Frühjahr 1300',
+    text: [
+      'Am rechten Rheinufer, zwischen der Wiese und dem Chrischonahügel, liegt Riehen. Seit dreissig Jahren hält der Bischof von Basel hier Twing und Bann; den Kirchensatz hat das Kloster Wettingen.',
+      'Die befestigte Kirche St. Martin gehört zum Bistum Konstanz. Auch das Kloster St. Blasien hat hier einen Dinghof mit eigener Mühle.',
+      'Mache Riehen zum ersten Dorf jenseits des Rheins.',
+    ],
+  },
+  laufen: {
+    title: 'Laufen, im Frühjahr 1300',
+    text: [
+      'An der Birs, wo der Fluss über eine Felsstufe fällt, liegt Laufen. Vor fünf Jahren hat der Bischof von Basel dem Ort das Stadtrecht nach Basler Vorbild gegeben, und ein bischöflicher Meier verwaltet ihn.',
+      'Auf der linken Flussseite steht eine Wasserburg, umflossen von einem Graben und einem Arm der Birs. Die Pfarrkirche St. Martin liegt drüben am rechten Ufer, wo das alte Dorf begann.',
+      'Mache Laufen zur Stadt, auf die das ganze Tal der Birs hört.',
+    ],
+  },
+  zwingen: {
+    title: 'Zwingen, im Frühjahr 1300',
+    text: [
+      'In einer Schlaufe der Birs, wo die Lüssel einmündet, liegt Zwingen. Vor rund vierzig Jahren haben die Freiherren von Ramstein hier ihre Burg gebaut, die vom Wasser umgeben ist.',
+      'Zur Messe gehen die Leute nach St. Martin in Laufen. Die Ramsteiner halten sich aus der Basler Politik heraus und bauen gerade an ihrer neuen Burg Gilgenberg.',
+      'Mache Zwingen in der Birsschlaufe stark, bevor es andere tun.',
+    ],
+  },
+  liesberg: {
+    title: 'Liesberg, im Frühjahr 1300',
+    text: [
+      'Am Hang liegt das Haufendorf Liesberg mit seinen Weilern Riederwald und Oberrüti. Früher gehörte es dem Kloster St. Blasien im Schwarzwald, seit bald dreissig Jahren zur Vogtei Zwingen des Bischofs von Basel.',
+      'Die Kirche des Dorfes ist den Aposteln Petrus und Paulus geweiht. Nach den Mönchen aus dem Schwarzwald hat das Dorf nun neue Herren in Zwingen.',
+      'Bring das Dorf am Rand des Bistums durch die Winter und mache es zu mehr.',
+    ],
+  },
+  // --- Schaffhausen ---
+  schaffhausen: {
+    title: 'Schaffhausen, im Frühjahr 1300',
+    text: [
+      'Wo der Rhein vor den Stromschnellen für Schiffe endet, ist Schaffhausen gewachsen. Lange war der Abt von Allerheiligen Stadtherr; seit dem Ende der Zähringer gehört die Stadt dem Reich, und Egbert von Randenburg ist ihr Schultheiss.',
+      'Was rheinabwärts will, wird hier ausgeladen und auf Wagen um den Fall geführt – Zölle und Stapelrecht bringen Geld. Kaufleute tragen Leinwand bis zu den Messen der Champagne, doch der Abt sieht seine alten Rechte schwinden.',
+      'Mache Schaffhausen zur Herrin am Rhein – bis alle Orte zwischen Randen und Rhein auf die Stadt hören.',
+    ],
+  },
+  'stein-am-rhein': {
+    title: 'Stein am Rhein, im Frühjahr 1300',
+    text: [
+      'Wo der Rhein den Untersee verlässt, liegt Stein, wohin König Heinrich II. vor fast dreihundert Jahren das Kloster St. Georgen vom Hohentwiel verlegt hat. Über Kloster und Städtchen wachen als Vögte die Freiherren von Klingen, von ihrer Burg Hohenklingen hoch über dem Ort.',
+      'Seit einem halben Jahrhundert führt eine hölzerne Brücke über den Rhein, und Stein ist zum Handelsplatz geworden. Doch Abt, Vögte und Bürger wollen jeder ihren Teil, und bald wächst der Streit.',
+      'Mache Stein zum Tor zwischen Untersee und Rhein – bis das ganze Land auf das Städtchen hört.',
+    ],
+  },
+  merishausen: {
+    title: 'Merishausen, im Frühjahr 1300',
+    text: [
+      'Im schmalen Tal der Durach, an der Strasse vom Randen hinab nach Schaffhausen, liegt Merishausen; schon 846 wird hier eine Kirche genannt. Klöster und Adlige teilen sich den Boden, die Oberherrschaft hat das Kloster Allerheiligen.',
+      'Seit alters verarbeiten die Leute hier Eisen, und die Wälder des Randens liefern Holz. Doch das Tal ist eng, und viele Herren wollen ihre Zinsen.',
+      'Bring das Dorf im Durachtal durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  neunkirch: {
+    title: 'Neunkirch, im Frühjahr 1300',
+    text: [
+      'Vor vierzig Jahren hat Bischof Eberhard von Konstanz den Herren von Krenkingen die Vogtei abgekauft und gleich danach im Klettgau ein Städtchen angelegt. Seine Mauern umschliessen ein strenges Rechteck und sichern die Güter des Bischofs zwischen Randen und Rhein.',
+      'Gut 170 Leute wohnen hier, mit Spital und Siechenhaus; vor den Mauern steht die alte Bergkirche, deren Glocke im letzten Jahr gegossen wurde. Noch haben die Bürger kaum mehr Rechte als die Bauern des Bischofs.',
+      'Mache Neunkirch stark, bevor es andere tun.',
+    ],
+  },
+  hallau: {
+    title: 'Hallau, im Frühjahr 1300',
+    text: [
+      'Am Südfuss des Hallauerbergs liegen Ober- und Unterhallau, seit zweihundert Jahren unter dem gemeinsamen Namen bekannt. Zwei Drittel des Bodens gehören dem Kloster Allerheiligen in Schaffhausen.',
+      'An den Hängen wachsen Reben; vor zwanzig Jahren nennt ein Kelhofbrief die ersten Weingärten. Und der Bischof von Konstanz, Herr im nahen Neunkirch, möchte bald auch hier der Schirmherr sein.',
+      'Bring Hallau durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  oberhallau: {
+    title: 'Oberhallau, im Frühjahr 1300',
+    text: [
+      'Oberhallau liegt oberhalb von Unterhallau am Fuss des Hallauerbergs; in den Urkunden erscheinen beide Dörfer seit 1095 zusammen. Den meisten Boden hat das Kloster Allerheiligen in Schaffhausen.',
+      'Die Kapelle St. Peter ist eine Filiale der Mutterkirche in Neunkirch, und auf den Feldern finden sich die Reste eines römischen Gutshofs. Was in Hallau entschieden wird, gilt auch hier.',
+      'Bring das kleine Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  wilchingen: {
+    title: 'Wilchingen, im Frühjahr 1300',
+    text: [
+      'Westlich des Wannebergs zieht sich Wilchingen der Strasse entlang durch den Klettgau, 1049 als Wilechinga genannt. Das alte Gut des Klosters Rheinau ist an weltliche Herren gekommen, Landgrafen im Klettgau sind die Grafen von Habsburg-Laufenburg.',
+      'Die Bauern leben von Acker und Reben, zur Pfarrkirche gehen sie hinüber nach Erzingen. Viele Herren haben hier Rechte, und jeder will seinen Teil.',
+      'Bring Wilchingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  trasadingen: {
+    title: 'Trasadingen, im Frühjahr 1300',
+    text: [
+      'Ganz im Westen des Klettgaus liegt Trasadingen, gleich neben Erzingen, wo die Leute zur Kirche gehen. Den Boden teilen sich die Klöster Rheinau, Allerheiligen und Paradies.',
+      'Acker und Reben ernähren das Dorf, und Landgrafen sind die Grafen von Habsburg-Laufenburg. Bis zum Städtchen des Bischofs in Neunkirch ist es nicht weit.',
+      'Bring Trasadingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  schleitheim: {
+    title: 'Schleitheim, im Frühjahr 1300',
+    text: [
+      'In einem Seitental der Wutach, zwischen Staufenberg und Randen, liegt Schleitheim an der alten Römerstrasse, wo einst der Ort Iuliomagus stand. Grund und Gericht hat Herzog Burkhart von Schwaben vor über dreihundert Jahren dem Kloster Reichenau geschenkt.',
+      'Die Marienkirche ist alt und angesehen, und die Ritter von Randenburg haben hier ihre Burg. Doch die Vogtei vergibt der ferne Abt an Adlige der Gegend, und die wollen mehr.',
+      'Mache Schleitheim zum Herz des Tals – bis alle Dörfer am Randen auf dich hören.',
+    ],
+  },
+  beggingen: {
+    title: 'Beggingen, im Frühjahr 1300',
+    text: [
+      'Hinter Schleitheim, in einem Tal am Westfuss des Randens, liegt Beggingen; erst vor gut zwanzig Jahren erscheint es in einer Urkunde. Nach alter Überlieferung gehört es mit Schleitheim dem Kloster Reichenau.',
+      'Viele haben hier Güter, Klöster wie Adlige, und die Ritter von Randenburg halten Rechte als Lehen der Reichenau. Über dem Dorf steigt der Randen zu seiner höchsten Höhe.',
+      'Bring Beggingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  siblingen: {
+    title: 'Siblingen, im Frühjahr 1300',
+    text: [
+      'Am Nordrand der Klettgauer Ebene, wo der Randen ansteigt, liegt Siblingen, seit 1049 bekannt. Den Boden teilen sich viele Herren; die Ritter von Randenburg halten hier Güter und Rechte als Lehen der Reichenau.',
+      'Die Kirche St. Michael ist wohl noch jung, zur Pfarrei gehört das Dorf nach Neunkirch. Unter den Äckern liegen die Mauern eines römischen Gutshofs.',
+      'Bring Siblingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  gaechlingen: {
+    title: 'Gächlingen, im Frühjahr 1300',
+    text: [
+      'Am Südfuss des Randens liegt Gächlingen, 1049 als Gehtelinga genannt. Das Hochgericht halten die Landgrafen im Klettgau, das Niedergericht ritterliche Herren der Gegend.',
+      'Zur Kirche gehen die Leute in die grosse Pfarrei Neunkirch, ihre eigene Kapelle ist dem heiligen Jakob geweiht. Oben auf dem Langen Randen finden sich Spuren einer uralten Siedlung.',
+      'Bring Gächlingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  loehningen: {
+    title: 'Löhningen, im Frühjahr 1300',
+    text: [
+      'Löhningen liegt am Südfuss des Randens an der Landstrasse von Schaffhausen in den Schwarzwald, 1112 als Loningen genannt. Nördlich der Strasse gilt die Mundat des Klosters Allerheiligen, südlich haben Klöster und Ritter ihre Güter.',
+      'Die Kapelle steht seit einem Vierteljahrhundert in den Urkunden, und im Boden ruhen Gräber aus alemannischer Zeit. Wer hier gebietet, hängt davon ab, auf welcher Seite der Strasse man wohnt.',
+      'Bring Löhningen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  beringen: {
+    title: 'Beringen, im Frühjahr 1300',
+    text: [
+      'Am Südfuss des Randens im oberen Klettgau liegt Beringen an Bach und Landstrasse. Hier sitzen die Hün von Beringen auf ihrer Stammburg; sie halten das Niedergericht als Lehen und vergeben die Pfarrei.',
+      'Die Landstrasse nach Freiburg im Breisgau scheidet das Hochgericht: nördlich gebietet das Kloster Allerheiligen, südlich der Landgraf im Klettgau. Viele Adlige und Klöster haben hier Güter.',
+      'Mache Beringen stark, bevor es andere tun.',
+    ],
+  },
+  neuhausen: {
+    title: 'Neuhausen, im Frühjahr 1300',
+    text: [
+      'Neuhausen liegt am rechten Rheinufer gleich beim Rheinfall, am Fuss des Randens vor den Toren Schaffhausens. Vor neun Jahren hat Egbert von Randenburg, der Schultheiss der Stadt, das Lehen der Frauen von Lindau mit dem Schlösschen Wörth erworben.',
+      'Am Ufer drehen sich Mühlen und Schleifen, die das tosende Wasser antreibt. Schon die Römer luden hier ihre Waren um, wo der Strom für Schiffe endet.',
+      'Bring Neuhausen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  thayngen: {
+    title: 'Thayngen, im Frühjahr 1300',
+    text: [
+      'In einer Senke im Bibertal, am Ostfuss des Reiats, liegt Thayngen, 995 als Togingen genannt. Grundherren sind die Klöster St. Blasien und Petershausen, das Niedergericht halten die Herren von Stoffeln und von Blumenegg.',
+      'Die Kirche ist seit 1157 bezeugt, ihr Patronat ging vor gut fünfzig Jahren von St. Blasien an das Domkapitel Konstanz. Über das Hochgericht gebieten die Grafen von Nellenburg-Veringen.',
+      'Bring Thayngen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  ramsen: {
+    title: 'Ramsen, im Frühjahr 1300',
+    text: [
+      'Ramsen ist ein Bauerndorf im Tal der Biber, nördlich von Stein am Rhein, schon 846 als Rammesheim genannt. Boden besitzen Adlige und die Klöster Allerheiligen, Reichenau, St. Georgen und St. Agnes.',
+      'Die Kirche der Heiligen Nikolaus und Agatha erscheint vor einem Vierteljahrhundert in den Urkunden, steht aber gewiss schon länger. So viele Herren haben Anteil am Dorf, dass keiner es ganz besitzt.',
+      'Bring Ramsen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  ruedlingen: {
+    title: 'Rüdlingen, im Frühjahr 1300',
+    text: [
+      'Rüdlingen liegt am Rheinknie oberhalb von Eglisau, 827 als Ruodiningun genannt. Seine Güter gehören dem Kloster Rheinau, seit die Herren von Weissenburg sie ihm 1123 geschenkt haben; als Lehen tragen sie die Freiherren von Tengen und Familien aus Schaffhausen.',
+      'Die Kirche St. Margareta, einst Pfarrkirche, wurde mit der von Buchberg vereint und zerfällt. Weit ist es bis zur Stadt Schaffhausen, und der Rhein zieht in einer weiten Schlaufe vorbei.',
+      'Bring Rüdlingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  doerflingen: {
+    title: 'Dörflingen, im Frühjahr 1300',
+    text: [
+      'Dörflingen liegt östlich von Schaffhausen, erst 1264 als Dorfelingen genannt. Im selben Jahr starben die Grafen von Kyburg aus, und ihr Gut fiel an Habsburg, das die Truchsessen von Diessenhofen als Lehensträger einsetzte.',
+      'Zur Kirche gehen die Leute nach Gailingen, der Mutterpfarrei. Acker und Reben ernähren das Dorf.',
+      'Bring Dörflingen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'bargen-sh': {
+    title: 'Bargen, im Frühjahr 1300',
+    text: [
+      'Hoch im Durachtal, wo die Landstrasse von Schaffhausen in die Baar steigt, liegen die Weiler von Bargen, 884 als Paragen genannt. Das Tal gehört zur Mundat des Klosters Allerheiligen, die meisten Güter halten die Roten von Randenburg.',
+      'Die Kirche ist seit einem Vierteljahrhundert bezeugt, und im Tal wird Eisen geschmolzen. Vor dem steilen Bargemer Steig spannen die Fuhrleute frische Pferde vor.',
+      'Bring Bargen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  'lohn-sh': {
+    title: 'Lohn, im Frühjahr 1300',
+    text: [
+      'Auf der Hochfläche des Reiats liegt das Haufendorf Lohn, 1238 als Lône genannt. Seit einem halben Jahrhundert ist es Mittelpunkt der Güter der Klarissen von Paradies, die sie vor allem den Grafen von Kyburg verdanken.',
+      'Die Kirche St. Martin ist seit 1259 bezeugt und wohl viel älter. Alemannische Gräber zeigen, dass hier schon lange Bauern wohnen.',
+      'Bring Lohn durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  hemishofen: {
+    title: 'Hemishofen, im Frühjahr 1300',
+    text: [
+      'Hemishofen liegt am Rhein unterhalb von Stein, am Fuss des Wolkensteinerbergs; um 1100 heisst es Hammingeshoven. Den meisten Boden haben das Kloster St. Georgen und die Herren von Hohenklingen, die auch Gericht halten.',
+      'Zur Kirche gehen die Leute nach Stein hinüber. Am Fuss des Schienerbergs liegen Dutzende alter Hügel, von denen niemand mehr weiss, wer sie aufgeschüttet hat.',
+      'Bring Hemishofen durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  // --- Appenzell ---
+  appenzell: {
+    title: 'Appenzell, im Frühjahr 1300',
+    text: [
+      'Im Talkessel der Sitter haben Siedler im Auftrag der Äbte von St. Gallen den Wald gerodet. Der Name Abbacella erinnert an einen Hof des Abts, und seine Meier und Ammänner führen hier das Wort.',
+      'Über den Häusern steht die Kirche St. Mauritius, die Mutterkirche des inneren Landes; eben wird sie neu gebaut. Vieh und Alpen im Alpstein nähren die Leute. Doch Abt Wilhelm liegt mit König Albrecht im Streit.',
+      'Mache Appenzell zum Herz des Landes vor dem Alpstein – bis alle Höfe ringsum auf dich hören.',
+    ],
+  },
+  herisau: {
+    title: 'Herisau, im Frühjahr 1300',
+    text: [
+      'Im Hügelland an der Glatt steht eine der ältesten Kirchen des Landes, seit fast vier Jahrhunderten bezeugt. Grundherr ist der Abt von St. Gallen, doch sein Meieramt halten seit gut zwanzig Jahren die Herren von Rosenberg.',
+      'Über dem Dorf liegen ihre Burgen Rosenberg und Rosenburg. Unten wächst Korn, oben weidet das Vieh für den Alpkäse. Wer hier gross werden will, muss mit Abt und Meier zugleich auskommen.',
+      'Mache Herisau stark, bevor es andere tun.',
+    ],
+  },
+  urnaesch: {
+    title: 'Urnäsch, im Frühjahr 1300',
+    text: [
+      'Am Fluss Urnäsch, der dem Land den Namen gibt, liegen Weiler wie Färchen und verstreute Höfe am Rand der Berge. Das Land gehört dem Abt von St. Gallen, und zur Kirche gehen die Leute weit nach Herisau.',
+      'Ein Dorf mit eigener Kirche gibt es hier noch nicht. Die Leute leben von Vieh, Wald und Alpen, und die Winter sind lang.',
+      'Bring die Höfe durch die Winter und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
+    ],
+  },
+  hundwil: {
+    title: 'Hundwil, im Frühjahr 1300',
+    text: [
+      'Hundwil ist der älteste Ort östlich der Urnäsch, gerodet von Gotteshausleuten des Klosters St. Gallen. Der Abt ist Herr, und Hundwil ist der Mittelpunkt eines seiner Ämter.',
+      'Im Weiler Sonder wohnen wohl die Edlen von Hundwil, Dienstleute des Abts, in ihrem Turm. Seit kurzem dient ein Priester an der Kirche, und oben auf der Schwägalp weidet im Sommer das Vieh.',
+      'Mache Hundwil zum Mittelpunkt des Landes an der Urnäsch.',
+    ],
+  },
+  'teufen-ar': {
+    title: 'Teufen, im Frühjahr 1300',
+    text: [
+      'Im Hügelland südlich von St. Gallen liegen die Höfe von Teufen, das erst vor knapp dreissig Jahren in den Urkunden erscheint. Der Abt von St. Gallen hat hier ein eigenes Amt mit einem Ammann.',
+      'Eine eigene Pfarrei gibt es nicht; die Leute gehören zu St. Laurenzen oder St. Georgen in St. Gallen. Vieh und Milch tragen die Höfe.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  trogen: {
+    title: 'Trogen, im Frühjahr 1300',
+    text: [
+      'Vom Hof Trogen aus lässt das Kloster St. Gallen seit über hundert Jahren das Land um den Gäbris roden. Der Hof ist Sitz eines äbtischen Amtes mit Ammann und mehreren Rhoden.',
+      'Eine Kirche hat Trogen nicht; die Leute gehen weit, nach St. Gallen, Altstätten oder Goldach. Über die Vogtei wacht nicht der Abt, sondern ein Vogt des Reiches.',
+      'Mache Trogen zum Mittelpunkt des Landes vor dem Gäbris.',
+    ],
+  },
+  gais: {
+    title: 'Gais, im Frühjahr 1300',
+    text: [
+      'Gais liegt auf der Höhe zwischen Appenzell und dem Rheintal und ist erst seit 1272 in den Urkunden bezeugt. Herr ist der Abt von St. Gallen, und Gais bildet ein eigenes kleines Amt mit Ammann und Gericht.',
+      'Eine eigene Pfarrei hat Gais noch nicht; zur Kirche gehören die Leute nach Appenzell oder St. Gallen. Milch und Vieh bestimmen das Jahr.',
+      'Bring das Dorf durch die Winter und mache es zu mehr, als ihm irgendwer zutraut.',
+    ],
+  },
+  speicher: {
+    title: 'Speicher, im Frühjahr 1300',
+    text: [
+      'An den Hängen zwischen St. Gallen und Trogen liegen verstreute Höfe, die zum Amt Trogen des Abts von St. Gallen gehören. Der Ort ist jung, sein Name taucht erst bald in den Urkunden auf.',
+      'Wie überall im Land prägt das Vieh das Leben, daneben säen die Leute Hafer und Dinkel. Eine Kirche gibt es hier nicht.',
+      'Bring die Höfe durch die Winter und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
+    ],
+  },
+  schwellbrunn: {
+    title: 'Schwellbrunn, im Frühjahr 1300',
+    text: [
+      'Auf einem schmalen Hügelrücken hoch über dem Hinterland liegen die Höfe von Schwellbrunn, seit 1268 bezeugt. Sie gehören zur Kirche von Herisau, wo die Herren von Rosenberg als Meier des Abts von St. Gallen herrschen.',
+      'Hier oben, höher als die Höfe ringsum, gibt es nur Einzelhöfe. Vieh und Wald sind da, Korn kaum, und der Winter kommt früh.',
+      'Bring die Höfe durch die Winter und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
+    ],
+  },
+  gonten: {
+    title: 'Gonten, im Frühjahr 1300',
+    text: [
+      'Westlich von Appenzell liegt Gonten, schon um 1200 als Gumbton bezeugt; der Name meint eine Wasserlache. Es ist spät gerodetes Land mit Einzelhöfen, und Herr ist der Abt von St. Gallen.',
+      'Eine Kirche hat Gonten nicht, zur Messe geht man hinunter nach Appenzell. Die Höfe leben vom Vieh, und im Winter ist der Weg weit.',
+      'Bring die Höfe durch die Winter und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
+    ],
+  },
+  schwende: {
+    title: 'Schwende, im Frühjahr 1300',
+    text: [
+      'Hinter Appenzell steigt das Land gegen den Alpstein und den Säntis an; im Südwesten bildet die Sitter die Grenze. Die Rhode Schwende ist wohl vor knapp hundert Jahren entstanden, Herr ist der Abt von St. Gallen.',
+      'Im Land steht ein Turm, der vielleicht den Herren von Doppelstein gehört, Dienstleuten des Abts. Das Vieh prägt das Leben, im Sommer zieht es auf die Alpen im Alpstein.',
+      'Bring die Höfe unter dem Säntis durch die Winter – und mache aus ihnen mehr, als ihnen irgendwer zutraut.',
+    ],
+  },
 };
 
 // Kurzbeschreibung der Startorte auf dem Startbildschirm
@@ -2735,6 +3282,77 @@ export const START_INFO = {
   seewen: 'Fischerei am See, Wald im Jura, wenig Ackerland.',
   rodersdorf: 'Ackerland im Leimental, offen und schutzlos an der Grenze.',
   kleinluetzel: 'Viel Wald und Stein im engen Tal, wenig Ackerland.',
+  // Basel
+  basel: 'Handel über Rhein und Brücke, viele Handwerker. Wenig Ackerland, die Bürger sind anspruchsvoll.',
+  liestal: 'Markt an den Wegen zu den Hauensteinpässen, Mauern schützen. Etwas Ackerland im Ergolztal.',
+  langenbruck: 'Verkehr am Hauenstein bringt Handel, das Kloster Ansehen. Wenig Ackerland, harte Winter.',
+  waldenburg: 'Zoll und Handel am Pass, die Burg schützt. Kaum Ackerland im engen Tal.',
+  sissach: 'Ackerland im Ergolztal und Verkehr zu zwei Pässen. Viele Herren, keine eigene Burg.',
+  gelterkinden: 'Gutes Ackerland für Getreide im oberen Ergolztal, aber keine Burg zum Schutz.',
+  rothenfluh: 'Ackerland an Ergolz und Dübach, aber zwei Herren und eine Gaugrenze.',
+  oltingen: 'Handel über die Schafmatt, aber wenig Ackerland und lange Winter am Jurahang.',
+  buus: 'Weinbau und Ackerland am Farnsberg. Keine Burg, die schützt.',
+  maisprach: 'Sonniger Hang mit etwas Ackerland. Keine Burg, die schützt.',
+  wintersingen: 'Ackerland in einer stillen Talmulde. Keine Burg, die schützt.',
+  ormalingen: 'Verkehr zur Schafmatt und Ackerland im Ergolztal. Keine Burg zum Schutz.',
+  laeufelfingen: 'Fuhrleute am Unteren Hauenstein, die Burg schützt. Wenig Ackerland im engen Tal.',
+  diegten: 'Ackerland in drei Zelgen im Diegtertal, aber zwei Herren teilen das Dorf.',
+  eptingen: 'Holz und Stein im Kettenjura, die Burgen schützen. Wenig Ackerland, harte Winter.',
+  hoelstein: 'Rast für Reisende am Klosterhof, etwas Ackerland. Keine Burg, die schützt.',
+  bubendorf: 'Gutes Ackerland am Taleingang und ein grosser Dinghof. Keine Burg, die schützt.',
+  ziefen: 'Ackerland im Tal der Hinteren Frenke. Keine Burg, die schützt.',
+  reigoldswil: 'Weg über die Wasserfalle, die Burg Reifenstein schützt. Wenig Ackerland.',
+  frenkendorf: 'Ackerland und Reben am Hang des Ergolztals, die Burg schützt.',
+  pratteln: 'Reben und Ackerland am Rand der Rheinebene, die Burg schützt. Nahe beim Markt in Basel.',
+  muttenz: 'Acker und Reben vor Basel, die Burgen auf dem Wartenberg schützen.',
+  augst: 'Zoll an der Ergolzbrücke und Fischerei am Rhein. Wenig Ackerland.',
+  muenchenstein: 'Fischerei an der Birs und nahe Basel, die Burg schützt. Wenig Ackerland.',
+  arlesheim: 'Ackerland im unteren Birstal, nahe beim Bischof. Keine Burg im Dorf.',
+  'reinach-bl': 'Gutes Ackerland an der Wegkreuzung im Birseck. Keine Burg, die schützt.',
+  'aesch-bl': 'Reben an sonnigen Hängen und gutes Ackerland an der Birs.',
+  pfeffingen: 'Weinbau und Ackerland am Blauen, die Burg schützt.',
+  therwil: 'Ackerland und Reben im Leimental, eine kleine Wasserburg.',
+  allschwil: 'Zoll und Umschlag an der Grenze zum Elsass, Ackerland. Keine Burg, die schützt.',
+  binningen: 'Acker und Reben am Birsig, nahe beim Markt in Basel.',
+  riehen: 'Ackerland an der Wiese, nahe bei Basel. Die Kirchenburg bietet etwas Schutz.',
+  laufen: 'Junge Stadt an der Birs, die Wasserburg schützt. Wenig Ackerland im Jura.',
+  zwingen: 'Wasser und Holz an der Birs, die Wasserburg schützt. Wenig Ackerland.',
+  liesberg: 'Holz und Stein am Jurahang, wenig Ackerland und harte Winter.',
+  // Schaffhausen
+  schaffhausen: 'Handel und Zoll am Rheinfall, Fischerei und Wein. Die Bürger sind anspruchsvoll.',
+  'stein-am-rhein': 'Handel über die Rheinbrücke, die Burg schützt. Wenig Ackerland.',
+  merishausen: 'Holz und Eisen am Randen, aber wenig Ackerland und lange Winter.',
+  neunkirch: 'Gutes Ackerland im Klettgau, die Mauern schützen. Noch ein kleiner Ort.',
+  hallau: 'Reben und Ackerland am Hallauerberg, aber kein Markt und kein Schutz.',
+  oberhallau: 'Ackerland und Reben am Hang, aber klein und ohne Schutz.',
+  wilchingen: 'Ackerland und Reben im Klettgau, aber kein Markt und kein Schutz.',
+  trasadingen: 'Ackerland und Reben, aber abgelegen und ohne Schutz.',
+  schleitheim: 'Ackerland im Wutachtal, Holz am Randen. Abgelegen und ohne Schutz.',
+  beggingen: 'Holz und Weide am Randen, wenig Ackerland und lange Winter.',
+  siblingen: 'Ackerland am Rand der Ebene, Holz am Randen. Ohne Schutz.',
+  gaechlingen: 'Ackerland und Reben am Randen, aber klein und ohne Schutz.',
+  loehningen: 'Ackerland an der Landstrasse, Holz am Randen. Ohne Schutz.',
+  beringen: 'Ackerland im Klettgau, Holz am Randen. Die kleine Burg schützt.',
+  neuhausen: 'Mühlen am Rheinfall und Handel nahe der Stadt. Kein eigener Schutz.',
+  thayngen: 'Ackerland im Bibertal, Holz am Reiat. Ohne Schutz.',
+  ramsen: 'Ackerland im Bibertal, aber abgelegen und ohne Schutz.',
+  ruedlingen: 'Ackerland am Rheinknie, aber abgelegen und ohne Schutz.',
+  doerflingen: 'Ackerland und Reben, aber klein und ohne Schutz.',
+  'bargen-sh': 'Holz und Eisen am Randen, aber wenig Ackerland und lange Winter.',
+  'lohn-sh': 'Ackerland auf der Hochfläche, aber klein und ohne Schutz.',
+  hemishofen: 'Ackerland und Holz am Rhein, die Burg von Stein ist nah.',
+  // Appenzell
+  appenzell: 'Vieh und Alpen, aber wenig Ackerland und lange Winter. Die Kirche bringt Ansehen.',
+  herisau: 'Korn in den Tälern, Vieh auf den Höhen, die Burg schützt. Der Meier redet mit.',
+  urnaesch: 'Holz und Alpen im Überfluss, kaum Ackerland, lange Winter. Noch keine Kirche.',
+  hundwil: 'Vieh und Alpen, wenig Ackerland. Ein Turm der Dienstleute bietet etwas Schutz.',
+  'teufen-ar': 'Weideland und Vieh, wenig Ackerland. Die Stadt St. Gallen ist nah.',
+  trogen: 'Weideland und Wald zum Roden, wenig Ackerland. Mittelpunkt eines Amtes.',
+  gais: 'Milch und Vieh, wenig Ackerland, harte Winter auf der Höhe.',
+  speicher: 'Weideland und Vieh, etwas Hafer und Dinkel. Ein kleiner, junger Ort.',
+  schwellbrunn: 'Holz und Weide auf der Höhe, kaum Ackerland, harte Winter.',
+  gonten: 'Weide und Moor, kaum Ackerland, lange Winter. Appenzell ist nah.',
+  schwende: 'Alpen und Vieh unter dem Säntis, Holz und Stein, kaum Ackerland, harte Winter.',
 };
 
 // Meldung beim Erreichen einer Siedlungsstufe (STAGES in balance.js)
@@ -2850,6 +3468,27 @@ export const REALM_TEXTS = {
       title: 'Der ganze Kanton Solothurn',
       text: [
         'Von Grenchen am Jurafuss bis Kienberg an der Salhöhe, von Rodersdorf im Leimental bis Fulenbach an der Aare hören alle Orte auf {ort}. Zwischen Aare und Jura weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    basel: {
+      title: 'Der ganze Kanton Basel',
+      text: [
+        'Von Riehen an der Wiese bis Liesberg im Laufental, von Oltingen unter der Schafmatt bis Langenbruck am Hauenstein hören alle Orte auf {ort}. Vom Rheinknie bis zu den Jurapässen weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    schaffhausen: {
+      title: 'Der ganze Kanton Schaffhausen',
+      text: [
+        'Von Beggingen am Randen bis Ramsen im Bibertal, von Trasadingen im Klettgau bis Rüdlingen am Rheinknie hören alle Orte auf {ort}. Zwischen Randen und Rhein weht nun ein einziges Banner.',
+        'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
+      ],
+    },
+    appenzell: {
+      title: 'Das ganze Appenzellerland',
+      text: [
+        'Von Herisau und Schwellbrunn im Hinterland bis Trogen am Gäbris, von Teufen bis Schwende unter dem Säntis hören alle Orte auf {ort}. Über den Hügeln vor dem Alpstein weht nun ein einziges Banner.',
         'Das Spiel geht weiter – baue dein Land aus, so lange du willst.',
       ],
     },
@@ -3651,6 +4290,155 @@ export const EVENTS = [
       { label: 'Den Mönchen beistehen', cost: { nahrung: 6 }, effects: { influence: 4, money: -120 } },
       { label: 'Zwischen Kloster und Vogt vermitteln', effects: { influence: 2, money: -240 } },
       { label: 'Sich heraushalten', effects: { share: { nahrung: -0.05 } } },
+    ],
+  },
+  {
+    id: 'bs-rheinschiffe',
+    title: 'Basler Schiffe auf dem Rhein',
+    places: ['basel', 'augst', 'riehen', 'pratteln', 'muttenz'],
+    text: 'Schiffleute aus Basel laden Waren für die Fahrt rheinabwärts. In {ort} suchen sie Bauholz, Korn und Hände, die beim Laden helfen.',
+    when: { months: [3, 4, 5, 6, 7, 8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Bauholz für die Schiffe verkaufen',
+        cost: { holz: 15 },
+        effects: { influence: 1, money: 200 },
+      },
+      { label: 'Korn mitgeben', cost: { nahrung: 12 }, effects: { money: 150 } },
+      { label: 'Die Schiffleute weiterziehen lassen' },
+    ],
+  },
+  {
+    id: 'bs-hauenstein-fuhrleute',
+    title: 'Fuhrleute am Hauenstein',
+    places: ['langenbruck', 'waldenburg', 'laeufelfingen', 'liestal', 'sissach', 'oltingen', 'ormalingen'],
+    text: 'Ein Zug von Fuhrleuten kommt über den Pass nach {ort}. Ein Rad ist gebrochen, die Pferde brauchen Futter, und der Weg ist vom Regen ausgewaschen.',
+    when: { months: [4, 5, 6, 7, 8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Schmied, Futter und Herberge stellen',
+        cost: { nahrung: 8, holz: 5 },
+        effects: { influence: 1, money: 180 },
+      },
+      { label: 'Den Weg mit Steinen ausbessern', cost: { stein: 12 }, effects: { influence: 3 } },
+      { label: 'Einen Wegzoll verlangen', effects: { influence: -1, money: 80 } },
+    ],
+  },
+  {
+    id: 'bs-hagel-reben',
+    title: 'Hagel über den Reben',
+    places: ['buus', 'pratteln', 'muttenz', 'aesch-bl', 'pfeffingen', 'therwil', 'binningen', 'frenkendorf'],
+    text: 'Ein schweres Gewitter zieht über {ort}. Hagel schlägt in die Reben und ins reifende Korn, und die Bauern fürchten um die Ernte.',
+    when: { months: [5, 6, 7] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Alle Hände auf die Felder, retten, was zu retten ist',
+        cost: { nahrung: 6 },
+        effects: { share: { nahrung: -0.03 }, influence: 1 },
+      },
+      {
+        label: 'Korn auf dem Markt in Basel kaufen',
+        cost: { money: 240 },
+        effects: { resources: { nahrung: 20 } },
+      },
+      { label: 'Den Schaden hinnehmen', effects: { share: { nahrung: -0.08 } } },
+    ],
+  },
+  {
+    id: 'sh-rheinfall-umladen',
+    title: 'Schiffe am Rheinfall',
+    places: ['schaffhausen', 'neuhausen'],
+    text: 'Schwer beladene Schiffe legen bei {ort} an. Unterhalb ist der Rhein nicht schiffbar, und die Ware muss auf Wagen um den Fall geführt werden.',
+    when: { months: [3, 4, 5, 6, 7, 8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Fuhrleute und Wagen stellen', cost: { nahrung: 8 }, effects: { influence: 1, money: 200 } },
+      { label: 'Nur den Zoll einziehen', effects: { influence: -1, money: 100 } },
+      { label: 'Die Schiffer selbst sorgen lassen' },
+    ],
+  },
+  {
+    id: 'sh-weinlese-klettgau',
+    title: 'Weinlese im Klettgau',
+    places: ['hallau', 'oberhallau', 'wilchingen', 'trasadingen', 'gaechlingen'],
+    text: 'Im Herbst hängen die Trauben schwer an den Hängen über {ort}. Die Lese braucht alle Hände, und Händler aus Schaffhausen fragen schon nach dem neuen Wein.',
+    when: { months: [8, 9] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Alle in die Reben schicken', cost: { nahrung: 6 }, effects: { influence: 1, money: 180 } },
+      { label: 'Nur so viel lesen, wie die Leute schaffen', effects: { money: 80 } },
+      { label: 'Die Äcker gehen vor', effects: { resources: { nahrung: 6 } } },
+    ],
+  },
+  {
+    id: 'sh-randen-eisen',
+    title: 'Eisenerz am Randen',
+    places: ['merishausen', 'bargen-sh'],
+    text: 'In den Wäldern am Randen über {ort} graben die Leute Eisenerz. Wer es schmelzen will, braucht viel Holz für die Öfen.',
+    when: { months: [4, 5, 6, 7, 8] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Erz schmelzen und verkaufen',
+        cost: { brennholz: 20 },
+        effects: { influence: 1, money: 220 },
+      },
+      { label: 'Nur wenig schmelzen', cost: { brennholz: 8 }, effects: { money: 80 } },
+      { label: 'Den Wald schonen', effects: { resources: { holz: 6 } } },
+    ],
+  },
+  {
+    id: 'ap-dienst',
+    title: 'Der Dienst ans Kloster',
+    places: ['appenzell', 'herisau', 'urnaesch', 'hundwil', 'teufen-ar', 'trogen', 'gais', 'speicher', 'schwellbrunn', 'gonten', 'schwende'],
+    text: 'Der Ammann des Abts kommt nach {ort} und fordert den Dienst: Käse und Vieh für das Kloster St. Gallen. Auf den Höfen murrt man, der Winter war lang.',
+    when: { months: [9, 10] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Käse und Vieh abliefern', cost: { nahrung: 12 }, effects: { influence: 2 } },
+      { label: 'Den Dienst in Geld ablösen', cost: { money: 360 }, effects: { influence: 1 } },
+      { label: 'Um Aufschub bitten', effects: { share: { nahrung: -0.04 }, influence: -2 } },
+    ],
+  },
+  {
+    id: 'ap-alpauffahrt',
+    title: 'Auffahrt zur Alp',
+    places: ['appenzell', 'urnaesch', 'hundwil', 'schwende', 'gonten', 'gais'],
+    text: 'Das Gras ist gewachsen: Die Hirten von {ort} treiben das Vieh hinauf auf die Alpen. Den Sommer über soll es dort weiden und Milch für den Käse geben.',
+    when: { months: [4, 5] },
+    bad: false,
+    cooldownYears: 2,
+    choices: [
+      {
+        label: 'Die Alphütten ausbessern',
+        cost: { holz: 8 },
+        effects: { resources: { nahrung: 20 }, influence: 1 },
+      },
+      { label: 'Nur das Nötigste mitgeben', effects: { resources: { nahrung: 10 } } },
+    ],
+  },
+  {
+    id: 'ap-wettersturz',
+    title: 'Wettersturz am Säntis',
+    places: ['schwende', 'appenzell', 'urnaesch', 'hundwil', 'gonten'],
+    text: 'Mitten im Sommer fällt am Säntis Schnee bis hinunter auf die Alpen. Die Hirten von {ort} fürchten um ihr Vieh.',
+    when: { months: [6, 7, 8] },
+    bad: true,
+    cooldownYears: 2,
+    choices: [
+      { label: 'Das Vieh ins Tal holen', effects: { share: { nahrung: -0.02 } } },
+      { label: 'Heu und Brennholz hinauftragen', cost: { brennholz: 10 }, effects: { influence: 1 } },
+      { label: 'Abwarten und hoffen', effects: { share: { nahrung: -0.06 }, influence: -1 } },
     ],
   },
 ];

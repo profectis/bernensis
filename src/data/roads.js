@@ -175,5 +175,4 @@ export const ROADS = [
   { id: 'hundwil', name: 'Weg nach Hundwil', via: ['herisau', 'hundwil'] },
   { id: 'schwellbrunn', name: 'Weg nach Schwellbrunn', via: ['herisau', 'schwellbrunn'] },
   { id: 'schwende', name: 'Weg nach Schwende', via: ['appenzell', 'schwende'] },
-  { id: 'oberegg', name: 'Weg Trogen–Oberegg', via: ['trogen', 'grub-ar', 'oberegg'] },
 ];
