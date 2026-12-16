@@ -203,12 +203,12 @@ export const RIVALS = [
   // --- Freiburg (seit 0.12.0) ---
   {
     id: 'savoyen-fr', canton: 'freiburg', name: 'die Grafen von Savoyen', short: 'Savoyen', color: 'P',
-    seats: ['romont', 'rue', 'surpierre'], arms: 'savoyen',
-    info: 'Von Romont aus hält Savoyen die Waadt und greift über Murten bis an die Saane.',
+    seats: ['romont', 'rue', 'chatel-st-denis'], arms: 'savoyen',
+    info: 'Von Romont aus hält Savoyen die Waadt; Murten hatte es schon einmal in der Hand.',
   },
   {
     id: 'greyerz', canton: 'freiburg', name: 'die Grafen von Greyerz', short: 'Greyerz', color: 'F',
-    seats: ['greyerz', 'charmey'], arms: 'greyerz',
+    seats: ['greyerz', 'broc'], arms: 'greyerz',
     info: 'Die Grafen mit dem Kranich herrschen über das obere Saanetal und seine Weiden.',
   },
   {
@@ -219,7 +219,7 @@ export const RIVALS = [
   // --- Solothurn (seit 0.12.0) ---
   {
     id: 'frohburg', canton: 'solothurn', name: 'die Grafen von Frohburg', short: 'Frohburg', color: 'r',
-    seats: ['olten', 'balsthal', 'trimbach'],
+    seats: ['olten', 'oensingen', 'trimbach'],
     info: 'Das alte Grafenhaus am Hauenstein hält Olten und die Wege über den Jura.',
   },
   {
@@ -229,7 +229,7 @@ export const RIVALS = [
   },
   {
     id: 'thierstein', canton: 'solothurn', name: 'die Grafen von Thierstein', short: 'Thierstein', color: 'P',
-    seats: ['buesserach', 'dornach', 'seewen'],
+    seats: ['buesserach', 'dornach'],
     info: 'Von ihrer Burg über der Lüssel herrschen die Grafen jenseits des Passwangs.',
   },
 ];
