@@ -3321,9 +3321,9 @@ export const EVENTS = [
   },
   {
     id: 'leinwand',
-    title: 'Leinwand aus St. Gallen',
+    title: 'Waren aus St. Gallen',
     places: ['arbon'],
-    text: 'Säumer aus St. Gallen bringen Ballen Leinwand an den See und suchen ein Schiff nach Konstanz.',
+    text: 'Säumer aus St. Gallen bringen Ballen und Fässer an den See und suchen ein Schiff nach Konstanz.',
     when: { months: SPRING_SUMMER },
     cooldownYears: 1,
     choices: [
