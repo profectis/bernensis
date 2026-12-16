@@ -290,9 +290,9 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 .place-card img.arms { width: 55px; }
 .place-card .name { font-weight: bold; font-size: 17px; color: var(--parchment); }
 /* Kantonswahl: zwei Spalten kleiner Karten, damit alle Kantone ohne Scrollen sichtbar sind */
-#start-places.cantons { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
-#start-places.cantons .place-card { grid-template-columns: 30px 1fr; gap: 0 10px; padding: 3px 8px; }
-#start-places.cantons .place-card img.arms { width: 26px; }
+#start-places.cantons { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; }
+#start-places.cantons .place-card { grid-template-columns: 30px 1fr; gap: 0 10px; padding: 2px 8px; }
+#start-places.cantons .place-card img.arms { width: 24px; }
 #start-places.cantons .place-card .name { font-size: 15px; }
 #start-places.cantons .place-card .info { font-size: 12px; line-height: 1.15; }
 #start-places.cantons .place-card .name { line-height: 1.2; }

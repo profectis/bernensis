@@ -128,6 +128,10 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Thierstein; Bischof von Konstanz, Habsburg-Laufenburg, Hohenklingen; Abt von St. Gallen, Herren von Rosenberg),
   Wegen, Einleitungen und Ereignissen nach dem HLS. Glarus: Rivale Stift Schänis statt der 1288 ausgestorbenen Meier
   von Windegg. Die Kantonsliste im Startfenster ist kompakter.
+- 0.13.1, St. Gallen: St. Gallen (44 Orte, darunter Grabs) ist spielbar, mit Karte (Rhein über Rheineck in den
+  Bodensee, Linthebene als Sumpf), Rivalen (Abt von St. Gallen, Grafen von Toggenburg, Grafen von Werdenberg,
+  Habsburg), Wegen, Einleitungen und Ereignissen nach dem HLS. Auf der Schweizer Karte verdecken die Wappen keine
+  Kantonsnamen mehr.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
