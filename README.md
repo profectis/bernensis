@@ -119,6 +119,10 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.11.1: Die Liste „Herrschaft“ zeigt „Deine Orte: x von y“; die frühere Zeile „Verwaltung: 8 von 10 Orten“
   heisst jetzt „Vögte“ (sie zählte die Vögte gegen die Kapazität der Verwaltung, nicht den Besitz). Alle
   Einleitungen und Herren in Luzern und Zürich sind gegen die HLS-Artikel geprüft und berichtigt.
+- Meilenstein 12 (0.12.0), Freiburg und Solothurn: Freiburg (34 Orte) und Solothurn (30 Orte) sind spielbar,
+  mit Karten vor der Juragewässerkorrektion (ohne Greyerzer- und Schiffenensee), Rivalen (Savoyen, Grafen von
+  Greyerz, Bischof von Lausanne, Grafen von Frohburg, Buchegg und Thierstein), Wegen, Einleitungen und
+  Ereignissen. Die Ortstexte aller Kantone sind jetzt gegen die gelesenen HLS-Artikel geprüft.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
