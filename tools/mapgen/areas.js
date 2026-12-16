@@ -245,6 +245,24 @@ export const AREAS = [
       { text: 'Gäbris', kind: 'berg', lv95: [2752500, 1250000] },
     ],
   },
+  // St. Gallen (seit 0.13.1)
+  {
+    id: 'stgallen',
+    canton: 'stgallen',
+    overview: { id: 'kanton-stgallen', name: 'St. Gallen, Toggenburg und Rheintal', mpt: 200, width: 355, height: 395, e0: 2700000, n0: 1270000 },
+    labels: [
+      { text: 'Bodensee', kind: 'wasser', lv95: [2753000, 1266000] },
+      { text: 'Rhein', kind: 'wasser', lv95: [2763500, 1243000] },
+      { text: 'Walensee', kind: 'wasser', lv95: [2730000, 1220500] },
+      { text: 'Zürichsee', kind: 'wasser', lv95: [2708000, 1230000] },
+      { text: 'Thur', kind: 'wasser', lv95: [2724500, 1243500] },
+      { text: 'Säntis', kind: 'berg', lv95: [2744300, 1234900] },
+      { text: 'Churfirsten', kind: 'berg', lv95: [2738000, 1224500] },
+      { text: 'Toggenburg', kind: 'wald', lv95: [2726000, 1239000] },
+      { text: 'Linthebene', kind: 'wald', lv95: [2717000, 1226000] },
+      { text: 'Pizol', kind: 'berg', lv95: [2750500, 1205000] },
+    ],
+  },
 ];
 
 // Schweizer Karte: Regionen sind die Kantone (src/data/cantons.js)

@@ -25,7 +25,7 @@ export const CANTONS = [
   { id: 'basel', name: 'Basel', bfs: [12, 13], arms: 'basel', bund: '1501', lage: 'Bischofsstadt am Rheinknie mit Brücke und Markt.', playable: true },
   { id: 'schaffhausen', name: 'Schaffhausen', bfs: [14], arms: 'schaffhausen', bund: '1501', lage: 'Stadt am Rheinfall, wo die Schiffe ausladen müssen.', playable: true },
   { id: 'appenzell', name: 'Appenzell', bfs: [15, 16], arms: 'appenzell', bund: '1513', lage: 'Bauernland des Abts von St. Gallen.', playable: true },
-  { id: 'stgallen', name: 'St. Gallen', bfs: [17], arms: 'abtei-stgallen', bund: '1451', lage: 'Fürstabtei St. Gallen und ihre Stadt, dazu Toggenburg und Rheintal.' },
+  { id: 'stgallen', name: 'St. Gallen', bfs: [17], arms: 'abtei-stgallen', bund: '1451', lage: 'Fürstabtei St. Gallen und ihre Stadt, dazu Toggenburg und Rheintal.', playable: true },
   { id: 'graubuenden', name: 'Graubünden', bfs: [18], arms: 'gotteshausbund', bund: '1497', lage: 'Bistum Chur und Freiherren in den Tälern am Rhein und Inn.' },
   { id: 'aargau', name: 'Aargau', bfs: [19], arms: 'habsburg', bund: '1415', lage: 'Stammland der Habsburger mit der Habsburg selbst.' },
   { id: 'thurgau', name: 'Thurgau', bfs: [20], arms: 'thurgau', bund: '1460', lage: 'Landgrafschaft der Habsburger zwischen Thur und Bodensee, voller Klöster und Burgen.', playable: true },

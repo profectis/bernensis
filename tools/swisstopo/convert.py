@@ -120,6 +120,11 @@ RIVERS_APPENZELL = {
     'Sitter': (15, True), 'Urnäsch': (10, True), 'Goldach': (6, False), 'Rotbach': (6, False), 'Glatt': (6, False),
     'Necker': (8, False), 'Weissbach': (6, False),
 }
+RIVERS_STGALLEN = {
+    'Rhein': (90, True), 'Thur': (30, True), 'Linth': (30, True), 'Sitter': (15, True), 'Seez': (10, True),
+    'Tamina': (10, True), 'Necker': (8, False), 'Glatt': (6, False), 'Urnäsch': (8, False), 'Goldach': (6, False),
+    'Steinach': (5, False), 'Saar': (6, False), 'Jona': (6, False), 'Murg': (6, False),
+}
 MARSH_SEMPACH = ((2649500, 1217500, 2660500, 1227500), 506)
 MARSH_WAUWIL = ((2639500, 1221500, 2646000, 1227500), 503)
 RIVERS_SCHWEIZ = {
@@ -216,6 +221,13 @@ AREAS = {
         'regions': 'gemeinden', 'kanton': [15, 16], 'rivers': RIVERS_APPENZELL,
         'canton': 'appenzell', 'windows': {'fine': ['appenzell', 'herisau', 'urnaesch']},
     },
+    # St. Gallen (seit 0.13.1); Linthebene als Sumpf wie in Glarus
+    'stgallen': {
+        'extent': (2700000, 1270000, 2771000, 1191000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [17], 'rivers': RIVERS_STGALLEN,
+        'canton': 'stgallen', 'windows': {'fine': ['st-gallen', 'rapperswil', 'grabs']},
+        'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
+    },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {
         'extent': (2480000, 1300000, 2840000, 1072000), 'cell': 500, 'dem': {'level': 4},
@@ -259,11 +271,16 @@ HISTORIC = [
     {'name': 'Linth', 'box': (2723000, 1214300, 2727600, 1221000), 'keep_south_of': 1217500},
     # … der Linthkanal (1816) war die verwilderte alte Linth durch die Ebene zum Zürichsee
     {'name': 'Linthkanal', 'rename': 'Linth'},
+    # Fussacher Durchstich (1900): der Rhein floss über Rheineck (heute Alter Rhein) in den Bodensee
+    {'name': 'Rhein', 'box': (2766000, 1257700, 2770000, 1266000), 'drop': True},
+    {'name': 'Alter Rhein', 'box': (2758000, 1257000, 2768000, 1268000), 'rename': 'Rhein'},
 ]
 # Alte Läufe, die es heute nicht mehr gibt: die Linth floss von Näfels direkt nach Ziegelbrücke
 HISTORIC_ADD = [
     {'name': 'Linth', 'line': [(2723932, 1217443), (2723700, 1218100), (2723300, 1218700), (2723150, 1219500),
                                (2723050, 1220300), (2723150, 1221000), (2723210, 1221490)]},
+    # Rhein: vom heutigen Knie bei Au in den alten Lauf
+    {'name': 'Rhein', 'line': [(2767448, 1257711), (2767083, 1258262)]},
 ]
 # Moderne Kanäle, die es um 1300 nicht gab
 DROP_NAMES = {'Schifffahrtkanal', 'Kanal', 'Unterwasserkanal', 'Lyssbachstollen', 'Grand Canal'}
