@@ -207,6 +207,44 @@ export const AREAS = [
       { text: 'Bucheggberg', kind: 'berg', lv95: [2603000, 1219000] },
     ],
   },
+  // Basel, Schaffhausen, Appenzell (seit 0.13.0)
+  {
+    id: 'basel',
+    canton: 'basel',
+    overview: { id: 'kanton-basel', name: 'Basel und Sisgau', mpt: 200, width: 265, height: 165, e0: 2589000, n0: 1274000 },
+    labels: [
+      { text: 'Rhein', kind: 'wasser', lv95: [2616500, 1266500] },
+      { text: 'Birs', kind: 'wasser', lv95: [2612500, 1255000] },
+      { text: 'Ergolz', kind: 'wasser', lv95: [2625500, 1259000] },
+      { text: 'Blauen', kind: 'berg', lv95: [2603000, 1253000] },
+      { text: 'Hauenstein', kind: 'berg', lv95: [2627000, 1246000] },
+      { text: 'Schafmatt', kind: 'berg', lv95: [2638000, 1250500] },
+    ],
+  },
+  {
+    id: 'schaffhausen',
+    canton: 'schaffhausen',
+    overview: { id: 'kanton-schaffhausen', name: 'Schaffhausen und Klettgau', mpt: 200, width: 200, height: 165, e0: 2670000, n0: 1298000 },
+    labels: [
+      { text: 'Rhein', kind: 'wasser', lv95: [2696000, 1280500] },
+      { text: 'Rheinfall', kind: 'wasser', lv95: [2688200, 1281200] },
+      { text: 'Randen', kind: 'berg', lv95: [2685000, 1290000] },
+      { text: 'Klettgau', kind: 'wald', lv95: [2677000, 1281500] },
+      { text: 'Reiat', kind: 'berg', lv95: [2694500, 1288000] },
+    ],
+  },
+  {
+    id: 'appenzell',
+    canton: 'appenzell',
+    overview: { id: 'kanton-appenzell', name: 'Appenzellerland', mpt: 200, width: 190, height: 155, e0: 2730000, n0: 1262000 },
+    labels: [
+      { text: 'Säntis', kind: 'berg', lv95: [2744300, 1234900] },
+      { text: 'Sitter', kind: 'wasser', lv95: [2748500, 1246000] },
+      { text: 'Urnäsch', kind: 'wasser', lv95: [2739500, 1243500] },
+      { text: 'Hoher Kasten', kind: 'berg', lv95: [2757500, 1238000] },
+      { text: 'Gäbris', kind: 'berg', lv95: [2752500, 1250000] },
+    ],
+  },
 ];
 
 // Schweizer Karte: Regionen sind die Kantone (src/data/cantons.js)

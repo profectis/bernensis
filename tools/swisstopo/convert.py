@@ -107,6 +107,19 @@ RIVERS_SOLOTHURN = {
     'La Lucelle': (8, False), 'Lützel': (8, False), 'La Scheulte': (6, False), 'Limpach': (6, False),
     'Önz': (6, False), 'Zihl': (25, True),
 }
+RIVERS_BASEL = {
+    'Rhein': (100, True), 'Birs': (20, True), 'Ergolz': (12, True), 'Birsig': (8, False), 'Wiese': (10, True),
+    'Vordere Frenke': (6, False), 'Hintere Frenke': (6, False), 'Diegterbach': (5, False), 'Homburgerbach': (5, False),
+    'Eibach': (5, False), 'Lützel': (8, False), 'La Lucelle': (8, False),
+}
+RIVERS_SCHAFFHAUSEN = {
+    'Rhein': (90, True), 'Thur': (30, True), 'Töss': (15, True), 'Biber': (6, False), 'Durach': (6, False),
+    'Wutach': (12, True),
+}
+RIVERS_APPENZELL = {
+    'Sitter': (15, True), 'Urnäsch': (10, True), 'Goldach': (6, False), 'Rotbach': (6, False), 'Glatt': (6, False),
+    'Necker': (8, False), 'Weissbach': (6, False),
+}
 MARSH_SEMPACH = ((2649500, 1217500, 2660500, 1227500), 506)
 MARSH_WAUWIL = ((2639500, 1221500, 2646000, 1227500), 503)
 RIVERS_SCHWEIZ = {
@@ -186,6 +199,22 @@ AREAS = {
         'regions': 'gemeinden', 'kanton': [11], 'rivers': RIVERS_SOLOTHURN,
         'canton': 'solothurn', 'windows': {'fine': ['solothurn', 'olten', 'beinwil']},
         'historic': True,
+    },
+    # Basel, Schaffhausen, Appenzell (seit 0.13.0)
+    'basel': {
+        'extent': (2589000, 1274000, 2642000, 1241000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [12, 13], 'rivers': RIVERS_BASEL,
+        'canton': 'basel', 'windows': {'fine': ['basel', 'liestal', 'langenbruck']},
+    },
+    'schaffhausen': {
+        'extent': (2670000, 1298000, 2710000, 1265000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [14], 'rivers': RIVERS_SCHAFFHAUSEN,
+        'canton': 'schaffhausen', 'windows': {'fine': ['schaffhausen', 'stein-am-rhein', 'merishausen']},
+    },
+    'appenzell': {
+        'extent': (2730000, 1262000, 2768000, 1231000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [15, 16], 'rivers': RIVERS_APPENZELL,
+        'canton': 'appenzell', 'windows': {'fine': ['appenzell', 'herisau', 'urnaesch']},
     },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {

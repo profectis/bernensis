@@ -164,9 +164,9 @@ export const RIVALS = [
     info: 'Als Kastvögte und Meier des Stifts machen die Habsburger aus Glarus Schritt für Schritt ihr eigenes Land.',
   },
   {
-    id: 'windegg', canton: 'glarus', name: 'die Meier von Windegg', short: 'Windegg', color: 'F',
+    id: 'windegg', canton: 'glarus', name: 'das Stift Schänis', short: 'Schänis', color: 'F',
     seats: ['niederurnen'],
-    info: 'Von ihrer Burg über der Linthebene ziehen die Meier Zinsen und Bussen ein.',
+    info: 'Das Frauenstift jenseits der Linth ist Grundherr in Niederurnen und Bilten und hält seine Zinsen fest.',
   },
   // --- Luzern (seit 0.11.0) ---
   {
@@ -231,6 +231,54 @@ export const RIVALS = [
     id: 'thierstein', canton: 'solothurn', name: 'die Grafen von Thierstein', short: 'Thierstein', color: 'P',
     seats: ['buesserach', 'dornach'],
     info: 'Von ihrer Burg über der Lüssel herrschen die Grafen jenseits des Passwangs.',
+  },
+  // --- Basel (seit 0.13.0) ---
+  {
+    id: 'bischof-basel', canton: 'basel', name: 'der Fürstbischof von Basel', short: 'Fürstbischof', color: 'q',
+    seats: ['laufen', 'arlesheim'], arms: 'fuerstbistum-basel',
+    info: 'Der Bischof ist Herr der Stadt und greift vom Birstal aus nach dem Land.',
+  },
+  {
+    id: 'homberg', canton: 'basel', name: 'die Grafen von Homberg', short: 'Homberg', color: 'r',
+    seats: ['laeufelfingen', 'muttenz'],
+    info: 'Von der Homburg über dem Hauensteinweg halten die Grafen Liestal und das Ergolztal.',
+  },
+  {
+    id: 'thierstein-bs', canton: 'basel', name: 'die Grafen von Thierstein', short: 'Thierstein', color: 'P',
+    seats: ['pfeffingen'],
+    info: 'Von Pfeffingen aus mehren die Grafen ihre Lehen am Blauen und im Sisgau.',
+  },
+  // --- Schaffhausen (seit 0.13.0) ---
+  {
+    id: 'konstanz-sh', canton: 'schaffhausen', name: 'der Bischof von Konstanz', short: 'Konstanz', color: 'P',
+    seats: ['neunkirch', 'hallau'], arms: 'konstanz',
+    info: 'Im Klettgau gehören dem Bischof Neunkirch und Hallau, und er will mehr.',
+  },
+  {
+    id: 'laufenburg-sh', canton: 'schaffhausen', name: 'die Grafen von Habsburg-Laufenburg', short: 'Laufenburg', color: 'r',
+    seats: ['wilchingen', 'schleitheim'], arms: 'habsburg',
+    info: 'Als Landgrafen im Klettgau richten die Grafen über Dörfer am Randen.',
+  },
+  {
+    id: 'hohenklingen', canton: 'schaffhausen', name: 'die Freiherren von Hohenklingen', short: 'Klingen', color: 'F',
+    seats: ['ramsen', 'hemishofen'],
+    info: 'Von ihrer Burg über Stein am Rhein schützen und schröpfen die Freiherren das Kloster.',
+  },
+  // --- Appenzell (seit 0.13.0) ---
+  {
+    id: 'stgallen-ap', canton: 'appenzell', name: 'der Abt von St. Gallen', short: 'St. Gallen', color: 'F',
+    seats: ['hundwil', 'trogen'], arms: 'abtei-stgallen',
+    info: 'Das Land gehört dem Kloster; seine Ammänner ziehen Zinsen und Fälle ein.',
+  },
+  {
+    id: 'rosenberg', canton: 'appenzell', name: 'die Herren von Rosenberg', short: 'Rosenberg', color: 'r',
+    seats: ['schwellbrunn'],
+    info: 'Die Dienstleute des Abts sitzen auf ihrer Burg über Herisau und bauen ihre eigene Herrschaft.',
+  },
+  {
+    id: 'habsburg-ap', canton: 'appenzell', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'P',
+    seats: ['oberegg'], arms: 'habsburg',
+    info: 'Die Habsburger suchen Vogteien rund um das Kloster.',
   },
 ];
 
