@@ -9,6 +9,8 @@ import { VERSION } from '../data/version.js';
 import { TUTORIAL_TEXT } from '../data/tutorial.js';
 import { armsUrl } from '../render/sprites/arms.js';
 
+const MIN_TUT_PX = 150; // so viel Höhe braucht die Rundgang-Box mindestens neben ihrem Ziel
+
 const $ = (id) => document.getElementById(id);
 
 export class Screens {
@@ -260,8 +262,8 @@ export class Screens {
 
   /** Ziele umrahmen (je Selektor ein Rahmen), den Rest abdunkeln und das Textfeld daneben setzen. */
   placeTutorial(step, box) {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
+    const vw = window.visualViewport?.width ?? window.innerWidth;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
     const pad = 6;
     const rects = (step.target ?? []).map((sel) => [...document.querySelectorAll(sel)]
       .filter((el) => !el.hidden && el.getClientRects().length > 0)
@@ -289,20 +291,33 @@ export class Screens {
 
     box.style.left = box.style.top = '';
     box.classList.toggle('center', !rects.length);
-    if (!rects.length) return;
-    // Textfeld beim ersten Ziel: darunter, sonst darüber; im Bild halten
-    const r = rects[0];
     const zoom = Number(getComputedStyle(document.documentElement).getPropertyValue('--ui')) || 1;
+    const margin = 8;
+    // Nie höher als das Fenster: der Text scrollt, „Weiter" bleibt sichtbar (Handy quer)
+    box.style.maxHeight = `${(vh - 2 * margin) / zoom}px`;
+    if (!rects.length) return;
+    // Textfeld beim ersten Ziel: darunter, sonst darüber; passt es nirgends ganz, auf die grössere Seite
+    // (gekürzt, wenn dort wenigstens MIN_TUT_PX Platz ist), sonst übers Ziel; immer im Bild
+    const r = rects[0];
     const bw = box.offsetWidth * zoom;
-    const bh = box.offsetHeight * zoom;
+    let bh = box.offsetHeight * zoom;
     const gap = 12;
-    let top = r.bottom + gap;
-    if (top + bh > vh - 8) top = r.top - gap - bh;
-    if (top < 8) top = Math.max(8, (vh - bh) / 2);
+    const below = vh - margin - (r.bottom + gap);
+    const above = r.top - gap - margin;
+    let top;
+    if (bh <= below) top = r.bottom + gap;
+    else if (bh <= above) top = r.top - gap - bh;
+    else if (Math.max(below, above) >= MIN_TUT_PX) {
+      const room = Math.max(below, above);
+      box.style.maxHeight = `${room / zoom}px`;
+      bh = box.offsetHeight * zoom;
+      top = below >= above ? r.bottom + gap : r.top - gap - bh;
+    } else top = Math.max(margin, (vh - bh) / 2);
+    top = Math.min(Math.max(margin, top), vh - margin - bh);
     let left = (r.left + r.right) / 2 - bw / 2;
     if (r.left < vw * 0.3) left = r.left;
     else if (r.right > vw * 0.7) left = r.right - bw;
-    left = Math.min(Math.max(8, left), vw - bw - 8);
+    left = Math.min(Math.max(margin, left), vw - bw - margin);
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;
   }

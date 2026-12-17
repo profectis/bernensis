@@ -135,6 +135,8 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.13.2, Handy und Tablet: spielbar mit dem Finger (ziehen, mit zwei Fingern zoomen, tippen für Vorschau und
   Tooltip, nochmals tippen oder ✓ zum Bauen). Auf dem Handy quer ein kompaktes Layout (kleinere Oberfläche,
   Listen links eingeklappt, schmaleres Startfenster); hochkant bittet das Spiel, das Gerät zu drehen.
+- 0.13.3: Auf echten Handys verdeckte die Adressleiste die Knöpfe im Startfenster und im Rundgang. Höhen richten
+  sich jetzt nach dem sichtbaren Bereich, „Weiter" bzw. „Beginnen" bleibt unten stehen, der Text im Rundgang scrollt.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

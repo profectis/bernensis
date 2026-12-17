@@ -272,7 +272,7 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
   place-items: center start;
   padding-left: max(24px, 5vw);
 }
-.start-panel { width: min(560px, 92vw); padding: 18px 24px 20px; max-height: 94vh; overflow-y: auto; }
+.start-panel { width: min(560px, 92vw); padding: 18px 24px 20px; max-height: calc(94 * var(--vh)); overflow-y: auto; }
 .start-panel h1 { margin: 0; color: var(--gold); font-size: 34px; letter-spacing: 0.08em; }
 #start-sub { margin: 2px 0 14px; color: var(--straw); font-style: italic; }
 .start-panel h3 { margin: 14px 0 6px; font-size: 15px; color: var(--straw); font-weight: normal; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -340,7 +340,7 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 .start-panel { overflow-x: hidden; }
 
 /* --- Orts-Fenster (M5) --- */
-#inspect { max-height: calc(100vh - 150px); overflow-y: auto; }
+#inspect { max-height: calc(100 * var(--vh) - 150px); overflow-y: auto; }
 #inspect .line-btn { display: block; width: 100%; margin: 3px 0; padding: 4px 8px; font-size: 12px; text-align: left; white-space: normal; }
 #inspect .line-btn:disabled { opacity: 0.5; cursor: default; }
 #inspect .label { font-weight: bold; }
@@ -402,19 +402,19 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 /* --- Grösse der Oberfläche (Einstellungen): --ui setzt main.js ---
    Fest positionierte Teile werden per transform um ihre Ecke vergrössert (zoom würde auch die
    Abstände zum Rand vergrössern); Dialoge in der Mitte per zoom. */
-:root { --ui: 1; }
+:root { --ui: 1; --vh: 1vh; } /* --vh: 1 % der sichtbaren Höhe (device.js), auf Handys kleiner als 1vh */
 #hud-left { transform: scale(var(--ui)); transform-origin: top left; }
 #hud-center { transform: scale(var(--ui)); transform-origin: top center; }
 #hud-right { transform: scale(var(--ui)); transform-origin: top right; }
 #buildbar { transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center; z-index: 6; }
-#inspect { transform: scale(var(--ui)); transform-origin: top right; top: calc(64px * var(--ui)); max-height: calc((100vh - 150px * var(--ui)) / var(--ui)); }
+#inspect { transform: scale(var(--ui)); transform-origin: top right; top: calc(64px * var(--ui)); max-height: calc((100 * var(--vh) - 150px * var(--ui)) / var(--ui)); }
 #attribution { transform: scale(var(--ui)); transform-origin: bottom right; }
 #leftcol { transform: scale(var(--ui)); transform-origin: top left; top: calc(10px + 72px * var(--ui)); }
 #loading { transform: translate(-50%, -50%) scale(var(--ui)); }
 #tooltip { transform-origin: top left; }
 #tut-box { transform: scale(var(--ui)); transform-origin: top left; }
 #tut-box.center { transform: translate(-50%, -50%) scale(var(--ui)); transform-origin: center; }
-.overlay > .panel { zoom: var(--ui); max-height: calc(94vh / var(--ui)); overflow-y: auto; } /* nie höher als das Fenster */
+.overlay > .panel { zoom: var(--ui); max-height: calc(94 * var(--vh) / var(--ui)); overflow-y: auto; } /* nie höher als das Fenster */
 .overlay > .start-panel { width: min(560px, calc(92vw / var(--ui))); }
 #settings h3 { margin: 12px 0 6px; color: var(--straw); font-size: 15px; font-weight: normal; }
 #settings .seg { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -492,15 +492,15 @@ html.phone .bb-fly { gap: 4px; padding: 4px; }
 html.phone #touchbar { bottom: calc(6px + 60px * var(--ui)); }
 html.phone #minimap { left: 6px; bottom: 6px; }
 html.phone #attribution { right: 6px; bottom: 6px; font-size: 10px; padding: 2px 6px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-html.phone #inspect { right: 6px; width: 240px; top: calc(6px + 58px * var(--ui)); max-height: calc((100vh - 76px * var(--ui)) / var(--ui)); }
+html.phone #inspect { right: 6px; width: 240px; top: calc(6px + 58px * var(--ui)); max-height: calc((100 * var(--vh) - 76px * var(--ui)) / var(--ui)); }
 html.phone #tooltip { max-width: 240px; font-size: 12px; }
 html.phone .dialog { padding: 10px 14px; }
-html.phone #story-art { width: 112px; margin-bottom: 6px; }
+html.phone #story-art { width: 72px; margin-bottom: 4px; }
 html.phone .story-dialog { width: min(560px, 96vw); }
 
 /* Startfenster auf dem Handy: schmaler, damit rechts die Karte bleibt */
 html.phone #start { padding-left: 8px; }
-html.phone .overlay > .start-panel { width: min(400px, calc(60vw / var(--ui))); padding: 10px 14px 12px; max-height: calc(96vh / var(--ui)); }
+html.phone .overlay > .start-panel { width: min(400px, calc(60vw / var(--ui))); padding: 10px 14px 0; max-height: calc(96 * var(--vh) / var(--ui)); }
 html.phone .start-panel h1 { font-size: 24px; }
 html.phone #start-sub { display: none; }
 html.phone .start-panel h3 { margin: 8px 0 4px; font-size: 13px; }
@@ -513,3 +513,10 @@ html.phone .place-card .info { font-size: 12px; }
 html.phone #start-list { max-height: 90px; }
 html.phone #hud-stage::before { content: ''; }
 html.touch #buildbar .key { display: none; } /* Tastenziffern nützen dem Finger nichts */
+
+/* Handy: „Beginnen" bzw. „Weiter" bleibt unten im Startfenster stehen, auch wenn die Liste länger ist */
+html.phone .start-actions { position: sticky; bottom: 0; margin: 8px -14px 0; padding: 6px 14px 8px; background: var(--wood-dark); box-shadow: 0 -2px 0 var(--wood-light); z-index: 1; }
+html.phone .start-foot { margin-bottom: 8px; }
+/* Rundgang: Text scrollt, die Knöpfe bleiben sichtbar */
+#tut-box { display: flex; flex-direction: column; }
+#tut-text { overflow-y: auto; min-height: 0; }

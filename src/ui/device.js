@@ -1,7 +1,8 @@
 // Gerät und Fenster: Bedienung (Finger oder Maus) und Layout (Handy quer, Handy hochkant, normal).
 // Bedienung: zuerst nach (pointer: coarse), dann nach dem Zeiger, der zuletzt benutzt wurde – so wechselt
 // ein Laptop mit Touchscreen oder ein Tablet mit Maus von selbst. Layout: nach der kurzen Fensterseite in
-// CSS-Pixeln (nicht nach Gerätepixeln oder dem User-Agent). Setzt Klassen auf <html>: touch, phone, portrait.
+// CSS-Pixeln (nicht nach Gerätepixeln oder dem User-Agent). Setzt Klassen auf <html>: touch, phone, portrait,
+// dazu --vh (1 % der sichtbaren Höhe).
 
 const PHONE_MAX = 500; // kurze Fensterseite darunter: Handy-Layout
 
@@ -37,6 +38,8 @@ export const device = {
 
 let last = '';
 function apply() {
+  // Sichtbare Höhe: auf Handys ist 100vh höher als das, was Adress- und Werkzeugleiste übrig lassen
+  document.documentElement.style.setProperty('--vh', `${size()[1] / 100}px`);
   const root = document.documentElement.classList;
   root.toggle('touch', touch);
   root.toggle('phone', device.phone);

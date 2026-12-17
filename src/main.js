@@ -1911,11 +1911,16 @@ byId('touch-cancel').addEventListener('click', () => {
 byId('touch-ok').textContent = TEXT.touchBuild;
 byId('touch-cancel').textContent = TEXT.touchCancel;
 byId('portrait-text').textContent = TEXT.portraitHint;
+let lastLayout = device.phone;
 device.onChange(() => {
   updateTouchbar();
   hud.renderHelp(device.touch);
-  applyMinimap();
-  onResize();
+  // Nur bei anderem Layout neu anordnen – ein Wechsel Finger/Maus mitten im Tippen soll nichts verschieben
+  if (device.phone !== lastLayout) {
+    lastLayout = device.phone;
+    applyMinimap();
+    onResize();
+  }
 });
 
 const input = new Input(canvas, {
