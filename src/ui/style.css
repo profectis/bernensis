@@ -520,3 +520,18 @@ html.phone .start-foot { margin-bottom: 8px; }
 /* Rundgang: Text scrollt, die Knöpfe bleiben sichtbar */
 #tut-box { display: flex; flex-direction: column; }
 #tut-text { overflow-y: auto; min-height: 0; }
+
+/* Vollbild bzw. App vom Startbildschirm (viewport-fit=cover): Notch und Kamera-Loch frei lassen.
+   env() ist ohne solche Ränder 0, dann gelten die üblichen Abstände. */
+#hud { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); }
+#leftcol { left: max(10px, env(safe-area-inset-left)); }
+#minimap { left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); }
+#attribution { right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); }
+#buildbar { bottom: max(10px, env(safe-area-inset-bottom)); }
+#inspect { right: max(10px, env(safe-area-inset-right)); }
+html.phone #hud { left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); }
+html.phone #leftcol, html.phone #minimap { left: max(6px, env(safe-area-inset-left)); }
+html.phone #minimap, html.phone #attribution, html.phone #buildbar { bottom: max(6px, env(safe-area-inset-bottom)); }
+html.phone #attribution, html.phone #inspect { right: max(6px, env(safe-area-inset-right)); }
+html.phone #start { padding-left: max(8px, env(safe-area-inset-left)); }
+#start-home { color: var(--straw); flex: 1; }

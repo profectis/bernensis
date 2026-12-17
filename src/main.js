@@ -237,6 +237,56 @@ document.getElementById('start-settings').addEventListener('click', (e) => {
 });
 
 // ---------------------------------------------------------------------------
+// Vollbild (Handy, Tablet): ohne Adress- und Tableiste. iPhones kennen es im Browser nicht –
+// dort hilft nur „Zum Home-Bildschirm" (manifest.webmanifest, Meta-Tags in index.html).
+
+const fullscreen = {
+  can: Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+  get on() {
+    return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  },
+  /** Als App vom Startbildschirm gestartet: schon ohne Browserleisten. */
+  get app() {
+    return window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+  },
+};
+
+async function toggleFullscreen() {
+  try {
+    if (fullscreen.on) {
+      await (document.exitFullscreen?.() ?? document.webkitExitFullscreen?.());
+    } else {
+      const el = document.documentElement;
+      await (el.requestFullscreen?.({ navigationUI: 'hide' }) ?? el.webkitRequestFullscreen?.());
+      // Quer festhalten, wo der Browser es im Vollbild erlaubt (Android); sonst egal
+      await screen.orientation?.lock?.('landscape').catch(() => {});
+    }
+  } catch {
+    hud.toast(TEXT.fullscreenFailed, 'bad');
+    // im Startfenster sind die Meldungen verborgen: dort direkt neben dem Knopf
+    byId('start-home').textContent = TEXT.fullscreenFailed;
+    byId('start-home').hidden = false;
+  }
+  hud.toggleMenu(false);
+}
+
+function updateFullscreenButtons() {
+  const offer = fullscreen.can && !fullscreen.app && (device.touch || device.phone);
+  const label = fullscreen.on ? TEXT.fullscreenOff : TEXT.fullscreenOn;
+  byId('menu-full').hidden = !offer;
+  byId('menu-full').textContent = label;
+  byId('start-full').hidden = !offer;
+  byId('start-full').textContent = label;
+  // iPhone: kein Vollbild im Browser – dafür der Hinweis auf den Home-Bildschirm
+  byId('start-home').hidden = offer || fullscreen.app || !device.phone;
+  byId('start-home').textContent = TEXT.homeScreenHint;
+}
+byId('menu-full').addEventListener('click', toggleFullscreen);
+byId('start-full').addEventListener('click', toggleFullscreen);
+for (const type of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(type, updateFullscreenButtons);
+updateFullscreenButtons();
+
+// ---------------------------------------------------------------------------
 // Ansichten
 
 function viewFor(map, mode, settlement) {
@@ -1914,6 +1964,7 @@ byId('portrait-text').textContent = TEXT.portraitHint;
 let lastLayout = device.phone;
 device.onChange(() => {
   updateTouchbar();
+  updateFullscreenButtons();
   hud.renderHelp(device.touch);
   // Nur bei anderem Layout neu anordnen – ein Wechsel Finger/Maus mitten im Tippen soll nichts verschieben
   if (device.phone !== lastLayout) {

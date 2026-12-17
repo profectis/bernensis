@@ -137,6 +137,8 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Listen links eingeklappt, schmaleres Startfenster); hochkant bittet das Spiel, das Gerät zu drehen.
 - 0.13.3: Auf echten Handys verdeckte die Adressleiste die Knöpfe im Startfenster und im Rundgang. Höhen richten
   sich jetzt nach dem sichtbaren Bereich, „Weiter" bzw. „Beginnen" bleibt unten stehen, der Text im Rundgang scrollt.
+- 0.13.4: Mehr Platz auf dem Handy – „Vollbild" im Startfenster und im Menü (Android, Tablets) und als App auf den
+  Startbildschirm (`manifest.webmanifest`, Symbole in `icons/`, Meta-Tags für das iPhone); Ränder für Notch und Kamera.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

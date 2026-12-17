@@ -2,8 +2,17 @@
 <html lang="de-CH">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bernensis</title>
+<!-- Als App auf den Startbildschirm: ohne Adress- und Tableiste (Android: Manifest, iPhone: Meta-Tags) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3a2a21">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bernensis">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="stylesheet" href="src/ui/style.css">
 </head>
 <body>
@@ -64,6 +73,7 @@
       <button class="btn" id="menu-save"></button>
       <button class="btn" id="menu-load"></button>
       <button class="btn" id="menu-new"></button>
+      <button class="btn" id="menu-full" hidden></button>
       <button class="btn" id="menu-settings"></button>
       <button class="btn" id="menu-close"></button>
     </div>
@@ -109,6 +119,8 @@
     <div class="seg" id="start-modes"></div>
     <p id="start-mode-info" class="small"></p>
     <div class="start-actions">
+      <button class="btn" id="start-full" hidden></button>
+      <span id="start-home" class="small" hidden></span>
       <span id="start-note" class="small"></span>
       <button class="btn wide gold" id="start-go"></button>
     </div>
