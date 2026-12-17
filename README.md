@@ -132,6 +132,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Bodensee, Linthebene als Sumpf), Rivalen (Abt von St. Gallen, Grafen von Toggenburg, Grafen von Werdenberg,
   Habsburg), Wegen, Einleitungen und Ereignissen nach dem HLS. Auf der Schweizer Karte verdecken die Wappen keine
   Kantonsnamen mehr.
+- 0.13.2, Handy und Tablet: spielbar mit dem Finger (ziehen, mit zwei Fingern zoomen, tippen für Vorschau und
+  Tooltip, nochmals tippen oder ✓ zum Bauen). Auf dem Handy quer ein kompaktes Layout (kleinere Oberfläche,
+  Listen links eingeklappt, schmaleres Startfenster); hochkant bittet das Spiel, das Gerät zu drehen.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
