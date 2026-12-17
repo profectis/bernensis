@@ -1,9 +1,11 @@
-// Maus und Tastatur. Koordinaten werden in Geräte-Pixel umgerechnet.
+// Maus, Finger und Tastatur. Koordinaten werden in Geräte-Pixel umgerechnet.
 
 import { BUILD_GROUPS } from '../data/buildings.js';
 
 const PAN_SPEED = 900; // Geräte-Pixel pro Sekunde
 const DRAG_THRESHOLD = 4;
+const TOUCH_THRESHOLD = 10; // Finger zittern: erst ab hier wird aus dem Tippen ein Ziehen
+const PINCH_STEP = 1.35; // Spreizen um diesen Faktor = eine Zoomstufe
 
 const MOVE_KEYS = {
   KeyW: [0, -1], ArrowUp: [0, -1],
@@ -14,7 +16,8 @@ const MOVE_KEYS = {
 
 export class Input {
   /**
-   * handlers: { camera, onHover(sx, sy), onLeave(), onClick(sx, sy), onRightClick(sx, sy), onAction(name) }
+   * handlers: { camera, onHover(sx, sy), onLeave(), onClick(sx, sy), onRightClick(sx, sy), onAction(name),
+   *             onTap(sx, sy) (Finger), onDragStart() (Finger beginnt zu ziehen) }
    */
   constructor(canvas, handlers) {
     this.canvas = canvas;
@@ -30,20 +33,57 @@ export class Input {
 
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+    // Finger: einer verschiebt oder tippt, zwei zoomen (in ganzen Stufen) und verschieben
+    this.touches = new Map(); // pointerId → [x, y]
+    this.pinch = null;
+    const pinchState = () => {
+      const [[ax, ay], [bx, by]] = [...this.touches.values()];
+      return { dist: Math.hypot(ax - bx, ay - by), mx: (ax + bx) / 2, my: (ay + by) / 2 };
+    };
+
     canvas.addEventListener('pointerdown', (e) => {
       const [x, y] = pos(e);
-      this.drag = { button: e.button, x, y, startX: x, startY: y, moved: false };
-      canvas.setPointerCapture(e.pointerId);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        // Zeiger schon weg (z. B. sehr kurzes Tippen): dann eben ohne Capture
+      }
+      if (e.pointerType === 'touch') {
+        this.touches.set(e.pointerId, [x, y]);
+        if (this.touches.size === 2) {
+          this.drag = null; // zweiter Finger: kein Tippen, kein Ziehen mit einem Finger mehr
+          this.pinch = pinchState();
+          return;
+        }
+        if (this.touches.size > 2) return;
+      }
+      this.drag = { button: e.button, x, y, startX: x, startY: y, moved: false, touch: e.pointerType !== 'mouse' };
       if (e.button === 1) e.preventDefault();
     });
 
     canvas.addEventListener('pointermove', (e) => {
       const [x, y] = pos(e);
+      if (e.pointerType === 'touch' && this.touches.has(e.pointerId)) {
+        this.touches.set(e.pointerId, [x, y]);
+        if (this.pinch && this.touches.size === 2) {
+          const now = pinchState();
+          this.h.camera.panBy(now.mx - this.pinch.mx, now.my - this.pinch.my);
+          // Zoomstufen sind ganzzahlig: erst ab einem deutlichen Spreizen bzw. Zusammenziehen
+          const ratio = now.dist / Math.max(1, this.pinch.dist);
+          // nach einem Schritt gilt der jetzige Abstand als neue Ausgangslage, sonst der alte
+          if (ratio > PINCH_STEP || ratio < 1 / PINCH_STEP) this.h.camera.zoomStep(ratio > 1 ? 1 : -1, now.mx, now.my);
+          else now.dist = this.pinch.dist;
+          this.pinch = now;
+          return;
+        }
+      }
       const d = this.drag;
       if (d && (d.button === 0 || d.button === 1)) {
-        if (!d.moved && Math.hypot(x - d.startX, y - d.startY) > DRAG_THRESHOLD * (window.devicePixelRatio || 1)) {
+        const limit = (d.touch ? TOUCH_THRESHOLD : DRAG_THRESHOLD) * (window.devicePixelRatio || 1);
+        if (!d.moved && Math.hypot(x - d.startX, y - d.startY) > limit) {
           d.moved = true;
           canvas.classList.add('dragging');
+          if (d.touch) this.h.onDragStart?.();
         }
         if (d.moved) {
           this.h.camera.panBy(x - d.x, y - d.y);
@@ -51,20 +91,34 @@ export class Input {
           d.y = y;
         }
       }
-      this.h.onHover(x, y);
+      // Mit dem Finger gibt es kein Überfahren: Vorschau und Tooltip erst beim Tippen
+      if (e.pointerType === 'mouse') this.h.onHover(x, y);
     });
 
-    canvas.addEventListener('pointerup', (e) => {
+    const release = (e, cancelled) => {
       const [x, y] = pos(e);
+      if (e.pointerType === 'touch') {
+        this.touches.delete(e.pointerId);
+        if (this.pinch) {
+          if (this.touches.size < 2) this.pinch = null;
+          this.drag = null;
+          return;
+        }
+      }
       const d = this.drag;
       this.drag = null;
       canvas.classList.remove('dragging');
-      if (!d || d.moved) return;
-      if (e.button === 0) this.h.onClick(x, y);
+      if (!d || d.moved || cancelled) return;
+      if (d.touch) this.h.onTap?.(x, y);
+      else if (e.button === 0) this.h.onClick(x, y);
       else if (e.button === 2) this.h.onRightClick(x, y);
-    });
+    };
+    canvas.addEventListener('pointerup', (e) => release(e, false));
+    canvas.addEventListener('pointercancel', (e) => release(e, true));
 
-    canvas.addEventListener('pointerleave', () => this.h.onLeave());
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') this.h.onLeave();
+    });
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();

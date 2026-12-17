@@ -1,6 +1,7 @@
 // Startbildschirm (Ortswahl, Spielweise, Weiterspielen) und Story-Dialoge (Einleitung,
 // Ereignisse, Siedlungsstufen). Texte aus src/data/texts.js bzw. src/data/story.js.
 
+import { device } from './device.js';
 import { TEXT } from '../data/texts.js';
 import { DIFFICULTY_ORDER } from '../data/balance.js';
 import { buildPlaceIcons } from '../render/sprites/places.js';
@@ -211,7 +212,8 @@ export class Screens {
       const step = steps[i];
       $('tut-title').textContent = step.title;
       $('tut-step').textContent = TUTORIAL_TEXT.step(i + 1, steps.length);
-      const text = Array.isArray(step.text) ? step.text : [step.text];
+      const raw = (device.touch && step.touchText) || step.text; // Finger: eigener Text, wo Maus oder Tasten vorkommen
+      const text = Array.isArray(raw) ? raw : [raw];
       $('tut-text').replaceChildren(...text.map((t) => {
         const p = document.createElement('p');
         p.textContent = t;

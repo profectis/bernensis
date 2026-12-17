@@ -21,7 +21,8 @@ import { CANTONS_BY_ID } from '../data/cantons.js';
 
 const CHUNK = 32; // Tiles pro Chunk-Kante
 const CHUNK_BUDGET_MS = 12; // so lange darf ein Bild fehlende Chunks zeichnen
-const MAX_CHUNKS = 160; // so viele Chunks bleiben höchstens gespeichert
+// so viele Chunks (je 512 × 512 px, rund 1 MB) bleiben höchstens gespeichert; Handys haben wenig Canvas-Speicher
+const MAX_CHUNKS = Math.min(window.screen.width, window.screen.height) < 500 ? 64 : 160;
 const SNOW_LINE = 2050;
 
 // Kanten für weiche Übergänge: strip() = Streifen der Tiefe d an Position k,

@@ -38,6 +38,7 @@ import {
 import { fireCoverage, fireCovered, fireChance } from './buildings/fire.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY, LOYALTY, TAXES, ADMIN, VICTORY } from './data/balance.js';
 import { dominance } from './core/victory.js';
+import { device } from './ui/device.js';
 import { settings, saveSettings, uiScale, UI_SCALES, PATH_MODES, MINIMAP_SIZES, MINIMAP_PX, MUSIC_LEVELS } from './core/settings.js';
 import { Music } from './audio/music.js';
 import { INTROS, START_INFO, STAGE_TEXTS, EVENTS, REALM_TEXTS } from './data/story.js';
@@ -56,6 +57,8 @@ import { coverage, isGuarded } from './buildings/security.js';
 import { checkPlacement } from './buildings/placement.js';
 import { TEXT } from './data/texts.js';
 
+const byId = (id) => document.getElementById(id);
+const TOUCH_TIP_MS = 3500; // so lange bleibt ein Tooltip nach dem Tippen
 const canvas = document.getElementById('game');
 const minimapCanvas = document.getElementById('minimap');
 
@@ -70,6 +73,8 @@ let current = null; // { map, mode, settlement, own }
 let overviewCamera = null;
 let hover = null; // { tile: [x, y], region, place, preview, cssX, cssY }
 let tool = null; // Gebäudetyp oder 'abreissen'
+let tapTimer = 0; // Finger: Tooltip und Rahmen nach dem Tippen ausblenden
+let armed = null; // Finger: Feld, für das die Vorschau steht [x, y] (nochmals tippen = bauen)
 let resumeSpeed = 1;
 let lastSave = null;
 let saveTimer = 0;
@@ -138,7 +143,9 @@ function applyUiScale() {
 /** Grösse der Minikarte aus den Einstellungen (normal, klein, aus). */
 function applyMinimap() {
   minimapCanvas.hidden = settings.minimap === 'aus';
-  minimap.size = MINIMAP_PX[settings.minimap] ?? MINIMAP_PX.normal;
+  // Handy: die normale Minikarte wäre zu gross, dort gilt die kleine
+  const size = device.phone && settings.minimap === 'normal' ? 'klein' : settings.minimap;
+  minimap.size = MINIMAP_PX[size] ?? MINIMAP_PX.normal;
   if (current) minimap.setMap(current.map, renderer);
 }
 
@@ -1495,6 +1502,8 @@ function setTool(t) {
   pathStart = null;
   buildbar.setActive(tool);
   renderer.preview = null;
+  armed = null;
+  updateTouchbar();
   canvas.classList.toggle('building', Boolean(tool));
   if (hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
 }
@@ -1635,6 +1644,9 @@ function updateHover(sx, sy) {
   hud.showTooltip(tooltipLines(map, hover), hover.cssX, hover.cssY);
 }
 
+/** Hinweis im Tooltip: mit dem Finger „Tippen" statt „Klick" (TEXT.touchHints). */
+const hint = (key) => (device.touch && TEXT.touchHints[key]) || TEXT[key];
+
 function tooltipLines(map, h) {
   const lines = [];
   const [tx, ty] = h.tile;
@@ -1643,19 +1655,19 @@ function tooltipLines(map, h) {
     const p = h.preview;
     lines.push({ text: TEXT.pathTool, cls: 'head' });
     if (p.start) {
-      lines.push(p.ok ? { text: TEXT.pathStart, cls: 'hint' } : { text: TEXT.pathBlocked, cls: 'bad' });
+      lines.push(p.ok ? { text: hint('pathStart'), cls: 'hint' } : { text: TEXT.pathBlocked, cls: 'bad' });
     } else if (p.noRoute) {
       lines.push({ text: TEXT.pathNoRoute, cls: 'bad' });
     } else {
       lines.push({ text: TEXT.pathTiles(p.fresh, p.bridges) });
       lines.push({ text: TEXT.pathCost(p.bridges ? costText(p.cost) : ''), cls: p.poor ? 'bad' : null });
-      lines.push({ text: TEXT.pathEnd, cls: 'hint' });
+      lines.push({ text: hint('pathEnd'), cls: 'hint' });
     }
     return lines;
   }
   if (h.preview?.demolishPath !== undefined) {
     lines.push({ text: TEXT.path, cls: 'head' });
-    lines.push(h.preview.road ? { text: TEXT.roadKeep, cls: 'bad' } : { text: TEXT.clickToRemovePath, cls: 'hint' });
+    lines.push(h.preview.road ? { text: TEXT.roadKeep, cls: 'bad' } : { text: hint('clickToRemovePath'), cls: 'hint' });
     return lines;
   }
 
@@ -1670,7 +1682,7 @@ function tooltipLines(map, h) {
     }
     lines.push({ text: TEXT.cost(costText(def.cost)), cls: p.poor ? 'bad' : null });
     if (p.placeable && p.noPath) lines.push({ text: TEXT.unlinkedHint, cls: 'bad' });
-    lines.push({ text: TEXT.clickToBuild, cls: 'hint' });
+    lines.push({ text: hint('clickToBuild'), cls: 'hint' });
     return lines;
   }
 
@@ -1684,7 +1696,7 @@ function tooltipLines(map, h) {
     const rv = status === 'eigen' ? null : rivalAt(state, p.id);
     if (rv) lines.push({ text: TEXT.rivalStatus[rv.kind](cap(rv.rival.name), Math.round((rv.share ?? 0) * 100)), cls: 'bad' });
     if (current.mode === 'overview') {
-      lines.push({ text: state.towns[p.id] ? TEXT.clickToOpen : TEXT.clickForDetails, cls: 'hint' });
+      lines.push({ text: state.towns[p.id] ? hint('clickToOpen') : hint('clickForDetails'), cls: 'hint' });
     }
     return lines;
   }
@@ -1702,7 +1714,7 @@ function tooltipLines(map, h) {
       lines.push(...buildingFacts(def, building, stats));
       if (!def.buildable && !def.housing) lines.push({ text: TEXT.landmark, cls: 'hint' });
       if (tool === 'abreissen') {
-        lines.push(def.buildable ? { text: TEXT.clickToDemolish, cls: 'hint' } : { text: TEXT.cannotDemolish, cls: 'bad' });
+        lines.push(def.buildable ? { text: hint('clickToDemolish'), cls: 'hint' } : { text: TEXT.cannotDemolish, cls: 'bad' });
       }
     }
     return lines;
@@ -1799,6 +1811,113 @@ function onAction(action) {
   }
 }
 
+/** Klick bzw. Tippen auf die Karte (ohne Werkzeug: auswählen; mit Werkzeug: bauen, abreissen). */
+function clickAt(sx, sy) {
+  if (!state || screens.modalOpen) return;
+  updateHover(sx, sy);
+  if (current?.own && tool) {
+    applyTool();
+  } else if (current?.own) {
+    select(objectAt(current.settlement, current.map, ...(hover?.tile ?? [-1, -1])));
+  } else if (current?.mode === 'overview') {
+    // Eigene bebaubare Orte direkt öffnen, sonst das Orts-Fenster
+    const id = hover?.place?.id ?? null;
+    if (id && state.towns[id]) openPlace(id);
+    else selectPlace(id);
+  }
+}
+
+/** Rechtsklick bzw. ✗: Weg neu ansetzen, Werkzeug ablegen, Auswahl schliessen, zurück zur Regionskarte. */
+function cancelAction() {
+  if (!state || screens.modalOpen) return;
+  if (tool === 'weg' && pathStart !== null) {
+    pathStart = null;
+    if (hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+  } else if (tool) setTool(null);
+  else if (selected) select(null);
+  else if (selectedPlace) selectPlace(null);
+  else if (current?.mode === 'local') showOverview();
+}
+
+// ---------------------------------------------------------------------------
+// Finger (src/ui/device.js): Tippen zeigt die Vorschau, nochmals Tippen oder ✓ baut, ✗ bricht ab
+
+
+function tileAt(sx, sy) {
+  const [wx, wy] = camera.screenToWorld(sx, sy);
+  return [Math.floor(wx / TILE), Math.floor(wy / TILE)];
+}
+
+function updateTouchbar() {
+  const show = device.touch && Boolean(tool) && Boolean(state) && !screens.modalOpen;
+  byId('touchbar').hidden = !show;
+  if (!show) return;
+  byId('touch-ok').disabled = !(armed && hover?.preview);
+  byId('touch-ok').textContent = tool === 'weg' && pathStart === null ? TEXT.touchStart : tool === 'abreissen' ? TEXT.touchDemolish : TEXT.touchBuild;
+}
+
+function confirmTool() {
+  if (!armed || !hover) return;
+  clearTimeout(hud.tipTimer);
+  applyTool();
+  armed = null;
+  hud.hideTooltip();
+  updateTouchbar();
+}
+
+function onTap(sx, sy) {
+  if (!state || screens.modalOpen) return;
+  if (current?.own && tool) {
+    const [tx, ty] = tileAt(sx, sy);
+    if (armed && armed[0] === tx && armed[1] === ty) {
+      confirmTool();
+      return;
+    }
+    clearTimeout(hud.tipTimer);
+    updateHover(sx, sy);
+    armed = hover?.preview ? hover.tile : null;
+    updateTouchbar();
+    return;
+  }
+  clickAt(sx, sy);
+  // Wer etwas ausgewählt hat, sieht das Fenster; sonst den Tooltip kurz
+  clearTimeout(tapTimer);
+  const clear = () => {
+    if (tool) return; // inzwischen ein Werkzeug gewählt: dessen Vorschau bleibt
+    hover = null; // ohne Finger auf der Karte kein Rahmen und kein Tooltip
+    hud.hideTooltip();
+  };
+  if (selected || selectedPlace || screens.modalOpen) clear();
+  else tapTimer = setTimeout(clear, TOUCH_TIP_MS);
+}
+
+// Handy: Herrschaft und Aufträge links sind eingeklappt, ein Tippen auf die Überschrift klappt sie auf
+for (const id of ['realm', 'quests']) {
+  byId(id).addEventListener('click', (e) => {
+    if (device.phone && e.target.closest('.r-head, .q-head')) byId(id).classList.toggle('open');
+  });
+}
+
+byId('touch-ok').addEventListener('click', confirmTool);
+byId('touch-cancel').addEventListener('click', () => {
+  cancelAction();
+  // Ohne Finger auf der Karte gibt es kein Überfahren: Vorschau, Rahmen und Tooltip weg
+  armed = null;
+  hover = null;
+  renderer.preview = null;
+  hud.hideTooltip();
+  updateTouchbar();
+});
+byId('touch-ok').textContent = TEXT.touchBuild;
+byId('touch-cancel').textContent = TEXT.touchCancel;
+byId('portrait-text').textContent = TEXT.portraitHint;
+device.onChange(() => {
+  updateTouchbar();
+  hud.renderHelp(device.touch);
+  applyMinimap();
+  onResize();
+});
+
 const input = new Input(canvas, {
   camera,
   onHover: updateHover,
@@ -1807,29 +1926,12 @@ const input = new Input(canvas, {
     renderer.preview = null;
     hud.hideTooltip();
   },
-  onClick: (sx, sy) => {
-    if (!state || screens.modalOpen) return;
-    updateHover(sx, sy);
-    if (current?.own && tool) {
-      applyTool();
-    } else if (current?.own) {
-      select(objectAt(current.settlement, current.map, ...(hover?.tile ?? [-1, -1])));
-    } else if (current?.mode === 'overview') {
-      // Eigene bebaubare Orte direkt öffnen, sonst das Orts-Fenster
-      const id = hover?.place?.id ?? null;
-      if (id && state.towns[id]) openPlace(id);
-      else selectPlace(id);
-    }
-  },
-  onRightClick: () => {
-    if (!state || screens.modalOpen) return;
-    if (tool === 'weg' && pathStart !== null) {
-      pathStart = null;
-      updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
-    } else if (tool) setTool(null);
-    else if (selected) select(null);
-    else if (selectedPlace) selectPlace(null);
-    else if (current?.mode === 'local') showOverview();
+  onClick: clickAt,
+  onRightClick: cancelAction,
+  onTap,
+  onDragStart: () => {
+    // Beim Verschieben die Vorschau stehen lassen, nur den Tooltip ausblenden
+    if (!tool) hud.hideTooltip();
   },
   onAction,
 });

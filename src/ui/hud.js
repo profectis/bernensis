@@ -5,6 +5,7 @@ import { TEXT } from '../data/texts.js';
 import { VERSION } from '../data/version.js';
 import { TUTORIAL_TEXT } from '../data/tutorial.js';
 import { iconUrls } from '../render/sprites/icons.js';
+import { device } from './device.js';
 
 const $ = (id) => document.getElementById(id);
 const LOG_KEY = 'bernensis.meldungen';
@@ -25,23 +26,15 @@ export class Hud {
     $('btn-help').addEventListener('click', onHelp);
 
     $('help-title').textContent = TEXT.helpTitle;
-    const table = $('help-rows');
-    for (const [key, what] of TEXT.helpRows) {
-      const tr = document.createElement('tr');
-      const a = document.createElement('td');
-      const b = document.createElement('td');
-      a.textContent = key;
-      b.textContent = what;
-      tr.append(a, b);
-      table.appendChild(tr);
-    }
+    this.renderHelp(device.touch);
     // Protokoll der Meldungen (links oben, einklappbar)
     this.log = [];
     this.logUnread = 0;
     try {
-      this.logOpen = localStorage.getItem(LOG_KEY) !== '0';
+      const stored = localStorage.getItem(LOG_KEY);
+      this.logOpen = stored === null ? !device.phone : stored !== '0'; // auf dem Handy zuerst zu
     } catch {
-      this.logOpen = true;
+      this.logOpen = !device.phone;
     }
     $('log-head').addEventListener('click', () => this.toggleLog());
     this.hoverTooltip($('log-head'), () => [{ text: this.logOpen ? TEXT.logClose : TEXT.logOpen, cls: 'hint' }]);
@@ -113,14 +106,26 @@ export class Hud {
    * above: über dem Element zeigen, damit es frei bleibt (Bauleiste am unteren Rand).
    */
   hoverTooltip(el, lines, above = false) {
-    el.addEventListener('mouseenter', () => {
+    const show = () => {
       const r = el.getBoundingClientRect();
       const l = lines();
-      if (!l) return; // nichts zu zeigen (z. B. offene Reihe der Bauleiste)
+      if (!l) return false; // nichts zu zeigen (z. B. offene Reihe der Bauleiste)
       if (above) this.showTooltipAbove(l, r);
       else this.showTooltip(l, r.left, r.bottom - 8);
-    });
+      return true;
+    };
+    el.addEventListener('mouseenter', show);
     el.addEventListener('mouseleave', () => this.hideTooltip());
+    // Finger: Tippen zeigt den Tooltip kurz (nicht jeder Browser meldet dabei mouseenter)
+    el.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'mouse' && show()) this.fadeTooltip();
+    });
+  }
+
+  /** Tooltip nach einer Weile ausblenden (Finger: es gibt kein Wegfahren mit der Maus). */
+  fadeTooltip(ms = 3500) {
+    clearTimeout(this.tipTimer);
+    this.tipTimer = setTimeout(() => this.hideTooltip(), ms);
   }
 
   /** values: Ressource → Text (fehlt sie, bleibt sie verborgen); low/full: Sets der knappen bzw. vollen. */
@@ -265,6 +270,20 @@ export class Hud {
   }
 
   /** lines: [{ text, cls? }] – cls: 'head' | 'good' | 'bad' | 'hint' */
+  /** Hilfe-Tabelle: Tasten und Maus bzw. Finger (src/ui/device.js). */
+  renderHelp(touch) {
+    const rows = touch ? TEXT.touchHelpRows : TEXT.helpRows;
+    $('help-rows').replaceChildren(...rows.map(([key, what]) => {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td');
+      const b = document.createElement('td');
+      a.textContent = key;
+      b.textContent = what;
+      tr.append(a, b);
+      return tr;
+    }));
+  }
+
   showTooltip(lines, cssX, cssY) {
     const tt = this.tooltip;
     tt.replaceChildren(...lines.map(({ text, cls }) => {

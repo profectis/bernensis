@@ -420,3 +420,96 @@ body.title #hud, body.title #buildbar, body.title #minimap, body.title #inspect,
 #settings .seg { display: flex; flex-wrap: wrap; gap: 4px; }
 #settings .seg .btn.active { background: var(--wood-light); color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
 #settings #settings-close { margin-top: 12px; }
+
+/* --- Finger und Handy (src/ui/device.js setzt auf <html>: touch, phone, portrait) --- */
+#game, #minimap { touch-action: none; } /* Gesten gehören dem Spiel, nicht dem Browser */
+html.touch .btn:hover { background: var(--wood); color: var(--parchment); } /* kein „hängender" Hover nach dem Tippen */
+html.touch .btn.active:hover { background: var(--wood-light); color: var(--gold); }
+
+/* Bestätigen beim Bauen mit dem Finger: über der Bauleiste */
+#touchbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + 80px * var(--ui));
+  transform: translateX(-50%) scale(var(--ui));
+  transform-origin: bottom center;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  z-index: 7;
+}
+#touchbar .btn { min-width: 56px; height: 44px; font-size: 16px; }
+#touchbar #touch-ok { color: var(--gold); min-width: 120px; }
+#touchbar .btn:disabled { opacity: 0.45; }
+body.title #touchbar { display: none !important; }
+
+/* Handy hochkant: Hinweis, das Gerät zu drehen */
+#portrait { display: none; }
+html.portrait #portrait {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--wood-dark);
+  padding: 24px;
+  text-align: center;
+}
+#portrait .panel { padding: 20px; max-width: 320px; }
+#portrait-icon {
+  width: 40px;
+  height: 64px;
+  margin: 0 auto 14px;
+  border: 4px solid var(--parchment);
+  border-radius: 6px;
+  animation: portrait-turn 2.4s ease-in-out infinite;
+}
+@keyframes portrait-turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+/* Handy quer: kompakte Kopfzeile, Listen links eingeklappt, kleinere Bauleiste */
+html.phone #hud { top: 6px; left: 6px; right: 6px; gap: 6px; }
+html.phone #hud-title { display: none; }
+html.phone #hud-left { padding: 3px 8px; gap: 2px; }
+html.phone #hud-left > div:first-child { font-size: 13px; }
+html.phone #hud-res { gap: 7px; font-size: 13px; }
+html.phone .res img { width: 15px; height: 15px; }
+html.phone .res .val { min-width: 1.6em; }
+html.phone #hud-center { display: none; }
+html.phone #hud-right { flex-wrap: wrap; justify-content: flex-end; max-width: 170px; gap: 4px; }
+html.phone #hud-right .btn { padding: 4px 8px; }
+html.phone #hud-speed .btn { width: 32px; padding: 4px 0; }
+html.phone #btn-help { width: 32px; padding: 4px 0; }
+html.phone #leftcol { left: 6px; width: 200px; top: calc(6px + 54px * var(--ui)); }
+html.phone #log-list { max-height: 120px; }
+html.phone #realm .r-head, html.phone #quests .q-head { cursor: pointer; }
+html.phone #realm .r-head::before, html.phone #quests .q-head::before { content: '▸ '; }
+html.phone #realm.open .r-head::before, html.phone #quests.open .q-head::before { content: '▾ '; }
+html.phone #realm:not(.open) > :not(.r-head), html.phone #quests:not(.open) > :not(.q-head) { display: none; }
+html.phone #buildbar { bottom: 6px; padding: 4px; gap: 4px; }
+html.phone #buildbar .btn { width: 44px; height: 44px; }
+html.phone .bb-icon { width: 32px; height: 32px; }
+html.phone .bb-fly { gap: 4px; padding: 4px; }
+html.phone #touchbar { bottom: calc(6px + 60px * var(--ui)); }
+html.phone #minimap { left: 6px; bottom: 6px; }
+html.phone #attribution { right: 6px; bottom: 6px; font-size: 10px; padding: 2px 6px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.phone #inspect { right: 6px; width: 240px; top: calc(6px + 58px * var(--ui)); max-height: calc((100vh - 76px * var(--ui)) / var(--ui)); }
+html.phone #tooltip { max-width: 240px; font-size: 12px; }
+html.phone .dialog { padding: 10px 14px; }
+html.phone #story-art { width: 112px; margin-bottom: 6px; }
+html.phone .story-dialog { width: min(560px, 96vw); }
+
+/* Startfenster auf dem Handy: schmaler, damit rechts die Karte bleibt */
+html.phone #start { padding-left: 8px; }
+html.phone .overlay > .start-panel { width: min(400px, calc(60vw / var(--ui))); padding: 10px 14px 12px; max-height: calc(96vh / var(--ui)); }
+html.phone .start-panel h1 { font-size: 24px; }
+html.phone #start-sub { display: none; }
+html.phone .start-panel h3 { margin: 8px 0 4px; font-size: 13px; }
+html.phone #start-places.cantons .place-card .name { font-size: 13px; }
+html.phone #start-places.cantons .place-card .info { font-size: 11px; }
+html.phone .place-card { grid-template-columns: 60px 1fr; padding: 5px 8px; gap: 2px 10px; }
+html.phone .place-card img { width: 54px; }
+html.phone .place-card .name { font-size: 15px; }
+html.phone .place-card .info { font-size: 12px; }
+html.phone #start-list { max-height: 90px; }
+html.phone #hud-stage::before { content: ''; }
+html.touch #buildbar .key { display: none; } /* Tastenziffern nützen dem Finger nichts */

@@ -9,6 +9,10 @@ export const MINIMAP_SIZES = ['normal', 'klein', 'aus'];
 export const MINIMAP_PX = { normal: 180, klein: 110 }; // Breite in CSS-Pixeln (vor der UI-Grösse)
 
 import { MUSIC } from '../data/music.js';
+import { device } from '../ui/device.js';
+
+/** Grösse der Oberfläche bei „auto" auf dem Handy (kurze Fensterseite unter 500 px). */
+export const PHONE_UI = 0.85;
 
 export const MUSIC_LEVELS = MUSIC.levels;
 
@@ -39,9 +43,10 @@ export function saveSettings(s) {
 /** Die geltenden Einstellungen (lebendes Objekt; nach Änderungen saveSettings(settings)). */
 export const settings = loadSettings();
 
-/** Tatsächlicher Faktor: „auto" richtet sich nach der Fensterbreite (grosse Bildschirme grösser). */
+/** Tatsächlicher Faktor: „auto" richtet sich nach der Fensterbreite (grosse Bildschirme grösser, Handys kleiner). */
 export function uiScale(s) {
   if (s.ui !== 'auto') return s.ui;
+  if (device.phone) return PHONE_UI; // Handy quer: etwas kleiner, damit Karte bleibt
   const w = window.innerWidth;
   return w >= 3000 ? 2 : w >= 2300 ? 1.5 : w >= 1800 ? 1.25 : 1;
 }
