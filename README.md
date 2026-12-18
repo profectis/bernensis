@@ -139,6 +139,7 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   sich jetzt nach dem sichtbaren Bereich, „Weiter" bzw. „Beginnen" bleibt unten stehen, der Text im Rundgang scrollt.
 - 0.13.4: Mehr Platz auf dem Handy – „Vollbild" im Startfenster und im Menü (Android, Tablets) und als App auf den
   Startbildschirm (`manifest.webmanifest`, Symbole in `icons/`, Meta-Tags für das iPhone); Ränder für Notch und Kamera.
+- 0.13.5: Schweizer Karte im Startfenster: Das Ausland ist jetzt rundum abgedunkelt (vorher nur im Nordwesten).
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

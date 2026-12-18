@@ -675,7 +675,8 @@ export class Renderer {
           }
         }
         const rv = overview && r ? this.view.rivalRegions?.get(r) : null;
-        const kind = land ? (!r ? 3 : r === focus ? 1 : 0)
+        // hinter dem letzten Tile endet jede Färbung (sonst fehlt das letzte Stück der Zeile)
+        const kind = x > tx1 ? 0 : land ? (!r ? 3 : r === focus ? 1 : 0)
           : overview && !r && x <= tx1 && outside[i] ? 4
           : !overview || !r ? 0 : owned.has(r) ? 1 : allied.has(r) ? 2 : rv ? `${rv.color}${rv.owned ? 1 : 0}` : 0;
         if (run && run.kind !== kind) {
