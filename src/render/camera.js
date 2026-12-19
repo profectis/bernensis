@@ -15,6 +15,7 @@ export class Camera {
     this.worldW = 0;
     this.worldH = 0;
     this.small = false; // halbe Zoomstufe erlaubt (Schweizer Karte)
+    this.padLeft = 0; // links verdeckte Bildschirm-Pixel (Startfenster): die Welt darf erst rechts davon beginnen
   }
 
   levels() {
@@ -83,7 +84,9 @@ export class Camera {
     const fit = (pos, half, world) => (world <= half * 2
       ? Math.max(world - half, Math.min(half, pos))
       : Math.max(half, Math.min(world - half, pos)));
-    this.x = fit(this.x, hw, this.worldW);
+    // sichtbar ist nur, was rechts von padLeft liegt: dort wird geprüft (Mitte des freien Raums)
+    const pad = this.padLeft / 2 / this.zoom;
+    this.x = fit(this.x + pad, hw - pad, this.worldW) - pad;
     this.y = fit(this.y, hh, this.worldH);
   }
 }

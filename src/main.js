@@ -394,6 +394,7 @@ function fitLand() {
   const panel = document.querySelector('#start:not([hidden]) .start-panel');
   const left = panel ? Math.ceil(panel.getBoundingClientRect().right * dpr) : 0;
   const margin = 12 * dpr;
+  camera.padLeft = left; // Karte darf rechts vom Startfenster beginnen (Genf, Waadt)
   const W = current.map.width * TILE;
   const H = current.map.height * TILE;
   const room = (w) => [...camera.levels()].reverse().find((z) => W * z <= w - 2 * margin && H * z <= camera.vh - 2 * margin);
@@ -2100,8 +2101,8 @@ function atmosphere(dt) {
   const snowy = snowyMonth(month, climate);
   // Rauch: Kochfeuer das ganze Jahr, im Winter wird geheizt – ohne Brennholz bleiben die Kamine kalt
   const heat = Math.min(1, SEASONAL.heizen[month] * (climate?.heating ?? 1));
-  const cold = current.own && state.resources.brennholz < 1;
-  const s = current.own ? townStats(state, month) : null;
+  const cold = current?.own && state.resources.brennholz < 1;
+  const s = current?.own ? townStats(state, month) : null;
   return {
     dt,
     paused: !BALANCE.speeds[state.speed],
@@ -2138,6 +2139,10 @@ function frame(now) {
   }
   if (ticks) updateHud();
   if ((input.update(dt) || ticks) && hover) updateHover(hover.cssX * renderer.dpr, hover.cssY * renderer.dpr);
+  if (camera.padLeft && !(screens.startOpen && current?.mode === 'land')) {
+    camera.padLeft = 0;
+    camera.clamp();
+  }
   if (titleTarget && screens.startOpen) {
     // Kamera gleitet zum gewählten Ort
     const k = Math.min(1, dt * 3);

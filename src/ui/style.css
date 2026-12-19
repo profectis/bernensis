@@ -69,7 +69,9 @@ html, body {
 #hud-year { color: var(--straw); }
 #hud-scale { color: var(--straw); font-size: 12px; margin-left: 10px; }
 
-#hud-right { display: flex; gap: 8px; }
+#hud-right { display: flex; gap: 8px; flex-shrink: 0; }
+/* lange Kartennamen kürzen, statt die Knöpfe rechts aus dem Bild zu schieben */
+#hud-center { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .btn {
   font: bold 14px var(--font);
