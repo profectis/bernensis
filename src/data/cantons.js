@@ -26,14 +26,14 @@ export const CANTONS = [
   { id: 'schaffhausen', name: 'Schaffhausen', bfs: [14], arms: 'schaffhausen', bund: '1501', lage: 'Stadt am Rheinfall, wo die Schiffe ausladen müssen.', playable: true },
   { id: 'appenzell', name: 'Appenzell', bfs: [15, 16], arms: 'appenzell', bund: '1513', lage: 'Bauernland des Abts von St. Gallen.', playable: true },
   { id: 'stgallen', name: 'St. Gallen', bfs: [17], arms: 'abtei-stgallen', bund: '1451', lage: 'Fürstabtei St. Gallen und ihre Stadt, dazu Toggenburg und Rheintal.', playable: true },
-  { id: 'graubuenden', name: 'Graubünden', bfs: [18], arms: 'gotteshausbund', bund: '1497', lage: 'Bistum Chur und Freiherren in den Tälern am Rhein und Inn.' },
-  { id: 'aargau', name: 'Aargau', bfs: [19], arms: 'habsburg', bund: '1415', lage: 'Stammland der Habsburger mit der Habsburg selbst.' },
+  { id: 'graubuenden', name: 'Graubünden', bfs: [18], arms: 'gotteshausbund', bund: '1497', lage: 'Bistum Chur und Freiherren in den Tälern am Rhein und Inn.', playable: true },
+  { id: 'aargau', name: 'Aargau', bfs: [19], arms: 'habsburg', bund: '1415', lage: 'Stammland der Habsburger mit der Habsburg selbst.', playable: true },
   { id: 'thurgau', name: 'Thurgau', bfs: [20], arms: 'thurgau', bund: '1460', lage: 'Landgrafschaft der Habsburger zwischen Thur und Bodensee, voller Klöster und Burgen.', playable: true },
-  { id: 'tessin', name: 'Tessin', bfs: [21], arms: 'tessin', bund: '1512', lage: 'Täler südlich des Gotthards, unter Como und Mailand.' },
-  { id: 'waadt', name: 'Waadt', bfs: [22], arms: 'savoyen', bund: '1536', lage: 'Land der Grafen von Savoyen am Genfersee.' },
-  { id: 'wallis', name: 'Wallis', bfs: [23], arms: 'wallis', bund: '1416', lage: 'Rhonetal des Bischofs von Sitten, Zenden und Pässe.' },
-  { id: 'neuenburg', name: 'Neuenburg', bfs: [24], arms: 'neuenburg', bund: '1406', lage: 'Grafschaft am Jurasüdfuss mit Schloss und Stift über dem See.' },
-  { id: 'genf', name: 'Genf', bfs: [25], arms: 'genf', bund: '1526', lage: 'Bischofsstadt am Ausfluss der Rhone, Messen und Handel.' },
+  { id: 'tessin', name: 'Tessin', bfs: [21], arms: 'tessin', bund: '1512', lage: 'Täler südlich des Gotthards, unter Como und Mailand.', playable: true },
+  { id: 'waadt', name: 'Waadt', bfs: [22], arms: 'savoyen', bund: '1536', lage: 'Land der Grafen von Savoyen am Genfersee.', playable: true },
+  { id: 'wallis', name: 'Wallis', bfs: [23], arms: 'wallis', bund: '1416', lage: 'Rhonetal des Bischofs von Sitten, Zenden und Pässe.', playable: true },
+  { id: 'neuenburg', name: 'Neuenburg', bfs: [24], arms: 'neuenburg', bund: '1406', lage: 'Grafschaft am Jurasüdfuss mit Schloss und Stift über dem See.', playable: true },
+  { id: 'genf', name: 'Genf', bfs: [25], arms: 'genf', bund: '1526', lage: 'Bischofsstadt am Ausfluss der Rhone, Messen und Handel.', playable: true },
 ];
 
 export const CANTONS_BY_ID = Object.fromEntries(CANTONS.map((c) => [c.id, c]));

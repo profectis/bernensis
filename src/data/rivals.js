@@ -296,6 +296,118 @@ export const RIVALS = [
     seats: ['weesen', 'walenstadt'], arms: 'habsburg',
     info: 'Zwischen Zürichsee und Walensee sichern die Habsburger den Weg nach Glarus und Chur.',
   },
+  // --- Aargau (seit 0.14.0) ---
+  {
+    id: 'habsburg-ag', canton: 'aargau', name: 'die Herzöge von Habsburg', short: 'Habsburg', color: 'r',
+    seats: ['brugg', 'aarau'], arms: 'habsburg',
+    info: 'König Albrecht und seine Söhne halten das Stammland: Städte, Burgen und Klostervogteien im ganzen Aargau.',
+  },
+  {
+    id: 'habsburg-laufenburg', canton: 'aargau', name: 'die Grafen von Habsburg-Laufenburg', short: 'Laufenburg', color: 'P',
+    seats: ['laufenburg', 'biberstein'],
+    info: 'Die jüngere Linie des Hauses sitzt am Laufen des Rheins, schwächer als die königlichen Vettern.',
+  },
+  {
+    id: 'konstanz-ag', canton: 'aargau', name: 'der Bischof von Konstanz', short: 'Konstanz', color: 'F',
+    seats: ['klingnau', 'kaiserstuhl'], arms: 'konstanz',
+    info: 'Der Bischof hat Klingnau, Zurzach und Kaiserstuhl gekauft und lässt sie von seinen Vögten verwalten.',
+  },
+  // --- Graubünden (seit 0.14.0) ---
+  {
+    id: 'chur', canton: 'graubuenden', name: 'der Bischof von Chur', short: 'Chur', color: 'F',
+    seats: ['fuerstenau', 'zuoz'], arms: 'gotteshausbund',
+    info: 'Bischof Siegfried hat eben die Reichsvogtei zurückgeholt; ihm gehören Burgen und Höfe in fast allen Tälern.',
+  },
+  {
+    id: 'vaz', canton: 'graubuenden', name: 'die Freiherren von Vaz', short: 'Vaz', color: 'r',
+    seats: ['lantsch', 'thusis'],
+    info: 'Neben dem Bischof die stärkste Macht im Land: Herren in Davos, im Schams, Rheinwald und Prättigau.',
+  },
+  {
+    id: 'matsch', canton: 'graubuenden', name: 'die Herren von Matsch', short: 'Matsch', color: 'P',
+    seats: ['tarasp', 'poschiavo'],
+    info: 'Vögte des Bischofs im Engadin und Münstertal, Vögte Tirols auf Tarasp und Herren im Puschlav.',
+  },
+  // --- Tessin (seit 0.14.0) ---
+  {
+    id: 'como', canton: 'tessin', name: 'die Kommune Como', short: 'Como', color: 'P',
+    seats: ['lugano', 'mendrisio'],
+    info: 'Como schickt Podestà nach Lugano und herrscht über Mendrisio; seine Ghibellinen, die Rusca, bauen Burgen.',
+  },
+  {
+    id: 'mailand', canton: 'tessin', name: 'das Domkapitel von Mailand', short: 'Mailand', color: 'F',
+    seats: ['faido', 'giornico'],
+    info: 'Vier Domherren aus Mailand sind Herren und Grafen von Leventina und Blenio; ihre Vögte halten Gericht.',
+  },
+  {
+    id: 'orelli', canton: 'tessin', name: 'die Capitanei von Locarno', short: 'Capitanei', color: 'r',
+    seats: ['ascona', 'biasca'],
+    info: 'Der Adel von Locarno mit den Orelli an der Spitze; Simone Orelli streitet mit Como um die Herrschaft.',
+  },
+  // --- Waadt (seit 0.14.0) ---
+  {
+    id: 'savoyen-vd', canton: 'waadt', name: 'Ludwig von Savoyen', short: 'Savoyen', color: 'r',
+    seats: ['yverdon', 'morges'], arms: 'savoyen',
+    info: 'Der Herr der Waadt gründet Städte, prägt Münzen und nennt sich Graf; mit dem Bischof liegt er im Streit.',
+  },
+  {
+    id: 'lausanne-vd', canton: 'waadt', name: 'der Bischof von Lausanne', short: 'Lausanne', color: 'F',
+    seats: ['lutry', 'avenches'],
+    info: 'Bischof Wilhelm von Champvent stützt sich aufs Reich und hat den Adel der Waadt gegen Savoyen geeint.',
+  },
+  {
+    id: 'grandson', canton: 'waadt', name: 'die Herren von Grandson', short: 'Grandson', color: 'P',
+    seats: ['grandson', 'sainte-croix'],
+    info: 'Otto von Grandson, Ritter des Königs von England, und seine Vettern halten Burgen im Nordwesten der Waadt.',
+  },
+  // --- Wallis (seit 0.14.0) ---
+  {
+    id: 'sitten', canton: 'wallis', name: 'der Bischof von Sitten', short: 'Sitten', color: 'F',
+    seats: ['leuk', 'naters'],
+    info: 'Bischof Boniface de Challant ist Graf des Wallis; seine Meier und Viztume sitzen in Leuk, Naters und Visp.',
+  },
+  {
+    id: 'savoyen-vs', canton: 'wallis', name: 'die Grafen von Savoyen', short: 'Savoyen', color: 'r',
+    seats: ['monthey', 'conthey'], arms: 'savoyen',
+    info: 'Die Grafen halten das Chablais und bauen Conthey und Saillon zu festen Plätzen gegen den Bischof aus.',
+  },
+  {
+    id: 'turn', canton: 'wallis', name: 'die Freiherren vom Turn', short: 'Turn', color: 'P',
+    seats: ['niedergesteln', 'kippel'],
+    info: 'Peter vom Turn, Freiherr von Niedergesteln und savoyischer Landvogt, führte eben den Adel gegen den Bischof.',
+  },
+  // --- Neuenburg (seit 0.14.0) ---
+  {
+    id: 'neuenburg-graf', canton: 'neuenburg', name: 'die Grafen von Neuenburg', short: 'Neuenburg', color: 'r',
+    seats: ['boudry', 'travers'], arms: 'neuenburg',
+    info: 'Graf Rudolf, genannt Rollin, hat die Aarberger besiegt und will die ganze Grafschaft in seiner Hand.',
+  },
+  {
+    id: 'valangin', canton: 'neuenburg', name: 'die Herren von Valangin', short: 'Valangin', color: 'P',
+    seats: ['dombresson'],
+    info: 'Die Aarberger in Valangin wollen keinem Grafen dienen und suchen Hilfe beim Bischof von Basel.',
+  },
+  {
+    id: 'staeffis-ne', canton: 'neuenburg', name: 'die Herren von Stäffis', short: 'Stäffis', color: 'F',
+    seats: ['saint-aubin', 'bevaix'],
+    info: 'Die Herren von Stäffis halten Gorgier in der Béroche und die Vogtei an der Areuse, gestützt auf Savoyen.',
+  },
+  // --- Genf (seit 0.14.0) ---
+  {
+    id: 'bischof-genf', canton: 'genf', name: 'der Bischof von Genf', short: 'Bischof', color: 'F',
+    seats: ['jussy', 'peney'],
+    info: 'Der Bischof ist Stadtherr und Fürst des Reiches, doch Savoyen und die eigenen Bürger bedrängen ihn.',
+  },
+  {
+    id: 'savoyen-ge', canton: 'genf', name: 'die Grafen von Savoyen', short: 'Savoyen', color: 'r',
+    seats: ['versoix'], arms: 'savoyen',
+    info: 'Amadeus von Savoyen hält die Inselburg in Genf und das Gericht des Bischofs und stützt sich auf die Bürger.',
+  },
+  {
+    id: 'faucigny', canton: 'genf', name: 'die Herren von Faucigny', short: 'Faucigny', color: 'P',
+    seats: ['hermance'],
+    info: 'Beatrix, Herrin des Faucigny, hält Hermance am Südufer; mit Genfer Grafen und Dauphin steht sie gegen Savoyen.',
+  },
 ];
 
 // Spielweise → Anzahl Rivalen (in der Reihenfolge oben) und Tempo
