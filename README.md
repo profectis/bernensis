@@ -140,6 +140,16 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
 - 0.13.4: Mehr Platz auf dem Handy – „Vollbild" im Startfenster und im Menü (Android, Tablets) und als App auf den
   Startbildschirm (`manifest.webmanifest`, Symbole in `icons/`, Meta-Tags für das iPhone); Ränder für Notch und Kamera.
 - 0.13.5: Schweizer Karte im Startfenster: Das Ausland ist jetzt rundum abgedunkelt (vorher nur im Nordwesten).
+- Meilenstein 14 (0.14.0): Alle 22 Kantone sind spielbar. Neu: Aargau (34 Orte), Graubünden (42), Tessin (29),
+  Waadt (38), Wallis (34), Neuenburg (14) und Genf (10), je mit Rivalen, Landstrassen, drei Ereignissen und eigener
+  Einleitung für jeden Ort nach dem HLS. Rivalen: Habsburg, Habsburg-Laufenburg und Bischof von Konstanz im Aargau;
+  Bischof von Chur, Freiherren von Vaz und Herren von Matsch in Rätien; Kommune Como, Domkapitel Mailand und Capitanei
+  von Locarno im Tessin; Ludwig von Savoyen, Bischof von Lausanne und Herren von Grandson in der Waadt; Bischof von
+  Sitten, Savoyen und Freiherren vom Turn im Wallis; Grafen von Neuenburg, Herren von Valangin und von Stäffis;
+  Bischof von Genf, Savoyen und Faucigny. Karten für 1300: Rhoneebene im Chablais, Orbe- und Magadinoebene als Sumpf,
+  kein Stockalperkanal, Neuenburgersee höher; Landstrassen führen über die Pässe (Wegpunkte in `roads.js`).
+  Startfenster: Die Schweizer Karte rückt auch Genf und Waadt neben das Fenster; lange Kartennamen verdrängen die
+  Knöpfe oben rechts nicht mehr; „Weiterspielen" blieb manchmal auf der Schweizer Karte hängen (behoben).
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die
