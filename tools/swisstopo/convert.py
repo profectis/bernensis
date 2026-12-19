@@ -79,6 +79,7 @@ MARSH_LINTH = ((2709000, 1218000, 2727500, 1232000), 421)  # Linthebene vor der 
 MARSH_REUSS = ((2688000, 1190500, 2692500, 1196000), 437)  # Reussdelta bei Flüelen und Seedorf
 # Natürliche Seen, die heute gestaut sind (ein Punkt im See): bleiben See
 NATURAL_LAKES = [(2655255, 1183545), (2714898, 1209465)]  # Lungernsee, Klöntalersee
+NATURAL_LAKES_SUED = NATURAL_LAKES + [(2798509, 1142515), (2696025, 1155015)]  # Lago Bianco, Lago Ritom
 RIVERS_LUZERN = {
     'Reuss': (45, True), 'Aare': (70, True), 'Emme': (30, True), 'Kleine Emme': (25, True), 'Waldemme': (14, True),
     'Wigger': (14, True), 'Suhre': (12, True), 'Lorze': (12, True), 'Luthern': (10, True), 'Entle': (10, False),
@@ -125,6 +126,57 @@ RIVERS_STGALLEN = {
     'Tamina': (10, True), 'Necker': (8, False), 'Glatt': (6, False), 'Urnäsch': (8, False), 'Goldach': (6, False),
     'Steinach': (5, False), 'Saar': (6, False), 'Jona': (6, False), 'Murg': (6, False),
 }
+RIVERS_AARGAU = {
+    'Rhein': (110, True), 'Aare': (80, True), 'Reuss': (50, True), 'Limmat': (45, True), 'Wigger': (12, True),
+    'Suhre': (10, True), 'Wyna': (8, True), 'Bünz': (8, True), 'Aabach': (8, False), 'Sissle': (8, False),
+    'Surb': (8, False), 'Ergolz': (10, False), 'Lorze': (12, False), 'Dünnern': (10, False), 'Reppisch': (6, False),
+    'Jonen': (6, False), 'Uerke': (6, False), 'Möhlinbach': (6, False), 'Pfaffnern': (6, False), 'Rot': (8, False),
+    'Langete': (8, False), 'Önz': (6, False), 'Luthern': (8, False), 'Glatt': (8, False), 'Töss': (10, False),
+}
+RIVERS_GRAUBUENDEN = {
+    'Rhein': (70, True), 'Rein Anteriur': (35, True), 'Hinterrhein': (30, True), 'En': (35, True), 'Albula': (20, True),
+    'Landquart': (20, True), 'Moesa': (18, True), 'Plessur': (14, True), 'Gelgia': (14, True), 'Landwasser': (14, True),
+    'Poschiavino': (12, True), 'Maira': (14, True), 'Glogn': (12, True), 'Rom': (8, True), 'Averser Rhein': (10, False),
+    'Rein da Medel': (10, False), 'Rein da Sumvitg': (8, False), 'Calancasca': (10, False), 'Rabiusa': (10, False),
+    'Clemgia': (8, False), 'Flem': (6, False), 'Ticino': (30, True), 'Brenno': (18, False), 'Fiume Adda': (40, True),
+    'Fiume Mera': (25, True), 'Ill': (30, True), 'Seez': (10, False), 'Tamina': (10, False), 'Linth': (30, True),
+    'Trisanna': (10, False), 'Torrente Liro': (12, False),
+}
+RIVERS_TESSIN = {
+    'Ticino': (45, True), 'Fiume Ticino': (50, True), 'Maggia': (30, True), 'Verzasca': (14, True), 'Brenno': (18, True),
+    'Moesa': (18, True), 'Vedeggio': (10, True), 'Cassarate': (8, True), 'Breggia': (8, True), 'Melezza': (10, True),
+    'Tresa': (14, True), 'Calancasca': (10, False), 'Isorno': (8, False), 'Bavona': (8, False), 'Morobbia': (8, False),
+    'Brenno del Lucomagno': (8, False), 'Magliasina': (6, False), 'Rovana di Campo': (6, False), 'Fiume Toce': (40, True),
+    'Reuss': (30, False), 'Hinterrhein': (25, False),
+}
+RIVERS_WAADT = {
+    'Le Rhône': (100, True), 'La Sarine': (40, True), 'Le Doubs': (35, True), 'La Broye': (18, True), "L'Orbe": (14, True),
+    'La Thièle': (18, True), 'Zihl': (25, True), 'La Venoge': (10, True), 'La Grande Eau': (12, True), "L'Areuse": (12, True),
+    'La Glâne': (8, False), 'La Menthue': (8, False), 'Le Talent': (8, False), "L'Aubonne": (8, False),
+    'La Versoix': (8, False), "L'Hongrin": (8, False), 'La Morges': (6, False), 'Le Nozon': (6, False),
+    "L'Arnon": (6, False), 'La Dranse': (16, False), 'Aare': (60, True), 'Simme': (25, False), "L'Arve": (30, False),
+}
+RIVERS_WALLIS = {
+    'Le Rhône': (70, True), 'Vispa': (16, True), 'Matter Vispa': (14, True), 'Saaser Vispa': (12, True),
+    'La Dranse': (16, True), 'Dranse de Bagnes': (12, True), "Dranse d'Entremont": (12, True), 'La Navisence': (10, True),
+    'La Borgne': (10, True), 'Lonza': (10, True), 'La Vièze': (8, False), 'Le Trient': (8, False), 'Turtmänna': (8, False),
+    'Binna': (8, False), 'Saltina': (8, False), 'Massa': (10, False), 'Dala': (8, False), 'Dranse de Ferret': (8, False),
+    'La Lizerne': (6, False), 'Goneri': (6, False), 'La Grande Eau': (12, True), 'Fiume Toce': (40, True),
+    'Simme': (25, True), 'Kander': (30, True), 'La Sarine': (35, True), 'Aare': (50, True), "L'Arve": (30, True),
+}
+RIVERS_NEUENBURG = {
+    'Le Doubs': (35, True), "L'Areuse": (14, True), 'La Thièle': (18, True), 'La Broye': (18, True), 'Zihl': (25, True),
+    'Aare': (70, True), 'La Suze': (12, True), 'Le Seyon': (8, True), 'La Noiraigue': (6, False), 'Le Buttes': (6, False),
+    'La Petite Glâne': (6, False), "L'Arnon": (6, False), "L'Arbogne": (6, False), 'Le Grand Bied': (5, False),
+}
+RIVERS_GENF = {
+    'Le Rhône': (100, True), "L'Arve": (35, True), 'La Versoix': (8, True), "L'Allondon": (8, True), "L'Aire": (6, False),
+    'La Seymaz': (6, False), "L'Hermance": (5, False), 'La Drize': (5, False), 'Le Foron': (6, False), 'La Laire': (6, False),
+    'La Valserine': (10, False), 'La Menoge': (8, False), "L'Annaz": (5, False), 'Le Boiron de Nyon': (5, False),
+}
+MARSH_CHABLAIS = ((2555000, 1121000, 2566500, 1139000), 390)  # Rhoneebene zwischen Saint-Maurice und Genfersee
+MARSH_ORBE = ((2528000, 1176000, 2541000, 1184500), 440)  # Orbeebene vor der Entwässerung
+MARSH_MAGADINO = ((2707000, 1112000, 2720500, 1117500), 203)  # Magadinoebene vor der Ticinokorrektion (1888)
 MARSH_SEMPACH = ((2649500, 1217500, 2660500, 1227500), 506)
 MARSH_WAUWIL = ((2639500, 1221500, 2646000, 1227500), 503)
 RIVERS_SCHWEIZ = {
@@ -228,6 +280,48 @@ AREAS = {
         'canton': 'stgallen', 'windows': {'fine': ['st-gallen', 'rapperswil', 'grabs']},
         'marshes': [MARSH_LINTH], 'natural_lakes': NATURAL_LAKES,
     },
+    # Die letzten Kantone (seit 0.14.0); Waadt und Neuenburg vor der Juragewässerkorrektion (historic)
+    'aargau': {
+        'extent': (2619000, 1276000, 2679000, 1219000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [19], 'rivers': RIVERS_AARGAU,
+        'canton': 'aargau', 'windows': {'fine': ['baden', 'lenzburg', 'habsburg']},
+        'natural_lakes': NATURAL_LAKES,
+    },
+    'graubuenden': {
+        'extent': (2691000, 1217000, 2836000, 1112000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [18], 'rivers': RIVERS_GRAUBUENDEN,
+        'canton': 'graubuenden', 'windows': {'fine': ['chur', 'disentis', 'davos']},
+        'natural_lakes': NATURAL_LAKES_SUED,
+    },
+    'tessin': {
+        'extent': (2670000, 1168000, 2735000, 1073000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [21], 'rivers': RIVERS_TESSIN,
+        'canton': 'tessin', 'windows': {'fine': ['bellinzona', 'locarno', 'airolo']},
+        'marshes': [MARSH_MAGADINO], 'natural_lakes': NATURAL_LAKES_SUED,
+    },
+    'waadt': {
+        'extent': (2492000, 1206000, 2588000, 1113000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [22], 'rivers': RIVERS_WAADT,
+        'canton': 'waadt', 'windows': {'fine': ['lausanne', 'moudon', 'chateau-doex']},
+        'marshes': [MARSH_CHABLAIS, MARSH_ORBE], 'historic': True,
+    },
+    'wallis': {
+        'extent': (2546000, 1170000, 2682000, 1076000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [23], 'rivers': RIVERS_WALLIS,
+        'canton': 'wallis', 'windows': {'fine': ['sitten', 'st-maurice', 'zermatt']},
+        'marshes': [MARSH_CHABLAIS], 'natural_lakes': NATURAL_LAKES_SUED,
+    },
+    'neuenburg': {
+        'extent': (2521000, 1226000, 2576000, 1186000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [24], 'rivers': RIVERS_NEUENBURG,
+        'canton': 'neuenburg', 'windows': {'fine': ['neuenburg', 'valangin', 'le-locle']},
+        'historic': True,
+    },
+    'genf': {
+        'extent': (2483000, 1138000, 2515000, 1107000), 'cell': 100, 'dem': {'level': 2},
+        'regions': 'gemeinden', 'kanton': [25], 'rivers': RIVERS_GENF,
+        'canton': 'genf', 'windows': {'fine': ['genf', 'hermance', 'jussy']},
+    },
     # Schweizer Karte (120 × 76 Tiles à 3 km); Höhen 320 m
     'schweiz': {
         'extent': (2480000, 1300000, 2840000, 1072000), 'cell': 500, 'dem': {'level': 4},
@@ -283,7 +377,7 @@ HISTORIC_ADD = [
     {'name': 'Rhein', 'line': [(2767448, 1257711), (2767083, 1258262)]},
 ]
 # Moderne Kanäle, die es um 1300 nicht gab
-DROP_NAMES = {'Schifffahrtkanal', 'Kanal', 'Unterwasserkanal', 'Lyssbachstollen', 'Grand Canal'}
+DROP_NAMES = {'Schifffahrtkanal', 'Kanal', 'Unterwasserkanal', 'Lyssbachstollen', 'Grand Canal', 'Canal Stockalper'}
 
 # Seespiegel vor der Juragewässerkorrektion (m ü. M.; heute rund 429 m): ein Punkt im See, Höhe und
 # ein Rahmen, über den das Wasser nicht hinausgeht (sonst liefe es über die Zihl ins tiefere Aaretal)

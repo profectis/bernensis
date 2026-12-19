@@ -540,12 +540,15 @@ function simplify(pts, tol) {
 
 /** Abschnitte der Übersicht: aufeinanderfolgende Orte jeder Strasse (Reihenfolge = Wichtigkeit). */
 function overviewSegments(tileOf, canton) {
-  return ROADS.flatMap((r, k) => (cantonOf(r.via[0]) !== canton ? [] : r.via.slice(1).map((id, s) => {
-    const a = PLACES_BY_ID[r.via[s]];
-    const b = PLACES_BY_ID[id];
-    if (!a || !b) throw new Error(`Strasse ${r.id}: unbekannter Ort`);
-    return { a: tileOf(a.lv95), b: tileOf(b.lv95), index: k + 1 };
-  })));
+  // via: Orte (id) oder Wegpunkte [e, n] in LV95, z. B. eine Passhöhe
+  const at = (r, v) => {
+    const lv95 = typeof v === 'string' ? PLACES_BY_ID[v]?.lv95 : v;
+    if (!lv95) throw new Error(`Strasse ${r.id}: unbekannter Ort ${v}`);
+    return tileOf(lv95);
+  };
+  return ROADS.flatMap((r, k) => (cantonOf(r.via[0]) !== canton ? [] : r.via.slice(1).map((v, s) => (
+    { a: at(r, r.via[s]), b: at(r, v), index: k + 1 }
+  ))));
 }
 
 // ---------------------------------------------------------------------------
