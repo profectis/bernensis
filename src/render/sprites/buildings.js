@@ -569,6 +569,89 @@ export function buildPathPieces(look = null) {
   return pieces;
 }
 
+/**
+ * Pflaster (gepflasterte Gassen in der Stadt, src/buildings/paving.js): Band aus Kopfsteinen mit
+ * Randstein, das zu angeschlossenen Seiten (Weg, Pflaster, Haus – Maske 1 N, 2 O, 4 S, 8 W) bis an den
+ * Rand reicht. Je Maske PAVED_VARIANTS Varianten mit unregelmässigen Steinen, damit es nicht kachelt.
+ * Rückgabe: pieces[variante][maske].
+ */
+export const PAVED_VARIANTS = 4;
+export function buildPavedPieces(look = null) {
+  const snow = look?.snow;
+  const [grout, curb] = snow ? ['t', 'u'] : ['r', 'r'];
+  // Grauer und grünlicher Sandstein, wenige helle und warme Steine
+  const stones = snow ? ['v', 'v', 'u', 'C', 'v'] : ['s', 't', 's', 't', 's', 'u', 'n'];
+  const dirt = snow ? 'u' : 'm';
+  const moss = snow ? 'v' : 'c';
+  const A = 4; // Abstand des Bandes vom Rand (Band: A … TILE-1-A)
+  const B = TILE - 1 - A;
+  const out = [];
+  for (let v = 0; v < PAVED_VARIANTS; v++) {
+    let seed = 1234567 + v * 7919;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
+    // Steinbild der Variante: Reihen 3–4 px hoch, Steine 2–5 px breit, versetzt
+    const tex = [];
+    let y = 0;
+    while (y < TILE) {
+      const h = rnd() < 0.7 ? 3 : 2;
+      let x = -Math.floor(rnd() * 4);
+      while (x < TILE) {
+        const w = 2 + Math.floor(rnd() * 4);
+        const r = rnd();
+        const color = stones[Math.floor(r * stones.length)];
+        for (let j = 0; j < h && y + j < TILE; j++) {
+          for (let i = 0; i < w && x + i < TILE; i++) {
+            if (x + i < 0) continue;
+            let c = color;
+            if (i === 0 && j === 0 && color === stones[1]) c = snow ? 'C' : 'u'; // Licht an der Kante
+            tex[(y + j) * TILE + x + i] = c;
+          }
+        }
+        // Fuge rechts vom Stein (manchmal mit Erde oder Moos)
+        const fx = x + w;
+        for (let j = 0; j < h && y + j < TILE; j++) {
+          if (fx >= 0 && fx < TILE) tex[(y + j) * TILE + fx] = rnd() < 0.08 ? dirt : rnd() < 0.04 ? moss : grout;
+        }
+        x = fx + 1;
+      }
+      for (let i = 0; i < TILE && y + h < TILE; i++) tex[(y + h) * TILE + i] = rnd() < 0.06 ? dirt : grout;
+      y += h + 1;
+    }
+    const pieces = [];
+    for (let mask = 0; mask < 16; mask++) {
+      const inside = (x, y) => {
+        const n = mask & 1, e = mask & 2, sth = mask & 4, w = mask & 8;
+        const midX = x >= A && x <= B;
+        const midY = y >= A && y <= B;
+        if (midX && midY) return true;
+        if (midX && ((y < A && n) || (y > B && sth))) return true;
+        if (midY && ((x < A && w) || (x > B && e))) return true;
+        // Ecken füllen, wenn beide angrenzenden Seiten angeschlossen sind (Gasse zwischen Häusern)
+        if (y < A && x < A) return Boolean(n && w);
+        if (y < A && x > B) return Boolean(n && e);
+        if (y > B && x < A) return Boolean(sth && w);
+        if (y > B && x > B) return Boolean(sth && e);
+        return false;
+      };
+      const pb = new PixelBuffer(TILE, TILE);
+      for (let y = 0; y < TILE; y++) {
+        for (let x = 0; x < TILE; x++) {
+          if (!inside(x, y)) continue;
+          const edge = [[0, -1], [1, 0], [0, 1], [-1, 0]].some(([dx, dy]) => {
+            const nx = x + dx;
+            const ny = y + dy;
+            return nx >= 0 && ny >= 0 && nx < TILE && ny < TILE && !inside(nx, ny);
+          });
+          pb.set(x, y, edge ? curb : tex[y * TILE + x] ?? grout);
+        }
+      }
+      pieces.push(pb.toCanvas());
+    }
+    out.push(pieces);
+  }
+  return out;
+}
+
 /** Schmale Landstrassen für die Übersichtskarte (1 Tile = 200 m), gleiche Masken wie die Wege. */
 export function buildRoadPieces(look = null) {
   const [base, edge] = look?.snow ? ['u', 't'] : ['n', 'm'];

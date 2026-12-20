@@ -30,3 +30,9 @@ export const HOUSING_RULES = {
   meatPerPerson: 0.015, // Fleisch pro Bewohner eines Hauses oder Bürgerhauses und Woche
   clothPerPerson: 0.02, // Tuch pro Bewohner eines Bürgerhauses und Woche
 };
+
+// Gepflasterte Gassen (seit 0.14.3, nur Darstellung): Um Häuser der Stufe `level` werden in Städten
+// die Wege bis `radius` Felder weit gepflastert, und ein freies Feld zwischen Haus und Gasse wird
+// mitgepflastert, damit die Gasse an der Hauswand liegt. Stadt = Ortskern 'stadt' oder Stufe `stage`.
+// Rechnung: src/buildings/paving.js
+export const PAVING = { level: 'buergerhaus', radius: 2, stage: 'stadt' };

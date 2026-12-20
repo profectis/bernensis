@@ -16,7 +16,7 @@ import { Effects, lightAt, daylight } from './render/effects.js';
 import { snowyMonth } from './render/seasons.js';
 import { townStats, dayTick, canAfford, pay, forecast, influence, firewoodShare } from './core/economy.js';
 import { saveGame, loadGame, savePreview } from './core/save.js';
-import { advanceStage, stageOf, nextStageOf, stageChecks } from './core/stages.js';
+import { advanceStage, stageOf, nextStageOf, stageChecks, stageIndex } from './core/stages.js';
 import { storyTick, resolveEffects, applyEffects, canChoose, fillText } from './story/events.js';
 import { questTick, questWeek, acceptQuest, refuseQuest, deliverQuest, progressOf, forceOffer, QUESTS_BY_ID } from './story/quests.js';
 import { GIVERS, QUEST_RULES } from './data/quests.js';
@@ -35,7 +35,7 @@ import {
   governedPlaces, adminCapacity, adminCost, loyaltyOf, loyaltyTarget, taxesOf, holdFeast, feastCost, feastReady,
   restlessPlaces,
 } from './core/governance.js';
-import { fireCoverage, fireCovered, fireChance } from './buildings/fire.js';
+import { fireCoverage, fireCovered, fireChance, fireRisk } from './buildings/fire.js';
 import { BALANCE, RESOURCES, SEASONAL, STAGES, TRADE, PLEDGE, PATHS, CHANCERY, LOYALTY, TAXES, ADMIN, VICTORY } from './data/balance.js';
 import { dominance } from './core/victory.js';
 import { device } from './ui/device.js';
@@ -46,7 +46,7 @@ import { RIGHTS } from './data/rights.js';
 import { TUTORIAL } from './data/tutorial.js';
 import { allBuildings } from './core/towns.js';
 import { levelOf, needsStatus, levelCounts, isHouse, settleHouses, refreshHouseLooks } from './core/housing.js';
-import { HOUSE_LEVELS } from './data/housing.js';
+import { HOUSE_LEVELS, PAVING } from './data/housing.js';
 import {
   statusOf, distanceKm, burgrechtNeeds, makeBurgrecht, rightsOf, heldRight, rightPrice, pledgeSum,
   pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
@@ -323,7 +323,14 @@ function viewFor(map, mode, settlement) {
 const ownTown = () => (current?.own ? state.towns[current.map.placeId] : null);
 
 function townView() {
-  return { objects: ownTown().buildings, occupied: townIdx.occupied, path: townIdx.path, field: townIdx.field };
+  const town = ownTown();
+  return {
+    objects: town.buildings, occupied: townIdx.occupied, path: townIdx.path, field: townIdx.field,
+    // Stadt (für das Pflaster um die Bürgerhäuser): Ortskern einer Stadt oder Siedlungsstufe erreicht
+    get city() {
+      return town.layout === 'stadt' || stageIndex(state) >= STAGES.findIndex((s) => s.id === PAVING.stage);
+    },
+  };
 }
 
 function activate(map, mode) {
@@ -1461,9 +1468,18 @@ function buildingFacts(def, b = null, stats = null) {
 
 let selected = null; // angeklicktes Gebäude im eigenen Ort
 
+/** Wirkungskreis einer Wache bzw. Feuerwache: Radius und welche Gebäude darin geschützt sind. */
+function rangeOf(b) {
+  const def = BUILDINGS[b.type];
+  if (def.guards) return { radius: def.guards.radius, kind: 'guard', covers: (o) => Boolean(BUILDINGS[o.type].storage || BUILDINGS[o.type].housing) };
+  if (def.fire) return { radius: def.fire.radius, kind: 'fire', covers: (o) => fireRisk(o) > 0 };
+  return null;
+}
+
 function select(b) {
   selected = b;
   renderer.selected = b;
+  renderer.selectedRange = b ? rangeOf(b) : null;
   if (b) selectedPlace = null;
   if (!b && !selectedPlace) inspector.hide();
   updateInspector();

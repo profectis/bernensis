@@ -7,7 +7,8 @@
 import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
-import { buildBuildingSprites, buildPathPieces, buildRoadPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
+import { buildBuildingSprites, buildPathPieces, buildPavedPieces, buildRoadPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
+import { pavedTiles, isTopHouse } from '../buildings/paving.js';
 import { LOOKS, lookFor, fieldStage, FIELD_KINDS } from './seasons.js';
 import { Effects, seedOf } from './effects.js';
 import { People } from './people.js';
@@ -92,6 +93,7 @@ export class Renderer {
     this.decor = buildDecorSprites(look);
     this.buildings = buildBuildingSprites(look);
     this.pathPieces = buildPathPieces(look);
+    this.pavedPieces = buildPavedPieces(look);
     this.roadPieces = buildRoadPieces(look);
     this.lookGen++; // vorhandene Chunks gelten als veraltet
   }
@@ -126,6 +128,7 @@ export class Renderer {
     this.settlement = null;
     this.blocked = null;
     this.fieldKind = null;
+    this.paved = null;
     const kept = view.settlement ? null : this.kept.get(map);
     this.kept.delete(map);
     while (this.kept.size > 1) this.kept.delete(this.kept.keys().next().value); // höchstens eine weitere Karte
@@ -154,6 +157,7 @@ export class Renderer {
     const m = this.map;
     const N = m.width * m.height;
     this.settlement = settlement;
+    this.pavingKey = null; // Pflaster neu berechnen (updatePaving)
     this.sortedObjects = settlement ? [...settlement.objects].sort((a, b) => a.y + a.h - (b.y + b.h)) : [];
     // Dreizelgenwirtschaft: Winterkorn, Sommerkorn und Brache als Flickenteppich
     const fieldKind = new Uint8Array(N);
@@ -179,6 +183,7 @@ export class Renderer {
         }
       }
     }
+    if (this.paved) for (let i = 0; i < N; i++) if (this.paved[i] === 2) blocked[i] = 1;
     this.blocked = blocked;
     this.fieldKind = fieldKind;
     this.people.setSettlement(m, settlement);
@@ -518,6 +523,7 @@ export class Renderer {
     this.drawFields(ctx, tx0, ty0, tx1, ty1);
     this.drawGlints(ctx, time, tx0, ty0, tx1, ty1);
     if (env && this.settlement) this.people.drawBoats(ctx, env, time); // Fischerboote auf dem See
+    if (this.settlement) this.updatePaving();
     this.drawPaths(ctx, tx0, ty0, tx1, ty1);
     this.drawBorders(ctx, hover, tx0, ty0, tx1, ty1);
     const visible = this.drawBuildings(ctx, tx0, ty0, tx1, ty1);
@@ -576,12 +582,49 @@ export class Renderer {
     if (this.preview) this.drawPreview(ctx, this.preview);
     if (this.selected) {
       const o = this.selected;
+      if (this.selectedRange) this.drawRange(ctx, o, this.selectedRange);
       this.outline(ctx, o.x * TILE - 1, o.y * TILE - 1, o.w * TILE + 2, o.h * TILE + 2, 'O');
     }
 
     // Beschriftungen in Bildschirm-Pixeln
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     this.drawLabels(ctx, camera);
+  }
+
+  /**
+   * Wirkungskreis des angeklickten Gebäudes (Wache: gelb, Feuerwache: blau) mit den geschützten
+   * Gebäuden darin. Gleiche Rechnung wie im Spiel: Abstand der Mitten höchstens Radius + 0,5.
+   */
+  drawRange(ctx, o, range) {
+    const m = this.map;
+    const [fill, line] = range.kind === 'fire' ? ['A', 'z'] : ['E', 'O'];
+    const cx = o.x + o.w / 2;
+    const cy = o.y + o.h / 2;
+    const r = range.radius + 0.5;
+    const inside = (x, y) => m.inBounds(x, y) && Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= r;
+    const R = Math.ceil(r);
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = hex(fill);
+    for (let y = Math.floor(cy) - R; y <= cy + R; y++) {
+      for (let x = Math.floor(cx) - R; x <= cx + R; x++) if (inside(x, y)) ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+    }
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = hex(line);
+    for (let y = Math.floor(cy) - R; y <= cy + R; y++) {
+      for (let x = Math.floor(cx) - R; x <= cx + R; x++) {
+        if (!inside(x, y)) continue;
+        if (!inside(x, y - 1)) ctx.fillRect(x * TILE, y * TILE, TILE, 1);
+        if (!inside(x, y + 1)) ctx.fillRect(x * TILE, (y + 1) * TILE - 1, TILE, 1);
+        if (!inside(x - 1, y)) ctx.fillRect(x * TILE, y * TILE, 1, TILE);
+        if (!inside(x + 1, y)) ctx.fillRect((x + 1) * TILE - 1, y * TILE, 1, TILE);
+      }
+    }
+    ctx.globalAlpha = 1;
+    for (const b of this.settlement?.objects ?? []) {
+      if (b === o || !range.covers(b)) continue;
+      if (Math.hypot(b.x + b.w / 2 - cx, b.y + b.h / 2 - cy) > r) continue;
+      this.outline(ctx, b.x * TILE, b.y * TILE, b.w * TILE, b.h * TILE, line);
+    }
   }
 
   drawFields(ctx, tx0, ty0, tx1, ty1) {
@@ -738,6 +781,40 @@ export class Renderer {
     }
   }
 
+  /**
+   * Pflaster um die Häuser der höchsten Stufe, nur in Städten (settlement.city). Neu berechnet, wenn
+   * sich Wege, Gebäude oder Hausstufen ändern; Bäume weichen den gepflasterten Feldern (Chunks neu).
+   */
+  updatePaving() {
+    const s = this.settlement;
+    const m = this.map;
+    let key = '';
+    if (s?.city) {
+      for (const o of s.objects) if (isTopHouse(o)) key += `${o.x},${o.y};`;
+    }
+    key = key && `${s.objects.length}|${key}`;
+    if (key === this.pavingKey && this.pavingFor === s) return;
+    this.pavingKey = key;
+    this.pavingFor = s;
+    const next = key ? pavedTiles(m, s) : null;
+    const old = this.paved;
+    this.paved = next;
+    if (!this.blocked) return;
+    const N = m.width * m.height;
+    for (let i = 0; i < N; i++) {
+      const was = old?.[i] === 2;
+      const is = next?.[i] === 2;
+      if (was === is) continue;
+      if (is) this.blocked[i] = 1;
+      else this.blocked[i] = s.occupied[i] >= 0 || s.path[i] || this.fieldKind[i] ? 1 : 0;
+      const x = i % m.width;
+      const y = Math.floor(i / m.width);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+        this.chunks.delete(Math.floor((y + dy) / CHUNK) * 10000 + Math.floor((x + dx) / CHUNK));
+      }
+    }
+  }
+
   drawPaths(ctx, tx0, ty0, tx1, ty1) {
     const m = this.map;
     const W = m.width;
@@ -756,8 +833,17 @@ export class Renderer {
     const s = this.settlement;
     if (!s) return;
     const link = (x, y) => m.inBounds(x, y) && s.path[y * W + x];
+    const paved = this.paved;
+    // Pflaster schliesst an Wege, anderes Pflaster und Gebäude an; sonst Randstein
+    const joins = (x, y) => m.inBounds(x, y) && (s.path[y * W + x] || paved[y * W + x] || s.occupied[y * W + x] >= 0);
     for (let y = ty0; y <= ty1; y++) {
       for (let x = tx0; x <= tx1; x++) {
+        if (paved?.[y * W + x]) {
+          const mask = (joins(x, y - 1) ? 1 : 0) | (joins(x + 1, y) ? 2 : 0) | (joins(x, y + 1) ? 4 : 0) | (joins(x - 1, y) ? 8 : 0);
+          const v = Math.floor(hash2(x, y, 113) * this.pavedPieces.length);
+          ctx.drawImage(this.pavedPieces[v][mask], x * TILE, y * TILE);
+          continue;
+        }
         if (!s.path[y * W + x]) continue;
         const mask = (link(x, y - 1) ? 1 : 0) | (link(x + 1, y) ? 2 : 0) | (link(x, y + 1) ? 4 : 0) | (link(x - 1, y) ? 8 : 0);
         if (this.isWater[y * W + x]) ctx.drawImage(this.bridges[mask & 10 ? 0 : 1], x * TILE, y * TILE);
