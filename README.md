@@ -148,6 +148,8 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   Sitten, Savoyen und Freiherren vom Turn im Wallis; Grafen von Neuenburg, Herren von Valangin und von Stäffis;
   Bischof von Genf, Savoyen und Faucigny. Karten für 1300: Rhoneebene im Chablais, Orbe- und Magadinoebene als Sumpf,
   kein Stockalperkanal, Neuenburgersee höher; Landstrassen führen über die Pässe (Wegpunkte in `roads.js`).
+- 0.14.1: Vier neue Musikstücke: „Alpaufzug“, „Säumer am Pass“, „Auf dem Pilgerweg“ und „Abend am See“. In Bergorten
+  spielt tagsüber eigene Bergmusik.
   Startfenster: Die Schweizer Karte rückt auch Genf und Waadt neben das Fenster; lange Kartennamen verdrängen die
   Knöpfe oben rechts nicht mehr; „Weiterspielen" blieb manchmal auf der Schweizer Karte hängen (behoben).
 

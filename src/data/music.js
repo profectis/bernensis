@@ -50,11 +50,13 @@ export const DRUM_PATTERNS = {
 };
 
 // Welche Stücke wozu passen (Auswahl in src/audio/music.js)
+// berg: tagsüber auf der Ortskarte eines Bergorts (isMountain in places.js)
 export const MOODS = {
-  titel: ['aare', 'abend'],
-  tag: ['aare', 'felder', 'markt'],
-  abend: ['abend', 'felder'],
-  winter: ['winter', 'abend'],
+  titel: ['aare', 'abend', 'see', 'alp'],
+  tag: ['aare', 'felder', 'markt', 'pilger'],
+  berg: ['alp', 'saumer', 'felder', 'pilger'],
+  abend: ['abend', 'felder', 'see'],
+  winter: ['winter', 'abend', 'pilger'],
 };
 
 export const PIECES = {
@@ -142,5 +144,73 @@ export const PIECES = {
       B: '7 6 7 4 | 5 4 5 2 | 3 2 3 5 | 4:6 r | 7 6 7 8 | 7 4 5 3 | 2 1:1 2:1 3 1 | 0:6 r',
     },
     chords: { A: [0, 3, 6, 4, 0, 6, 3, 0], B: [0, 5, 3, 4, 6, 3, 4, 0] },
+  },
+  alp: {
+    name: 'Alpaufzug',
+    mode: 'mixolydisch',
+    root: 67, // G4
+    tempo: 156,
+    meter: 6,
+    lute: 'walzer',
+    drum: null,
+    drone: 0.55,
+    intro: 2,
+    form: ['A', 'B', 'A'],
+    melody: {
+      A: '0 2 4 | 4:4 5 | 4 3 2 | 3:6 | 1 3 5 | 5:4 6 | 5 4 1 | 0:6',
+      B: '7 7:1 6:1 5 | 4:4 2 | 3 4 5 | 6:6 | 7 6 5 | 4 3:1 2:1 1 | 2:4 1 | 0:6',
+    },
+    chords: { A: [0, 0, 0, 3, 1, 3, 4, 0], B: [3, 0, 3, 6, 0, 1, 4, 0] },
+  },
+  pilger: {
+    name: 'Auf dem Pilgerweg',
+    mode: 'dorisch',
+    root: 69, // A4
+    tempo: 132,
+    meter: 8,
+    lute: 'ruhig',
+    drum: 'gerade',
+    drone: 0.5,
+    intro: 2,
+    form: ['A', 'B', 'A'],
+    melody: {
+      A: '0:4 2 3 | 4:4 3 2 | 3 4 5 4 | 4:8 | 4 5 6 5 | 4:4 3 2 | 1 2 3 1 | 0:8',
+      B: '7:4 6 5 | 6:4 5 4 | 5 4 3 4 | 2:8 | 3 4 5 3 | 4:4 2 1 | 2 1 0 -1 | 0:8',
+    },
+    chords: { A: [0, 2, 3, 4, 2, 0, 6, 0], B: [3, 6, 3, 2, 3, 4, 6, 0] },
+  },
+  saumer: {
+    name: 'Säumer am Pass',
+    mode: 'aeolisch',
+    root: 74, // D5
+    tempo: 160,
+    meter: 6,
+    lute: 'jig',
+    drum: 'jig',
+    drone: 0.45,
+    intro: 2,
+    form: ['A', 'B', 'A'],
+    melody: {
+      A: '0 2:1 4 2:1 | 3 4:1 5 3:1 | 4 2:1 0 2:1 | 1:3 -1:3 | 0 2:1 4 2:1 | 5 4:1 3 5:1 | 4 2:1 1 -1:1 | 0:6',
+      B: '7 6:1 5 4:1 | 5 6:1 7:3 | 6 5:1 4 3:1 | 4:3 2:3 | 7 6:1 5 7:1 | 6 5:1 4 2:1 | 3 2:1 1 -1:1 | 0:6',
+    },
+    chords: { A: [0, 3, 0, 6, 0, 5, 4, 0], B: [5, 3, 6, 2, 5, 2, 6, 0] },
+  },
+  see: {
+    name: 'Abend am See',
+    mode: 'ionisch',
+    root: 72, // C5
+    tempo: 112,
+    meter: 6,
+    lute: 'wiege',
+    drum: null,
+    drone: 0.3,
+    intro: 2,
+    form: ['A', 'B', 'A'],
+    melody: {
+      A: '4:4 2 | 3 2 1 | 2:4 0 | 1:6 | 4:4 5 | 6:3 5:1 4 | 3 2 1 | 0:6',
+      B: '7:4 6 | 5 4 5 | 6:4 4 | 5:6 | 4:3 3:1 2 | 3:3 2:1 1 | 2 -1 1 | 0:6',
+    },
+    chords: { A: [0, 1, 0, 4, 0, 4, 3, 0], B: [0, 5, 4, 3, 2, 1, 4, 0] },
   },
 };

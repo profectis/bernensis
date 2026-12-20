@@ -27,7 +27,7 @@ import { armsUrl } from './render/sprites/arms.js';
 import { RIVAL_RULES } from './data/rivals.js';
 import { initRivals, rivalsFor, rivalAt, rivalRight, buyBackRight, buyBackPrice, activeRivals, RIVALS_BY_ID } from './core/rivals.js';
 import { Screens } from './ui/screens.js';
-import { PLACES_BY_ID, cantonOf, placesOf } from './data/places.js';
+import { PLACES_BY_ID, cantonOf, placesOf, isMountain } from './data/places.js';
 import { CANTONS, CANTONS_BY_ID } from './data/cantons.js';
 import { BUILDINGS, GROUP_OF } from './data/buildings.js';
 import { isUnlocked, checkUnlocks, resourceShown } from './core/unlocks.js';
@@ -167,9 +167,10 @@ function setMusicLevel(level) {
 function musicMood() {
   if (!state || screens.startOpen) return 'titel';
   const { month } = dateOf(state.day);
-  const climate = current?.mode === 'local' ? PLACES_BY_ID[current.map.placeId]?.climate : null;
-  if (snowyMonth(month, climate)) return 'winter';
-  return clock.dayPhase > daylight(month) - 0.08 ? 'abend' : 'tag';
+  const place = current?.mode === 'local' ? PLACES_BY_ID[current.map.placeId] : null;
+  if (snowyMonth(month, place?.climate)) return 'winter';
+  if (clock.dayPhase > daylight(month) - 0.08) return 'abend';
+  return place && isMountain(place) ? 'berg' : 'tag';
 }
 
 function openSettings() {
