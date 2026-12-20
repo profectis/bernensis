@@ -154,6 +154,8 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   und Schellentrommel. Testhilfe `?musik=burgfest` spielt ein Stück zuerst.
 - 0.14.3: In Städten werden die Gassen um Bürgerhäuser gepflastert und reichen bis an die Hauswand. Ein Klick auf
   eine gebaute Wache oder Feuerwache zeigt ihren Wirkungskreis und die geschützten Gebäude.
+- 0.14.4: Pflaster schmaler (doppelte Wegbreite) mit durchgehendem Steinbild ohne Musterwechsel an den Feldgrenzen;
+  zum Erdweg hin läuft es über drei Felder aus (erst Erde in den Fugen, dann weniger Steine).
   Startfenster: Die Schweizer Karte rückt auch Genf und Waadt neben das Fenster; lange Kartennamen verdrängen die
   Knöpfe oben rechts nicht mehr; „Weiterspielen" blieb manchmal auf der Schweizer Karte hängen (behoben).
 

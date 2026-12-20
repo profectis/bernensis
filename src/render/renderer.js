@@ -7,7 +7,7 @@
 import { TILE, BASE_INDEX, BASE_PRIORITY, buildTerrainAtlas } from './sprites/terrain.js';
 import { buildDecorSprites } from './sprites/decor.js';
 import { buildPlaceIcons } from './sprites/places.js';
-import { buildBuildingSprites, buildPathPieces, buildPavedPieces, buildRoadPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
+import { buildBuildingSprites, buildPathPieces, pavedPainter, PAVE_REPEAT, buildRoadPieces, buildFieldTile, buildBridgePieces } from './sprites/buildings.js';
 import { pavedTiles, isTopHouse } from '../buildings/paving.js';
 import { LOOKS, lookFor, fieldStage, FIELD_KINDS } from './seasons.js';
 import { Effects, seedOf } from './effects.js';
@@ -93,7 +93,7 @@ export class Renderer {
     this.decor = buildDecorSprites(look);
     this.buildings = buildBuildingSprites(look);
     this.pathPieces = buildPathPieces(look);
-    this.pavedPieces = buildPavedPieces(look);
+    this.paver = pavedPainter(look);
     this.roadPieces = buildRoadPieces(look);
     this.lookGen++; // vorhandene Chunks gelten als veraltet
   }
@@ -183,7 +183,6 @@ export class Renderer {
         }
       }
     }
-    if (this.paved) for (let i = 0; i < N; i++) if (this.paved[i] === 2) blocked[i] = 1;
     this.blocked = blocked;
     this.fieldKind = fieldKind;
     this.people.setSettlement(m, settlement);
@@ -781,38 +780,17 @@ export class Renderer {
     }
   }
 
-  /**
-   * Pflaster um die Häuser der höchsten Stufe, nur in Städten (settlement.city). Neu berechnet, wenn
-   * sich Wege, Gebäude oder Hausstufen ändern; Bäume weichen den gepflasterten Feldern (Chunks neu).
-   */
+  /** Pflaster um die Häuser der höchsten Stufe, nur in Städten (settlement.city); neu bei jeder Änderung. */
   updatePaving() {
     const s = this.settlement;
-    const m = this.map;
     let key = '';
     if (s?.city) {
       for (const o of s.objects) if (isTopHouse(o)) key += `${o.x},${o.y};`;
     }
-    key = key && `${s.objects.length}|${key}`;
     if (key === this.pavingKey && this.pavingFor === s) return;
     this.pavingKey = key;
     this.pavingFor = s;
-    const next = key ? pavedTiles(m, s) : null;
-    const old = this.paved;
-    this.paved = next;
-    if (!this.blocked) return;
-    const N = m.width * m.height;
-    for (let i = 0; i < N; i++) {
-      const was = old?.[i] === 2;
-      const is = next?.[i] === 2;
-      if (was === is) continue;
-      if (is) this.blocked[i] = 1;
-      else this.blocked[i] = s.occupied[i] >= 0 || s.path[i] || this.fieldKind[i] ? 1 : 0;
-      const x = i % m.width;
-      const y = Math.floor(i / m.width);
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        this.chunks.delete(Math.floor((y + dy) / CHUNK) * 10000 + Math.floor((x + dx) / CHUNK));
-      }
-    }
+    this.paved = key ? pavedTiles(this.map, s) : null;
   }
 
   drawPaths(ctx, tx0, ty0, tx1, ty1) {
@@ -834,20 +812,31 @@ export class Renderer {
     if (!s) return;
     const link = (x, y) => m.inBounds(x, y) && s.path[y * W + x];
     const paved = this.paved;
-    // Pflaster schliesst an Wege, anderes Pflaster und Gebäude an; sonst Randstein
-    const joins = (x, y) => m.inBounds(x, y) && (s.path[y * W + x] || paved[y * W + x] || s.occupied[y * W + x] >= 0);
+    // Anschluss des Pflasters je Seite: 1 an Pflaster, 2 an einen Erdweg (dort läuft es aus),
+    // 3 an Pflaster, das dahinter in einen Erdweg übergeht (erste Erde schon hier)
+    const earth = (x, y) => m.inBounds(x, y) && s.path[y * W + x] && !paved[y * W + x];
+    const side = (x, y, dx = 0, dy = 0) => {
+      if (!m.inBounds(x, y)) return 0;
+      if (paved[y * W + x]) return dx || dy ? (earth(x + dx, y + dy) ? 3 : 1) : 1;
+      return s.path[y * W + x] ? 2 : 0;
+    };
     for (let y = ty0; y <= ty1; y++) {
       for (let x = tx0; x <= tx1; x++) {
         if (paved?.[y * W + x]) {
-          const mask = (joins(x, y - 1) ? 1 : 0) | (joins(x + 1, y) ? 2 : 0) | (joins(x, y + 1) ? 4 : 0) | (joins(x - 1, y) ? 8 : 0);
-          const v = Math.floor(hash2(x, y, 113) * this.pavedPieces.length);
-          ctx.drawImage(this.pavedPieces[v][mask], x * TILE, y * TILE);
+          const code = side(x, y - 1, 0, -1) + 4 * side(x + 1, y, 1, 0) + 16 * side(x, y + 1, 0, 1) + 64 * side(x - 1, y, -1, 0);
+          const sub = (y % PAVE_REPEAT) * PAVE_REPEAT + (x % PAVE_REPEAT);
+          ctx.drawImage(this.paver.get(sub, code), x * TILE, y * TILE);
           continue;
         }
         if (!s.path[y * W + x]) continue;
         const mask = (link(x, y - 1) ? 1 : 0) | (link(x + 1, y) ? 2 : 0) | (link(x, y + 1) ? 4 : 0) | (link(x - 1, y) ? 8 : 0);
         if (this.isWater[y * W + x]) ctx.drawImage(this.bridges[mask & 10 ? 0 : 1], x * TILE, y * TILE);
-        else ctx.drawImage(this.pathPieces[mask], x * TILE, y * TILE);
+        else {
+          ctx.drawImage(this.pathPieces[mask], x * TILE, y * TILE);
+          // vereinzelte Steine, wo das Pflaster in den Erdweg ausläuft
+          const near = paved && (side(x, y - 1) === 1 ? 1 : 0) | (side(x + 1, y) === 1 ? 2 : 0) | (side(x, y + 1) === 1 ? 4 : 0) | (side(x - 1, y) === 1 ? 8 : 0);
+          if (near) ctx.drawImage(this.paver.scatter((y % PAVE_REPEAT) * PAVE_REPEAT + (x % PAVE_REPEAT), near), x * TILE, y * TILE);
+        }
       }
     }
   }

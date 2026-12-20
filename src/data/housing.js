@@ -32,7 +32,6 @@ export const HOUSING_RULES = {
 };
 
 // Gepflasterte Gassen (seit 0.14.3, nur Darstellung): Um Häuser der Stufe `level` werden in Städten
-// die Wege bis `radius` Felder weit gepflastert, und ein freies Feld zwischen Haus und Gasse wird
-// mitgepflastert, damit die Gasse an der Hauswand liegt. Stadt = Ortskern 'stadt' oder Stufe `stage`.
-// Rechnung: src/buildings/paving.js
+// die Wege bis `radius` Felder weit gepflastert; zum Erdweg hin läuft das Pflaster aus.
+// Stadt = Ortskern 'stadt' oder Siedlungsstufe `stage`. Rechnung: src/buildings/paving.js
 export const PAVING = { level: 'buergerhaus', radius: 2, stage: 'stadt' };
