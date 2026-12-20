@@ -31,6 +31,8 @@ export const PLACES = [
         { type: 'turm', name: 'Wehrturm (später Zytglogge)' },
         { type: 'markt', name: 'Markt an der Marktgasse' },
       ],
+      // Sehenswürdigkeit an ihrer echten Lage (LV95): erster Bärengraben im Graben vor dem Käfigturm
+      sights: [{ type: 'baerengraben', lv95: [2600385, 1199635] }],
     },
     start: { population: 140, holz: 80, brennholz: 80, stein: 40, nahrung: 150, buildings: { hof: 3, holzfaeller: 2 } },
   },

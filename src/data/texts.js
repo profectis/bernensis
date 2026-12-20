@@ -102,6 +102,7 @@ export const TEXT = {
   demolishInfo: 'Gibt die Hälfte der Baukosten zurück.',
   cannotDemolish: 'Dieses Gebäude kann nicht abgerissen werden.',
   landmark: 'Besonderes Bauwerk',
+  sight: 'Sehenswürdigkeit – steht fest, lässt sich nicht abreissen',
   tooPoor: (res) => `Zu wenig ${res}`,
   reasons: {
     outside: 'Nicht auf eigenem Gebiet',

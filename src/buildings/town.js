@@ -7,8 +7,8 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { START_EXTRA, START_MIN_EFF } from '../data/balance.js';
 import { hash2 } from '../map/noise.js';
-import { layoutSettlement } from './settlement.js';
-import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable } from './placement.js';
+import { layoutSettlement, sightSpot } from './settlement.js';
+import { checkPlacement, claimFields, fieldEfficiency, nearTiles, tilesAround, passable, groundOk } from './placement.js';
 import { findPath } from '../map/pathfind.js';
 
 /**
@@ -76,6 +76,27 @@ export function rebuildTown(map, place, old) {
   }
   refreshTown(map, town);
   return { town, lost };
+}
+
+/**
+ * Sehenswürdigkeiten des Ortes (settlement.sights), die im Spielstand noch fehlen, nachträglich
+ * aufstellen (ältere Spielstände). true, wenn etwas dazukam.
+ */
+export function addMissingSights(map, town, place) {
+  const missing = (place?.settlement?.sights ?? []).filter((s) => !town.buildings.some((b) => b.type === s.type));
+  let added = false;
+  for (const sight of missing) {
+    const idx = indexTown(map, town);
+    const at = (x, y) => map.index(x, y);
+    const free = (x, y) => groundOk(map, idx, x, y) && idx.occupied[at(x, y)] < 0 && !idx.path[at(x, y)] && !idx.field[at(x, y)];
+    const spot = sightSpot(map, place, sight, free, (x, y) => idx.occupied[at(x, y)] >= 0);
+    if (!spot) continue;
+    const [w, h] = BUILDINGS[sight.type].size;
+    town.buildings.push({ type: sight.type, x: spot[0], y: spot[1], w, h, variant: 0, ...(sight.name ? { name: sight.name } : {}) });
+    added = true;
+  }
+  if (added) refreshTown(map, town);
+  return added;
 }
 
 function bestSpot(map, idx, type, cx, cy, r, minEff = 0) {

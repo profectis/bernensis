@@ -145,6 +145,11 @@ export const BUILDINGS = {
   turm: { name: 'Wehrturm', size: [1, 1], influence: 10, guards: { radius: 6, watchmen: 1 } },
   kirche: { name: 'Kirche', size: [3, 2], growth: 0.4, influence: 40, serves: { radius: 16 } },
   schloss: { name: 'Burg', size: [2, 2], growth: 0.2, influence: 50, guards: { radius: 10, watchmen: 2 } },
+  // Sehenswürdigkeiten (sights in places.js): fest im Ortskern, weder bau- noch abreissbar
+  baerengraben: {
+    name: 'Bärengraben', size: [2, 2], influence: 15, sight: true,
+    info: 'Ein Vorgriff: Die erste Nachricht von einem Bärengraben in Bern stammt von 1441 – er lag im Stadtgraben vor dem Käfigturm, wo heute der Bärenplatz ist. Der Sage nach ist die Stadt nach einem Bären benannt, den ihr Gründer erlegt haben soll.',
+  },
 };
 
 // Bauleiste in Gruppen (Namen in texts.js → buildGroups): Die Taste wählt das erste Gebäude der

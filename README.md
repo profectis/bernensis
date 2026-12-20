@@ -158,6 +158,9 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   zum Erdweg hin läuft es über drei Felder aus (erst Erde in den Fugen, dann weniger Steine).
   Startfenster: Die Schweizer Karte rückt auch Genf und Waadt neben das Fenster; lange Kartennamen verdrängen die
   Knöpfe oben rechts nicht mehr; „Weiterspielen" blieb manchmal auf der Schweizer Karte hängen (behoben).
+- 0.14.5: Sehenswürdigkeiten: Bern hat seinen Bärengraben – westlich vor der Stadt, in der Richtung des ersten
+  Grabens vor dem Käfigturm (erste Nachricht 1441, heute Bärenplatz). Ein bewusster Vorgriff; er steht fest,
+  lässt sich nicht abreissen und bringt Einfluss. Ältere Spielstände erhalten ihn beim Laden.
 
 Beim ersten Spiel im Browser führt ein kurzer Rundgang durch die Oberfläche (wiederholbar über die
 Hilfe). Die Spielanleitung für Testerinnen und Tester liegt in [anleitung.html](anleitung.html); die

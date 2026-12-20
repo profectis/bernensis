@@ -52,7 +52,7 @@ import {
   pledgeBuyout, buyRight, pledgeRight, buyOutPledge, checkTakeovers, placeSize,
 } from './core/realm.js';
 import { layoutSettlement, objectAt } from './buildings/settlement.js';
-import { createTown, rebuildTown, indexTown, addBuilding, removeBuilding, routePath, addPaths, removePath, pathTileOk } from './buildings/town.js';
+import { createTown, rebuildTown, indexTown, addBuilding, removeBuilding, routePath, addPaths, removePath, pathTileOk, addMissingSights } from './buildings/town.js';
 import { coverage, isGuarded } from './buildings/security.js';
 import { checkPlacement } from './buildings/placement.js';
 import { TEXT } from './data/texts.js';
@@ -337,6 +337,7 @@ function activate(map, mode) {
   const own = Boolean(state) && mode === 'local' && Boolean(state.towns[map.placeId]) && state.ownedPlaceIds.has(map.placeId);
   let settlement = null;
   if (own) {
+    addMissingSights(map, state.towns[map.placeId], PLACES_BY_ID[map.placeId]); // ältere Spielstände
     townIdx = indexTown(map, state.towns[map.placeId]);
     current = { map, mode, own };
     settlement = townView();
@@ -1513,7 +1514,8 @@ function updateInspector() {
       lines.push({ text: TEXT.chanceryIdle });
     }
   }
-  if (def.info && !b.name) lines.push({ text: def.info, cls: 'hint' });
+  if (def.info && (!b.name || def.sight)) lines.push({ text: def.info, cls: 'hint' });
+  if (def.sight) lines.push({ text: TEXT.sight, cls: 'hint' });
   const content = {
     id: `${b.type}@${b.x},${b.y}`,
     title: b.name ?? def.name,
@@ -1780,7 +1782,7 @@ function tooltipLines(map, h) {
       if (building.eff !== undefined) lines.push({ text: TEXT.efficiency(Math.round(building.eff * 100)) });
       if (unlinked(building)) lines.push({ text: TEXT.unlinked, cls: 'bad' });
       lines.push(...buildingFacts(def, building, stats));
-      if (!def.buildable && !def.housing) lines.push({ text: TEXT.landmark, cls: 'hint' });
+      if (!def.buildable && !def.housing) lines.push({ text: def.sight ? TEXT.sight : TEXT.landmark, cls: 'hint' });
       if (tool === 'abreissen') {
         lines.push(def.buildable ? { text: hint('clickToDemolish'), cls: 'hint' } : { text: TEXT.cannotDemolish, cls: 'bad' });
       }

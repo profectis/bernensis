@@ -318,6 +318,65 @@ function buildFountain(look) {
   return pb.toCanvas(0, look);
 }
 
+/** Bärengraben (2 × 2): Grube mit Steinmauer im trockenen Stadtgraben, Kletterbaum, Höhle, zwei Bären. */
+function buildBearPit(look) {
+  const pb = new PixelBuffer(2 * TILE, 2 * TILE);
+  // Rand: festgetretene Erde des Grabens
+  pb.rect(1, 1, 30, 30, 'o', G);
+  speckle(pb, 'o', [['n', 5], ['p', 11]], 41);
+  // Mauerkrone (helle Decksteine) und Grube
+  pb.rect(3, 3, 26, 26, 'u');
+  for (let i = 3; i < 29; i += 3) {
+    pb.set(i, 3, 't');
+    pb.set(i, 28, 't');
+    pb.set(3, i, 't');
+    pb.set(28, i, 't');
+  }
+  pb.rect(5, 5, 22, 22, 'o', G);
+  speckle(pb, 'o', [['p', 4], ['n', 7]], 43);
+  // Schatten der Mauer im Norden und Westen
+  pb.rect(5, 5, 22, 2, 'n');
+  pb.rect(5, 7, 2, 20, 'n');
+  // Geländer auf der Mauer
+  for (let i = 4; i < 28; i += 4) {
+    pb.set(i, 2, 'k');
+    pb.set(i, 29, 'k');
+    pb.set(2, i, 'k');
+    pb.set(29, i, 'k');
+  }
+  // Höhle aus Steinen in der Ecke, Stroh davor
+  pb.stamp(['.ssss.', 'sstsss', 'stqqts', 'sqqqqs'], 20, 6);
+  pb.stamp(['.EE.', 'EfEE', '.fE.'], 21, 11);
+  // Kletterbaum: Stamm mit Aststummeln
+  pb.rect(9, 8, 2, 9, 'l');
+  pb.rect(9, 8, 2, 1, 'm');
+  pb.set(8, 10, 'k');
+  pb.set(11, 12, 'k');
+  pb.set(8, 14, 'k');
+  // Wassertrog aus Stein
+  pb.stamp(['ssssss', 'szzAzs', 'ssssss'], 19, 22);
+  // Zwei Bären von oben: einer steht, einer liegt (dunkler Umriss, hellere Schnauze)
+  pb.stamp([
+    '.k..k.',
+    'kllllk',
+    'klnnlk',
+    '.kllk.',
+    'kllllk',
+    'kllllk',
+    'kllllk',
+    'kllllk',
+    '.k..k.',
+  ], 13, 13);
+  pb.stamp([
+    '.kkkk..k.',
+    'kllllkkll',
+    'kllllklln',
+    'kllllkkll',
+    '.kkkk..k.',
+  ], 6, 21);
+  return pb.toCanvas(0, look);
+}
+
 function buildMill(look) {
   const pb = new PixelBuffer(TILE, TILE);
   pb.rect(1, 1, 14, 14, 'o', G);
@@ -539,6 +598,7 @@ export function buildBuildingSprites(look = null) {
     feuerwache: [buildFirehouse(look)],
     sennerei: [buildAlpHut(look)],
     saeumerei: [buildMuleStation(look)],
+    baerengraben: [buildBearPit(look)],
   };
 }
 

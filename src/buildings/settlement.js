@@ -5,6 +5,53 @@
 import { BUILDINGS } from '../data/buildings.js';
 import { hash2 } from '../map/noise.js';
 
+/**
+ * Stelle einer Sehenswürdigkeit (settlement.sights in places.js): Ausgehend von ihrer echten Lage
+ * (LV95) rückt sie zum Ortskern hin, bis sie am Rand des Ortes liegt – der Ortskern im Spiel ist
+ * kleiner als die echte Stadt, Richtung und Seite bleiben so erhalten. Danach die nächste freie
+ * Stelle. isFree(x, y): Feld frei und bebaubar; isBuilt(x, y): Feld gehört zum Ort.
+ */
+export function sightSpot(map, place, sight, isFree, isBuilt) {
+  const anchor = map.places.find((p) => p.id === place.id);
+  if (!anchor || !map.origin || !sight.lv95) return null;
+  const [w, h] = BUILDINGS[sight.type].size;
+  const fx = (sight.lv95[0] - map.origin.e) / map.metersPerTile;
+  const fy = (map.origin.n - sight.lv95[1]) / map.metersPerTile;
+  const near = (x, y, r) => {
+    for (let j = -r; j < h + r; j++) for (let i = -r; i < w + r; i++) if (map.inBounds(x + i, y + j) && isBuilt(x + i, y + j)) return true;
+    return false;
+  };
+  const steps = Math.ceil(Math.hypot(anchor.x - fx, anchor.y - fy));
+  let tx = Math.floor(fx);
+  let ty = Math.floor(fy);
+  for (let k = 0; k <= steps; k++) {
+    const x = Math.floor(fx + ((anchor.x - fx) * k) / Math.max(1, steps));
+    const y = Math.floor(fy + ((anchor.y - fy) * k) / Math.max(1, steps));
+    tx = x;
+    ty = y;
+    if (near(x, y, 2)) break;
+  }
+  const fits = (x, y) => {
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!isFree(x + i, y + j)) return false;
+    return true;
+  };
+  let best = null;
+  let bestD = Infinity;
+  for (let r = 0; r <= 8 && !best; r++) {
+    for (let y = ty - r; y <= ty + r; y++) {
+      for (let x = tx - r; x <= tx + r; x++) {
+        if (!fits(x, y)) continue;
+        const d = Math.hypot(x - tx, y - ty);
+        if (d < bestD) {
+          bestD = d;
+          best = [x, y];
+        }
+      }
+    }
+  }
+  return best;
+}
+
 export function layoutSettlement(map, place) {
   const spec = place.settlement;
   const W = map.width;
@@ -186,6 +233,15 @@ export function layoutSettlement(map, place) {
       }
       walk(sx, sy, target[0], target[1], markPath);
     }
+  }
+
+  // Sehenswürdigkeiten zuletzt, am Rand des fertigen Ortskerns
+  for (const sight of spec.sights ?? []) {
+    const spot = sightSpot(map, place, sight, (x, y) => free(x, y), (x, y) => occupied[map.index(x, y)] >= 0);
+    if (!spot) continue;
+    const o = build(sight.type, ...spot);
+    if (sight.name) o.name = sight.name;
+    else delete o.name;
   }
 
   tidyPaths(map, path, occupied, ground, walk);
