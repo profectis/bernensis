@@ -6,6 +6,7 @@
 //   Laute/Harfe – gezupfte Saite (Karplus-Strong), je Tonhöhe einmal berechnet
 //   Bordun      – Grundton und Quinte, leise, wie Drehleier oder Dudelsack
 //   Rahmentrommel – weicher, tiefer Schlag
+//   Schellentrommel – kurzes, helles Klirren der Schellen
 
 import { MUSIC, MODES, LUTE_PATTERNS, DRUM_PATTERNS, MOODS, PIECES } from '../data/music.js';
 
@@ -44,11 +45,18 @@ export function arrange(piece) {
   const drum = piece.drum ? DRUM_PATTERNS[piece.drum] : null;
   const accompany = (deg, barStart, soft) => {
     const tones = chordTones(deg);
-    for (const [at, tone] of lute) {
+    for (const [at, tone, v = 1] of lute) {
+      const t = barStart + at * eighth;
+      if (tone === 's' || tone === 'u') {
+        // Akkord geschlagen: abwärts (s) von der tiefsten Saite, aufwärts (u) von der höchsten
+        const order = tone === 's' ? tones : [...tones].reverse();
+        order.forEach((midi, k) => events.push({ t: t + k * 0.014, inst: 'lute', midi, dur: 2.2, vel: 0.3 * v * soft }));
+        continue;
+      }
       const midi = tone === 'b' ? tones[0] - 12 : tones[tone];
-      events.push({ t: barStart + at * eighth, inst: 'lute', midi, dur: 2.2, vel: (tone === 'b' ? 0.75 : 0.55) * soft });
+      events.push({ t, inst: 'lute', midi, dur: 2.2, vel: (tone === 'b' ? 0.75 : 0.55) * v * soft });
     }
-    if (drum) for (const [at, v] of drum) events.push({ t: barStart + at * eighth, inst: 'drum', vel: v * soft });
+    if (drum) for (const [at, v, kind] of drum) events.push({ t: barStart + at * eighth, inst: kind === 'schelle' ? 'schelle' : 'drum', vel: v * soft });
   };
   // Vorspiel: nur Laute (und Bordun) über den ersten Akkorden
   const first = piece.form[0];
@@ -103,6 +111,8 @@ export class Music {
     this.current = null;
     this.strings = new Map();
     this.timer = null;
+    // Testhilfe: ?musik=<id> spielt dieses Stück zuerst (beim Laden gelesen, main.js räumt die Adresse auf)
+    this.wish = new URLSearchParams(location.search).get('musik');
   }
 
   /** Muss aus einer Benutzeraktion heraus aufgerufen werden (Browser erlauben Ton erst dann). */
@@ -162,6 +172,7 @@ export class Music {
   }
 
   pickPiece() {
+    if (this.wish && PIECES[this.wish] && !this.lastPiece) return this.wish;
     const pool = (MOODS[this.mood] ?? MOODS.tag).filter((id) => PIECES[id]);
     const choices = pool.length > 1 ? pool.filter((id) => id !== this.lastPiece) : pool;
     return choices[Math.floor(Math.random() * choices.length)];
@@ -191,6 +202,7 @@ export class Music {
       if (e.inst === 'flute') this.flute(t, e.midi, e.dur, vel);
       else if (e.inst === 'lute') this.pluck(t, e.midi, vel);
       else if (e.inst === 'drum') this.drum(t, vel);
+      else if (e.inst === 'schelle') this.schelle(t, vel);
     }
   }
 
@@ -347,6 +359,34 @@ export class Music {
     o.stop(t + 0.45);
     n.start(t);
     n.stop(t + 0.12);
+  }
+
+  /** Schellentrommel: helles, kurzes Rauschen mit Klirren um 8 kHz, leicht rechts. */
+  schelle(t, vel) {
+    const ctx = this.ctx;
+    const n = ctx.createBufferSource();
+    n.buffer = this.noise;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 5200;
+    const ring = ctx.createBiquadFilter();
+    ring.type = 'peaking';
+    ring.frequency.value = 7800 + Math.random() * 600;
+    ring.Q.value = 3;
+    ring.gain.value = 8;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09 * vel, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    let node = n.connect(hp).connect(ring).connect(g);
+    if (ctx.createStereoPanner) {
+      const pan = ctx.createStereoPanner();
+      pan.pan.value = 0.3;
+      node = node.connect(pan);
+    }
+    node.connect(this.bus);
+    n.start(t, Math.random() * 0.7);
+    n.stop(t + 0.2);
   }
 
   // --- Hilfen ------------------------------------------------------------------------------

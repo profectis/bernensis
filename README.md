@@ -150,6 +150,8 @@ dort, ohne Startbildschirm, und überschreibt den gespeicherten Stand.
   kein Stockalperkanal, Neuenburgersee höher; Landstrassen führen über die Pässe (Wegpunkte in `roads.js`).
 - 0.14.1: Vier neue Musikstücke: „Alpaufzug“, „Säumer am Pass“, „Auf dem Pilgerweg“ und „Abend am See“. In Bergorten
   spielt tagsüber eigene Bergmusik.
+- 0.14.2: Neues Stück „Burgfest“: schnell und treibend, mit geschlagener Laute (ab- und aufwärts wie eine Gitarre)
+  und Schellentrommel. Testhilfe `?musik=burgfest` spielt ein Stück zuerst.
   Startfenster: Die Schweizer Karte rückt auch Genf und Waadt neben das Fenster; lange Kartennamen verdrängen die
   Knöpfe oben rechts nicht mehr; „Weiterspielen" blieb manchmal auf der Schweizer Karte hängen (behoben).
 

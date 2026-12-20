@@ -33,27 +33,33 @@ export const MODES = {
   aeolisch: [0, 2, 3, 5, 7, 8, 10],
 };
 
-// Lautenbegleitung je Takt: [Achtel im Takt, Ton] – Ton „b" = Grundton eine Oktave tiefer,
-// 0 = Grundton, 1 = Terz, 2 = Quinte, 3 = Oktave des Akkords
+// Lautenbegleitung je Takt: [Achtel im Takt, Ton, Stärke (ohne Angabe 1)] – Ton „b" = Grundton eine
+// Oktave tiefer, 0 = Grundton, 1 = Terz, 2 = Quinte, 3 = Oktave des Akkords; „s" = ganzer Akkord
+// abwärts geschlagen, „u" = aufwärts (wie eine Gitarre)
 export const LUTE_PATTERNS = {
   gerade: [[0, 'b'], [2, 1], [4, 2], [6, 1]],
   ruhig: [[0, 'b'], [4, 2]],
   walzer: [[0, 'b'], [2, 1], [4, 2]],
   wiege: [[0, 'b'], [3, 2], [5, 1]],
   jig: [[0, 'b'], [2, 2], [3, 0], [5, 1]],
+  // treibender Schlag: ab, ab-auf, auf-ab-auf
+  schlag: [[0, 'b'], [0, 's'], [2, 's', 0.8], [3, 'u', 0.6], [5, 'u', 0.6], [6, 's', 0.8], [7, 'u', 0.6]],
 };
 
-// Rahmentrommel je Takt: [Achtel im Takt, Stärke 0–1]
+// Rahmentrommel je Takt: [Achtel im Takt, Stärke 0–1, „schelle" für die Schellentrommel]
 export const DRUM_PATTERNS = {
   gerade: [[0, 1], [4, 0.55], [6, 0.3]],
   jig: [[0, 1], [3, 0.5]],
+  // Fest: Trommel mit Vorschlag, Schellen auf 2 und 4 und leise auf jedem Achtel dazwischen
+  fest: [[0, 1], [3, 0.6], [4, 0.85], [7, 0.45],
+    [2, 0.9, 'schelle'], [6, 0.9, 'schelle'], [1, 0.3, 'schelle'], [3, 0.3, 'schelle'], [5, 0.3, 'schelle'], [7, 0.3, 'schelle']],
 };
 
 // Welche Stücke wozu passen (Auswahl in src/audio/music.js)
 // berg: tagsüber auf der Ortskarte eines Bergorts (isMountain in places.js)
 export const MOODS = {
-  titel: ['aare', 'abend', 'see', 'alp'],
-  tag: ['aare', 'felder', 'markt', 'pilger'],
+  titel: ['aare', 'abend', 'see', 'alp', 'burgfest'],
+  tag: ['aare', 'felder', 'markt', 'pilger', 'burgfest'],
   berg: ['alp', 'saumer', 'felder', 'pilger'],
   abend: ['abend', 'felder', 'see'],
   winter: ['winter', 'abend', 'pilger'],
@@ -212,5 +218,24 @@ export const PIECES = {
       B: '7:4 6 | 5 4 5 | 6:4 4 | 5:6 | 4:3 3:1 2 | 3:3 2:1 1 | 2 -1 1 | 0:6',
     },
     chords: { A: [0, 1, 0, 4, 0, 4, 3, 0], B: [0, 5, 4, 3, 2, 1, 4, 0] },
+  },
+  burgfest: {
+    name: 'Burgfest',
+    mode: 'dorisch',
+    root: 62, // D4 – beim letzten Durchgang eine Oktave höher
+    tempo: 252,
+    meter: 8,
+    lute: 'schlag',
+    drum: 'fest',
+    drone: 0.4,
+    intro: 2,
+    form: ['A', 'B', 'A', 'B', 'A'],
+    melody: {
+      A: '0:1 0:1 2:1 0:1 3:1 0:1 4 | 5:1 4:1 3:1 2:1 3 1 | 0:1 0:1 2:1 0:1 3:1 0:1 4:1 5:1 | 6 5:1 4:1 5:4 | '
+        + '0:1 0:1 2:1 0:1 3:1 0:1 4 | 5:1 6:1 7 6:1 5:1 4 | 3:1 4:1 2:1 3:1 1:1 2:1 -1 | 0:6 r',
+      B: '7 7:1 6:1 5 4 | 5:1 6:1 5:1 4:1 3:4 | 4 4:1 3:1 2 1 | 2:1 3:1 4 4:4 | '
+        + '7 7:1 6:1 5 7 | 6:1 5:1 4:1 3:1 4 2 | 3:1 2:1 1:1 0:1 1 -1 | 0:4 r:4',
+    },
+    chords: { A: [0, 3, 0, 3, 0, 3, 6, 0], B: [0, 3, 2, 2, 0, 2, 6, 0] },
   },
 };
